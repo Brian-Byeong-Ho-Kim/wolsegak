@@ -116,5 +116,7 @@
     after ? after.insertAdjacentElement('afterend', nb) : el.appendChild(nb);
     gather(lat, lng).then(d => render(nb, lat, lng, d)).catch(() => { nb.textContent = '주변 정보를 불러오지 못했어요.'; });
   }
-  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach });
+  // 지금 지도의 기준 학교 정문(없으면 null)
+  function gate() { const u = window.WsgNearby && window.WsgNearby.univ; return gateOf(typeof u === 'function' ? u() : u); }
+  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate });
 })();

@@ -31,6 +31,7 @@
   function close() {
     clearTimeout(waitT);
     if (ov) ov.setMap(null); if (mk) mk.setMap(null);
+    if (window.WsgSafe) WsgSafe.clear();
     ov = mk = el = pt = null;
   }
   function isOpen() { return !!ov; }
@@ -88,14 +89,23 @@
         (sub ? s : el.querySelector('.ad')).appendChild(cp);
       }
     });
+    // CCTV를 켠 상태면 매물 대신 안심 동선을 보여 준다
+    if (window.WsgCctv && WsgCctv.isOn && WsgCctv.isOn() && window.WsgSafe) {
+      el.querySelector('.pdh').textContent = '안심 동선 (이 위치에서 출발)';
+      const box = el.querySelector('.pdl'); box.className = 'sfl';
+      if (mk) mk.setZIndex(56);
+      WsgSafe.plan(map, lat, lng, box);
+      window.wsgEvent && window.wsgEvent('safe_route');
+      return;
+    }
     if (window.WsgNearby && WsgNearby.attach) WsgNearby.attach(el, lat, lng);
     if (map.getLevel() > 4) map.setLevel(4, { anchor: pos });
     map.panTo(pos);
     ctx.refresh && ctx.refresh();
-    clearTimeout(waitT); waitT = setTimeout(() => fill(true), 9000);
+    clearTimeout(waitT); waitT = setTimeout(() => done(), 9000);
     window.wsgEvent && window.wsgEvent('map_pin');
   }
-  function done() { if (pt) fill(true); }
+  function done() { if (pt && el && el.querySelector('.pdl')) fill(true); }
 
   window.WsgPin = { attach(o) { ctx = o; }, at, done, close, isOpen };
 })();
