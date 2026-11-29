@@ -1,4 +1,5 @@
 name: 공공 CCTV 위치 갱신
+# 행정안전부 CCTV API는 느리고(쪽당 수십 초) 504가 섞여 나와, 6개 조각으로 나눠 동시에 받은 뒤 합친다.
 on:
   schedule:
     - cron: '17 20 * * 3'   # 매주 목요일 05:17 KST
@@ -6,21 +7,55 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: data
+  group: cctv
   cancel-in-progress: false
 jobs:
-  cctv:
+  fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: CCTV 위치 받기
+      - name: CCTV 위치 받기 (조각 ${{ matrix.part }})
         run: node scripts/cctv.mjs
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          PART: ${{ matrix.part }}
+          PARTS: 6
+          PART_OUT: part${{ matrix.part }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cctv-part-${{ matrix.part }}
+          path: part${{ matrix.part }}.json
+          if-no-files-found: ignore
+          retention-days: 3
+
+  build:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cctv-part-*
+          path: parts
+          merge-multiple: true
+      - name: 조각 합치기
+        run: node scripts/cctv.mjs
+        env:
+          DATA_GO_KR_KEY: unused
+          MERGE_DIR: parts
       - name: 변경 시 커밋
         run: |
           git config user.name "github-actions[bot]"
