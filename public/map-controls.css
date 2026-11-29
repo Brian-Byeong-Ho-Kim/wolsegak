@@ -12,7 +12,7 @@ body.mapfs{overflow:hidden}
 @media (min-width:1024px){
   :root{--lw:clamp(560px,40vw,700px);--gut:10vw}
   .wrap{max-width:none;margin:0 0 0 var(--gut);width:var(--lw);padding:0 22px 80px}
-  #mapWrap:not(.fs){position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));right:var(--gut);z-index:1;margin:0}
+  #mapWrap:not(.fs){position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));right:0;z-index:1;margin:0}
   #mapWrap:not(.fs) #map{height:100%;margin:0;border:0;border-radius:0}
   #mapWrap:not(.fs) #mapFs{top:12px;right:12px}
   #mapWrap:not(.fs) #mapDeals{top:12px;right:118px}
@@ -117,3 +117,5 @@ body.mapfs{overflow:hidden}
 
 /* 모바일: 지도 위 매물 사이트 버튼(네이버·다방·직방)은 숨김 */
 @media (max-width:700px){.mview button[data-v="naver"],.mview button[data-v="dabang"],.mview button[data-v="zig"]{display:none}}
+
+@media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */

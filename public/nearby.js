@@ -139,6 +139,14 @@
   function chip(pos, html, s, c, title, z) {
     const d = document.createElement('div'); d.className = 'nbm' + (s ? ' s' : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
     layer.push(new kakao.maps.CustomOverlay({ position: pos, content: d, xAnchor: .5, yAnchor: 1.2, zIndex: z || 45, map: theMap }));
+    return d;
+  }
+  // 실제 걷는 길: /api/walk (카카오 도보 경로). 같은 구간은 이 페이지 안에서만 기억한다.
+  const walkMem = new Map();
+  function walkRoute(a, b) {
+    const k = [a.lat, a.lng, b.lat, b.lng].map(v => (+v).toFixed(5)).join(',');
+    if (!walkMem.has(k)) walkMem.set(k, fetch(`/api/walk?sx=${a.lng}&sy=${a.lat}&ex=${b.lng}&ey=${b.lat}`).then(r => r.ok ? r.json() : null).then(j => j && j.p && j.p.length > 1 ? j : null).catch(() => null));
+    return walkMem.get(k);
   }
   // 지도 오른쪽(좁으면 아래)에 붙는 패널. 다른 기능(안심 동선)도 같이 쓴다.
   let onCloseCb = null, openBtn = null;
@@ -183,12 +191,32 @@
       const c = COL[it[2]] || '#ea580c';
       chip(LL(r.lat, r.lng), `<i>${ICON[it[2]] || it[2][0]}</i>${esc(it[2])} <small>${fmtM(r.d)}</small>`, s, c, r.name, s ? 47 : 45);
     });
+    let gateChip = null;
     if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000)
-      chip(LL(gate.lat, gate.lng), `<i>학</i>${esc(gate.name)} ${gate.label} <small>도보 ${walk(hav(lat, lng, gate.lat, gate.lng))}분</small>`, false, C_GATE, '', 48);
-    // 주요 동선(학교 정문·지하철·버스): 선택한 곳에서 실선으로 잇는다 (직선 기준)
-    const line = (to, color) => layer.push(new kakao.maps.Polyline({ map: theMap, path: [LL(lat, lng), LL(to.lat, to.lng)], strokeWeight: 4, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid', zIndex: 40 }));
-    if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000) line(gate, C_GATE);
-    ITEMS.forEach((it, i) => { const r = found[i]; if (r && r.lat && (it[2] === '지하철' || it[2] === '버스') && r.d <= 2000) line(r, COL[it[2]]); });
+      gateChip = chip(LL(gate.lat, gate.lng), `<i>학</i>${esc(gate.name)} ${gate.label} <small>도보 ${walk(hav(lat, lng, gate.lat, gate.lng))}분</small>`, false, C_GATE, '', 48);
+    // 주요 동선(학교 정문·지하철·버스): 먼저 옅은 점선(직선)을 긋고, 실제 걷는 길을 받으면 실선으로 바꾼다
+    const line = (to, color, onWalk) => {
+      const st = new kakao.maps.Polyline({ map: theMap, path: [LL(lat, lng), LL(to.lat, to.lng)], strokeWeight: 3, strokeColor: color, strokeOpacity: .45, strokeStyle: 'shortdash', zIndex: 40 });
+      layer.push(st);
+      if (hav(lat, lng, to.lat, to.lng) > 3800) { st.setOptions({ strokeStyle: 'solid', strokeOpacity: .85, strokeWeight: 4 }); return; }
+      walkRoute({ lat, lng }, to).then(w => {
+        if (owner !== el) return;
+        if (!w) { st.setOptions({ strokeStyle: 'solid', strokeOpacity: .85, strokeWeight: 4 }); return; }   // 실패하면 직선 실선
+        st.setMap(null);
+        layer.push(new kakao.maps.Polyline({ map: theMap, path: w.p.map(p => LL(p[0], p[1])), strokeWeight: 5, strokeColor: color, strokeOpacity: .9, strokeStyle: 'solid', zIndex: 41 }));
+        onWalk && onWalk(w);
+      });
+    };
+    const mins = w => Math.max(1, Math.round(w.t / 60));
+    if (gateChip) line(gate, C_GATE, w => {
+      const sm = gateChip.querySelector('small'); if (sm) sm.textContent = '도보 ' + mins(w) + '분';
+      const gl = panel && panel.querySelector('.gate');
+      if (gl) gl.innerHTML = `${esc(gate.name)} ${gate.label}까지 걸어서 <em>약 ${mins(w)}분</em> <span style="font-weight:400;opacity:.65">(걷는 길 ${fmtM(w.d)})</span>`;
+    });
+    ITEMS.forEach((it, i) => {
+      const r = found[i]; if (!(r && r.lat && (it[2] === '지하철' || it[2] === '버스') && r.d <= 2000)) return;
+      line(r, COL[it[2]], w => { const c = layer.map(o => o.getContent && o.getContent()).find(d => d && d.title === r.name); const sm = c && c.querySelector('small'); if (sm) sm.textContent = '도보 ' + mins(w) + '분'; });
+    });
     if (window.WsgCctv && WsgCctv.pts) WsgCctv.pts(lat, lng).then(pts => {
       if (owner !== el) return;
       for (const p of pts) {
@@ -209,7 +237,7 @@
     const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">150m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
     const life = ITEMS.map((it, i) => it[6] !== 's' ? row(i) : '').join('');
     h += `<h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
-    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 지도에 실선으로 · 누르면 지도에서 보여요</div>';
+    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 실제 걷는 길로(카카오 도보 경로) · 누르면 지도에서 보여요</div>';
     bd.innerHTML = h;
     bd.querySelectorAll('button.it').forEach(b => b.onclick = () => { const r = found[+b.dataset.i]; if (r && theMap) theMap.panTo(new kakao.maps.LatLng(r.lat, r.lng)); });
   }

@@ -61,7 +61,7 @@ input:focus{border-color:var(--brand)}
 @media(min-width:1024px){
   :root{--lw:clamp(560px,40vw,700px);--gut:10vw}
   .wrap{max-width:none;margin:0 0 0 var(--gut);width:var(--lw);padding:0 22px 80px}
-  #mapWrap{position:fixed;top:0;right:var(--gut);bottom:0;left:calc(var(--gut) + var(--lw));margin:0;border-radius:0;border:0;z-index:1}
+  #mapWrap{position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));margin:0;border-radius:0;border:0;z-index:1}
   #map{height:100%}
 }
 .hide{display:none!important}
@@ -79,8 +79,10 @@ input:focus{border-color:var(--brand)}
 #dealKinds button+button,#dealTypes button+button{border-left:1px solid #d6d3d1}
 #dealKinds button[aria-pressed=true],#dealTypes button[aria-pressed=true]{background:var(--ink);color:#fff}
 #mapWrap{border:0;background:transparent;overflow:visible}
+
+@media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */
 </style>
-<link rel="stylesheet" href="/map-controls.css?v=20261216">
+<link rel="stylesheet" href="/map-controls.css?v=20261129">
 <script src="/map-controls.js?v=20261216"></script>
 </head>
 <body>
@@ -424,6 +426,6 @@ $('#saveMine').onclick = saveMine;
 initMap().catch(() => flash('지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
 </script>
 <script src="/cctv.js?v=3"></script>
-<script src="/nearby.js?v=18"></script>
+<script src="/nearby.js?v=19"></script>
 </body>
 </html>

@@ -62,7 +62,7 @@ footer{margin-top:28px;font-size:12px;color:var(--sub);display:grid;gap:6px}
 @media (min-width:1024px){
   :root{--lw:clamp(560px,40vw,700px);--gut:10vw}
   .wrap.split{max-width:none;margin:0 0 0 var(--gut);width:var(--lw);padding:0 22px 80px}
-  #umapWrap{position:fixed;top:0;right:var(--gut);bottom:0;left:calc(var(--gut) + var(--lw));margin:0;z-index:1;background:var(--bg)}
+  #umapWrap{position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));margin:0;z-index:1;background:var(--bg)}
   #umap{height:100%;border:0;border-radius:0}
   .ulegend{position:absolute;left:12px;bottom:58px;z-index:500;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
   #umapHint{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;margin:0;background:rgba(255,255,255,.95);padding:8px 12px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
@@ -177,3 +177,5 @@ body.mapfs{overflow:hidden}
 
 /* 모바일: 지도 위 매물 사이트 버튼(네이버·다방·직방)은 숨김 */
 @media (max-width:700px){.mview button[data-v="naver"],.mview button[data-v="dabang"],.mview button[data-v="zig"]{display:none}}
+
+@media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */
