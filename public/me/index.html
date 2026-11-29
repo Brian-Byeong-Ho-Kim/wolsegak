@@ -50,8 +50,8 @@ input:focus,select:focus{border-color:var(--brand)}
 .avatar{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:24px;flex:none}
 .who b{font-size:18px;display:block}.who small{color:var(--sub);font-size:13px}
 .hide{display:none!important}
-.saved{position:sticky;bottom:12px;margin-top:14px}
-.saved .btn{width:100%;box-shadow:0 8px 20px -8px rgba(255,107,61,.6)}
+.autosave{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;pointer-events:none}
+.autosave #msg:not(:empty){display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -135,7 +135,7 @@ input:focus,select:focus{border-color:var(--brand)}
     <h2><i class="ic ic-map" aria-hidden="true"></i> 내 설정으로 지도 보기</h2>
     <p class="desc">위 「내 설정」에서 학교·지역과 집 종류·보증금·월세·관리비를 정해 두면, 조건에 맞는 최근 실거래를 지도와 목록으로 바로 볼 수 있어요.</p>
     <div class="actions"><a class="btn" id="goMap" href="/me/map/" style="text-decoration:none"><i class="ic ic-map" aria-hidden="true"></i> 내 조건으로 지도 보기</a></div>
-    <p class="desc" style="margin:8px 0 0">설정을 바꾼 뒤에는 「설정 저장」을 먼저 눌러 주세요.</p>
+    <p class="desc" style="margin:8px 0 0">설정은 바꾸는 즉시 자동으로 저장돼요.</p>
   </section>
 
   <section class="card">
@@ -150,7 +150,7 @@ input:focus,select:focus{border-color:var(--brand)}
     <ul class="list" id="cmps"></ul>
   </section>
 
-  <div class="saved"><button class="btn" id="save" type="button">설정 저장</button><a class="btn ghost" href="/" style="display:block;text-align:center;text-decoration:none;margin-top:8px"><i class="ic ic-home" aria-hidden="true"></i> 홈으로 가기</a><p class="msg" id="msg" role="status" style="text-align:center"></p></div>
+  <div class="autosave" id="autoBox" aria-live="polite"><p class="msg" id="msg" role="status" style="text-align:center"></p></div>
 
   <section class="card">
     <h2>계정</h2>
@@ -250,13 +250,21 @@ $('#favSchool').onclick = async () => {
   data.fav = [f, ...data.fav].slice(0, 20);
   try { await put(); render(); flash('관심 지역에 추가했어요.'); } catch (e) { data.fav.shift(); flash('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
 };
-$('#save').onclick = async () => {
+// 자동 저장: 설정을 바꾸면 0.8초 뒤 계정에 저장
+let saveT = null, saving = null;
+async function autoSave() {
+  clearTimeout(saveT); saveT = null;
   collect();
-  $('#save').disabled = true;
-  try { await put(); render(); flash('저장했어요. 월세각을 열면 이 설정으로 시작해요.'); }
-  catch (e) { flash('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
-  $('#save').disabled = false;
-};
+  try { saving = put(); await saving; flash('저장됨 ✓'); }
+  catch (e) { flash('저장하지 못했어요. 잠시 뒤 다시 바꿔 보세요.'); }
+  saving = null;
+}
+function queueSave() { clearTimeout(saveT); saveT = setTimeout(autoSave, 800); }
+['#nick', '#school', '#region', '#bDep', '#bRent', '#bFee'].forEach(id => { $(id).addEventListener('input', queueSave); $(id).addEventListener('change', queueSave); });
+$('#home').addEventListener('change', queueSave);
+['#view', '#types', '#areas'].forEach(id => $(id).addEventListener('click', e => { if (e.target.closest('[data-v]')) queueSave(); }));
+$('#goMap').addEventListener('click', async e => { if (saveT || saving) { e.preventDefault(); if (saveT) await autoSave(); else await saving; location.href = $('#goMap').href; } });
+addEventListener('pagehide', () => { if (saveT) { collect(); try { navigator.sendBeacon && fetch('/api/saved', { method: 'PUT', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data }) }); setLocal(); } catch (e) {} } });
 $('#favs').addEventListener('click', async e => {
   const b = e.target.closest('[data-fav]'); if (!b) return;
   const gone = data.fav.splice(+b.dataset.fav, 1)[0];
