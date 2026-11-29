@@ -9,7 +9,8 @@
     '.nb .gate em{font-style:normal;color:#c2410c}',
     '.nb .row{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}',
     '.nb .row span{white-space:nowrap}',
-    '.nb .row b{font-weight:700;color:#1f1a17}',
+    '.nb .row b,.nb .li b{display:inline;font-weight:700;color:#1f1a17;margin:0;font-size:inherit}',
+    '.nb .li{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
     '.nb details{margin-top:4px}.nb summary{cursor:pointer;color:#c2410c;font-weight:600;list-style:none}.nb summary::-webkit-details-marker{display:none}',
     '.nb .src{margin-top:4px;font-size:11px;opacity:.6}',
     '.nb.load{opacity:.7}'
@@ -97,8 +98,8 @@
       return r ? `<span title="${esc(r.name)}">${it[2]} <b>${fmtM(r.d)}</b>${show ? ' · 도보 ' + walk(r.d) + '분' : ''}</span>` : '';
     };
     const main = ITEMS.map((it, i) => it[4] ? line(i, false) : '').filter(Boolean);
-    const more = ITEMS.map((it, i) => !it[4] && found[i] ? `<div>${it[2]} <b>${fmtM(found[i].d)}</b> · ${esc(found[i].name)}</div>` : '').filter(Boolean);
-    const names = ITEMS.map((it, i) => it[4] && found[i] ? `<div>${it[2]} · ${esc(found[i].name)}</div>` : '').filter(Boolean);
+    const more = ITEMS.map((it, i) => !it[4] && found[i] ? `<div class="li" title="${esc(found[i].name)}">${it[2]} <b>${fmtM(found[i].d)}</b> · ${esc(found[i].name)}</div>` : '').filter(Boolean);
+    const names = ITEMS.map((it, i) => it[4] && found[i] ? `<div class="li" title="${esc(found[i].name)}">${it[2]} · ${esc(found[i].name)}</div>` : '').filter(Boolean);
     if (cctv) main.unshift(cctv.cams ? `<span title="공공 CCTV (행정안전부)">CCTV <b>${cctv.r}m 안 ${cctv.cams}대</b></span>` : `<span title="공공 CCTV (행정안전부)">CCTV ${cctv.r}m 안 없음${cctv.min ? ' · 가장 가까운 ' + fmtM(cctv.min) : ''}</span>`);
     h += main.length ? `<div class="row">${main.join('')}</div>` : (gate ? '' : '<div>주변 정보를 찾지 못했어요.</div>');
     if (more.length || names.length) h += `<details><summary>주변 더 보기 ▾</summary>${names.join('')}${more.join('')}</details>`;

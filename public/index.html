@@ -386,7 +386,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <div class="map-canvas"><div id="map" role="application" aria-label="지도"></div></div>
       <div class="map-footer">
         <div class="mlegend" aria-label="학교 점 색 설명"><span><i style="background:#16a34a"></i>35만 미만</span><span><i style="background:#2563eb"></i>35~45만</span><span><i style="background:#d97706"></i>45~55만</span><span><i style="background:#dc2626"></i>55만 이상</span><span><i style="background:#78716c"></i>거래 적음</span></div>
-        <p class="hint" id="mapHint">점은 대학교예요(색 = 원룸 중간 월세). 눌러서 그 학교 근처 월세를 볼 수 있어요.</p>
+        <p class="hint" id="mapHint">점은 대학교예요(색 = 원룸 중간 월세). 눌러서 그 학교 근처 월세를 볼 수 있어요. 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래를 보여 드려요.</p>
       </div>
     </div>
     <div class="place" id="places"></div>
@@ -1229,7 +1229,16 @@ function initMap() {
     map = new kakao.maps.Map($('#map'), { center: LL(36.4, 127.8), level: 13 });
     map.setMaxLevel(14);
     kakao.maps.event.addListener(map, 'idle', () => refreshDeals());
-    kakao.maps.event.addListener(map, 'click', e => { if (window.__rvOn) return; if (Date.now() - lastOv < 400) return; onMapClick({ lat: e.latLng.getLat(), lng: e.latLng.getLng() }); });
+    kakao.maps.event.addListener(map, 'click', e => {
+      if (window.__rvOn) return; if (Date.now() - lastOv < 400) return;
+      // 말풍선이 열려 있으면 이번 클릭은 닫기만 한다
+      if (dealPop || (window.WsgPin && WsgPin.isOpen())) { if (dealPop) { dealPop.setMap(null); dealPop = null; } window.WsgPin && WsgPin.close(); return; }
+      const p = { lat: e.latLng.getLat(), lng: e.latLng.getLng() };
+      window.__pinHold = Date.now();   // 찍은 곳을 기준으로 보도록 잠시 지도 자동 이동을 멈춘다
+      onMapClick(p);
+      window.WsgPin && WsgPin.at(p.lat, p.lng);
+    });
+    window.WsgPin && WsgPin.attach({ map, geocoder: kGeo, deals: () => dealShown, showDealPop, refresh: refreshDeals, marker: false });
     setupMapView(map, $('#mapWrap'), () => resetDealUI());
     window.WsgCctv && WsgCctv.attach(map, $('#mapWrap'));
     $('#mapFs').addEventListener('click', () => setMapFs(!$('#mapWrap').classList.contains('fs')));
@@ -1242,6 +1251,7 @@ function wantMap() { return isWide() || ($$('[data-tab=map]')[0].getAttribute('a
 function fitMap() { if (!map) return; map.relayout(); if (dongOv.length || (univMk && state.univ)) fitSelected(); }
 function fitSelected() {
   if (!map || $('#mapWrap').classList.contains('hide')) return;
+  if (Date.now() - (window.__pinHold || 0) < 6000) return;
   const sel = [...dongMk].filter(([d]) => state.dongs.has(d)).map(([, o]) => o);
   let ovs = sel.length ? sel : dongOv;
   if (!sel.length && univMk && state.univ && dongOv.length > 4) {   // 학교를 골랐으면 학교 가까운 동 위주로 맞춘다
@@ -1348,7 +1358,7 @@ async function drawDongs(sets, dongs) {
   if (!univMk || !state.univ) {
     const c = await kFind(sets[0].name);
     if (gen !== geoGen) return;
-    if (c) { map.setCenter(LL(c.lat, c.lng)); map.setLevel(6); }
+    if (c && Date.now() - (window.__pinHold || 0) > 6000) { map.setCenter(LL(c.lat, c.lng)); map.setLevel(6); }
   }
   const found = await Promise.all(dongs.map(async d => ({ d, r: (await kFind(names.get(d) + ' ' + d)) || (await kFind(names.get(d) + ' ' + d, 'kw')) })));
   if (gen !== geoGen) return;
@@ -1592,7 +1602,7 @@ async function drawDeals() {
   }
   for (const v of dealShown.values()) if (!v.dg) style(v.el, v.g.deals[0]);
   const todo = list.filter(g => !dealShown.has(g.key));
-  if (!list.length && !dgCount) { dealMsg('이 화면에는 조건에 맞는 최근 실거래(주소 있는 것)가 없어요. 단독·다가구는 지번이 없어 동 숫자로만 보여요.'); return; }
+  if (!list.length && !dgCount) { dealMsg('이 화면에는 조건에 맞는 최근 실거래(주소 있는 것)가 없어요. 단독·다가구는 지번이 없어 동 숫자로만 보여요.'); window.WsgPin && WsgPin.done(); return; }
   if (todo.length && $('#dealMsg').classList.contains('hide')) dealMsg('실거래 불러오는 중…');
   await pool(todo, async g => {
     if (gen !== dealGen) return;
@@ -1606,6 +1616,7 @@ async function drawDeals() {
   }, 6);
   if (gen !== dealGen) return;
   dealMsg(dealShown.size ? `이 화면의 최근 12개월 실거래(전용 60㎡ 이하) ${total.toLocaleString()}건 중 ${dealShown.size}곳. 지도를 옮기면 새로 보여 드려요.` : '주소를 지도에서 찾지 못했어요.');
+  window.WsgPin && WsgPin.done();
 }
 function showDealPop(g, pos) {
   if (dealPop) dealPop.setMap(null);
@@ -2201,7 +2212,8 @@ if (window.WsgTour) {
 }
 </script>
 <script src="/cctv.js?v=1"></script>
-<script src="/nearby.js?v=2"></script>
+<script src="/pinpoint.js?v=1" defer></script>
+<script src="/nearby.js?v=3"></script>
 <script src="/ask.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>

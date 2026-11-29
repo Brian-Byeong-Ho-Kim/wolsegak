@@ -246,7 +246,7 @@
     }
     for (const v of dealShown.values()) if (!v.dg) style(v.el, v.g.deals[0]);
     const todo = list.filter(g => !dealShown.has(g.key));
-    if (!list.length && !dgCount) { dealMsg('이 화면에는 조건에 맞는 최근 실거래(주소 있는 것)가 없어요. 단독·다가구 실거래는 동네 단위로 표시돼요.'); return; }
+    if (!list.length && !dgCount) { dealMsg('이 화면에는 조건에 맞는 최근 실거래(주소 있는 것)가 없어요. 단독·다가구 실거래는 동네 단위로 표시돼요.'); window.WsgPin && WsgPin.done(); return; }
     dealMsg(todo.length ? '실거래 불러오는 중…' : '');
     await pool(todo, async g => {
       if (gen !== dealGen) return;
@@ -260,6 +260,7 @@
     }, 6);
     if (gen !== dealGen) return;
     dealMsg(dealShown.size ? '이 화면의 최근 12개월 실거래(전용 60㎡ 이하) ' + total.toLocaleString() + '건 중 ' + dealShown.size + '곳. 지도를 옮기면 새로 보여 드려요.' : '주소를 지도에서 찾지 못했어요.');
+    window.WsgPin && WsgPin.done();
   }
   kakao.maps.event.addListener(map, 'idle', refreshDeals);
   setupMapView(map, wrap, () => {
@@ -269,7 +270,13 @@
     if (dealPop) { dealPop.setMap(null); dealPop = null; }
     if (!dealOn) bDeals.onclick(); else drawDeals();
   });
-  kakao.maps.event.addListener(map, 'click', () => { if (Date.now() - lastPin < 400) return; if (dealPop) { dealPop.setMap(null); dealPop = null; } });
+  kakao.maps.event.addListener(map, 'click', e => {
+    if (Date.now() - lastPin < 400 || window.__rvOn) return;
+    // 말풍선이 열려 있으면 닫기만, 아니면 찍은 곳의 주소와 가까운 실거래를 보여 준다
+    if (dealPop || (window.WsgPin && WsgPin.isOpen())) { if (dealPop) { dealPop.setMap(null); dealPop = null; } window.WsgPin && WsgPin.close(); return; }
+    window.WsgPin && WsgPin.at(e.latLng.getLat(), e.latLng.getLng());
+  });
+  window.WsgPin && WsgPin.attach({ map, geocoder, deals: () => dealShown, showDealPop, refresh: refreshDeals });
   kinds.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (dealKinds.has(k)) { if (dealKinds.size === 1) return; dealKinds.delete(k); } else dealKinds.add(k); b.setAttribute('aria-pressed', dealKinds.has(k)); drawDeals(); });
   typesEl.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; const t = +b.dataset.t; if (pinTypes.has(t)) { if (pinTypes.size === 1) return; pinTypes.delete(t); } else pinTypes.add(t); b.setAttribute('aria-pressed', pinTypes.has(t)); drawDeals(); });
   bDeals.onclick = () => {
