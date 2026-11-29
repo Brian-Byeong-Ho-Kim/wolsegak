@@ -129,6 +129,9 @@
     '.nbp .it .lb{font-weight:700;white-space:nowrap}.nbp .it .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7}.nbp .it .d{font-weight:700;white-space:nowrap}',
     '.nbp .src{margin-top:8px;font-size:11px;opacity:.6}',
     '.focusMode .kdeal,.focusMode .kdong,.focusMode .dlab,.focusMode .dcirc,.focusMode .ddot{display:none!important}',
+    '.ppin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:#ff6b3d;border:3px solid #fff;transform:rotate(-45deg) translate(4px,-4px);box-shadow:0 2px 6px rgba(0,0,0,.35)}.ppin>.x{display:none}',
+    '.nbp .pdeal{margin-top:4px;font-size:12.5px}.nbp .pdeal>div{padding:2px 0}.nbp .pdeal .nlinks,.nbp .pdeal .mlinks{margin:2px 0}',
+    '.nbp .pdeal>div:first-child{opacity:.7}',
     '.nb.mini{background:none;border:0;padding:0;margin:6px 0 2px;font-size:12px;color:#c2410c;font-weight:600}'
   ].join('');
   document.head.appendChild(css2);
@@ -203,7 +206,17 @@
     if (theMap && theWrap) {
       clearMap();
       const tEl = el.querySelector('.ad') || el.querySelector('b');
-      const bd = showPanel(el, opt.title || (tEl ? tEl.textContent.trim() : '이 위치'), opt.onClose);
+      let title = opt.title || (tEl ? tEl.textContent.trim() : '이 위치');
+      // 건물 말풍선이면: 지도에는 핀만 남기고, 말풍선 내용은 패널로 옮긴다 (닫기 버튼은 숨긴 채 남겨 둠)
+      let moved = null;
+      if (!el.__pin && el.classList.contains('kpop')) {
+        moved = document.createElement('div'); moved.className = 'pdeal';
+        [...el.childNodes].forEach(n => { if (n.nodeType === 1 && (n.classList.contains('x') || n === tEl)) return; moved.appendChild(n); });
+        if (tEl) tEl.remove();
+        el.className = 'ppin';
+      }
+      const bd = showPanel(el, title, opt.onClose);
+      if (moved) bd.appendChild(moved);
       const fac = document.createElement('div'); fac.innerHTML = '<div style="opacity:.7;margin-top:6px">주변 생활·치안 시설 찾는 중…</div>';
       if (opt.top) bd.appendChild(opt.top);
       bd.appendChild(fac);
