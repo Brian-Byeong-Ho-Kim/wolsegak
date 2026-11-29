@@ -1405,6 +1405,9 @@ async function drawSchools() {
     const med = await fetch(DATA + 'univ_m.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
     schoolMed = med;
     const mcol = m => m == null ? '#78716c' : m < 35 ? '#16a34a' : m < 45 ? '#2563eb' : m < 55 ? '#d97706' : '#dc2626';
+    // 좌표 파일에 없는 학교(캠퍼스 좌표가 주소와 맞지 않아 뺀 곳)는 주소로 그때그때 찾는다(저장 안 함)
+    const noGeo = INDEX.univ.filter(u => !geo[u.name + '|' + u.campus]);
+    await pool(noGeo, async u => { const r = await kFind(u.addr.replace(/\s*\(.*\)$/, '')); if (r) geo[u.name + '|' + u.campus] = [r.lat, r.lng]; }, 4);
     for (const u of INDEX.univ) {
       const c = geo[u.name + '|' + u.campus]; if (!c) continue;
       const el = document.createElement('div'); el.className = 'sdot'; el.title = u.name + (med[u.name + '|' + u.campus] ? ' · 원룸 중간 월세 ' + med[u.name + '|' + u.campus] + '만원' : ''); el.style.background = mcol(med[u.name + '|' + u.campus]);

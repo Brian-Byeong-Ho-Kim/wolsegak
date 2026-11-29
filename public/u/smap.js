@@ -23,6 +23,7 @@
     const c = (await kFind((addr || '').replace(/\s*\(.*\)$/, ''))) || (await kFind(name, 1));
     if (!c) { hint.textContent = '학교 위치를 찾지 못했어요.'; return; }
     lat = c.lat; lng = c.lng;
+    if (name) window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: { name, lat, lng } });
   }
   const spos = LL(lat, lng);
   const map = new kakao.maps.Map(document.getElementById('umap'), { center: spos, level: 4 });
