@@ -213,6 +213,16 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
 #viewTabs .guide-tab:hover{background:var(--soft)}
 @media(max-width:700px){.wrap #viewTabs{display:flex;flex-wrap:wrap}.wrap #viewTabs>*{flex:1 1 auto}.wrap #viewTabs .guide-tab{font-size:13px;min-height:44px}}
 .imgRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}.imgBtn{display:inline-block;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;font:600 13.5px/1.2 inherit;cursor:pointer}.imgBtn:active{transform:translateY(1px)}.imgRow .hint{margin:0}
+
+/* 상단 메뉴: 1줄 = 주요 기능 2개, 2줄 = 보조 링크 4개 */
+body .wrap #viewTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border-radius:14px}
+body .wrap #viewTabs>*{flex:none;min-height:0;margin:0;white-space:nowrap;line-height:1.2;word-break:keep-all;display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none}
+body .wrap #viewTabs button[data-view]{grid-row:1;grid-column:span 2;padding:13px 8px;font-size:16px;font-weight:700;border-radius:10px;color:var(--sub);background:transparent}
+body .wrap #viewTabs button[data-view][aria-selected=true]{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+body .wrap #viewTabs button[data-view]:not([aria-selected=true]):hover{background:var(--soft);color:var(--ink)}
+body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{grid-row:2;padding:8px 4px;font-size:13.5px;font-weight:600;color:var(--sub);background:var(--soft);border:0;border-radius:9px;min-height:0}
+body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:#ffe2d1;color:var(--ink)}
+@media (max-width:520px){body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
 </style>
 <link rel="stylesheet" href="/map-controls.css?v=20261216">
 <script src="/map-controls.js?v=20261216"></script>
