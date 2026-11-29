@@ -76,13 +76,13 @@
 
   // ===== 질문 순서 =====
   async function next() {
-    if (!state.places.length) return askWhere();
+    if (needWhere || !state.places.length) return askWhere();
     if (!filled('dep')) return askDep();
     if (state.mode === 'wolse' && !filled('rent')) return askRent();
     if (!asked.size) return askSize();
     return finish();
   }
-  let asked = { size: false };
+  let asked = { size: false }, needWhere = false;
 
   async function askLink() {
     step = 'link';
@@ -95,13 +95,16 @@
     await bot('어느 학교나 동네 근처예요?');
     let favs = [];
     try { favs = JSON.parse(localStorage.getItem('wsg-fav') || '[]').slice(0, 3); } catch (e) {}
+    const cur = state.places.length ? (state.univ ? state.univ.name : shortName(state.places[0]) + (state.dongs.size ? ' ' + [...state.dongs][0] : '')) : '';
     chips([
+      ...(cur ? [{ label: '이전에 고른 곳: ' + cur, run: () => { needWhere = false; next(); } }] : []),
       ...favs.map(f => ({ label: '★ ' + f.label, run: () => useFav(f) })),
       ...(navigator.geolocation ? [{ label: '지금 있는 곳', run: () => useHere() }] : [])
     ]);
     ask('학교 이름 또는 동네 (예: 성균관대, 신림동)');
   }
   async function useFav(f) {
+    needWhere = false;
     const u = f.univ && INDEX.univ.find(x => x.name === f.univ);
     if (u) pickUniv(u); else setPlaces(f.places || [], f.dongs || []);
     await bot(`${f.label} 근처로 볼게요.`); next();
@@ -110,10 +113,11 @@
     const t = say('지금 있는 곳을 찾는 중이에요… (위치 권한을 허용해 주세요)', 'bot'); t.classList.add('typing');
     let ok = false; try { ok = await locateHere(); } catch (e) {}
     t.remove();
-    if (ok) { await bot(`${shortName(state.places[0])}${state.dongs.size ? ' ' + [...state.dongs][0] : ''} 근처로 볼게요.`); next(); }
+    if (ok) { needWhere = false; await bot(`${shortName(state.places[0])}${state.dongs.size ? ' ' + [...state.dongs][0] : ''} 근처로 볼게요.`); next(); }
     else { await bot('위치를 찾지 못했어요. 학교 이름이나 동네를 직접 적어 주세요.'); ask('학교 이름 또는 동네'); }
   }
   async function where(text) {
+    needWhere = false;
     const v = nrm(text);
     const hit = u => nrm(u.name).includes(v) || (u.a || []).some(a => nrm(a).includes(v));
     const exact = u => nrm(u.name) === v || nrm(u.name).startsWith(v) || (u.a || []).some(a => nrm(a) === v);
@@ -238,6 +242,16 @@
   Q('#askClose').onclick = close;
   sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
-  window.WsgAsk = { open };
+  // 링크·캡처에서 일부만 읽었을 때: 빠진 것만 묻는다 (입력값은 지우지 않음)
+  function resume() {
+    if (typeof INDEX === 'undefined' || !INDEX || !INDEX.univ || !INDEX.univ.length) { setTimeout(resume, 200); return; }
+    gen++; log.innerHTML = ''; chipsEl.innerHTML = ''; asked = { size: filled('myArea') };
+    needWhere = !(window.wsgLastRead && window.wsgLastRead.loc);
+    sheet.hidden = false; document.body.style.overflow = 'hidden';
+    const got = (document.getElementById('ckParsed').innerText || '').replace(/은 아래에 직접 넣어 주세요\.?/, '').trim();
+    say('매물에서 읽은 내용으로 비교할게요. 빠진 것만 물어볼게요.' + (got ? '\n\n' + got : ''), 'bot');
+    next();
+  }
+  window.WsgAsk = { open, resume };
   const b = document.getElementById('askBtn'); if (b) b.onclick = open;
 })();

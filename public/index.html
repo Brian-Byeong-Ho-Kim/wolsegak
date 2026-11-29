@@ -88,7 +88,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:none}
 .vmeter .ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;opacity:.65}
 .verdict .vsrc{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;opacity:.65}
 .v-good{--vc:#16a34a}.v-ok{--vc:#2563eb}.v-warn{--vc:#d97706}.v-bad{--vc:#dc2626}.v-none{--vc:#78716c}
-.demoLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 12px;font-size:13.5px;color:var(--sub)}.demoLine span{font-size:12.5px}.demoBtn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--brand);background:#fff;color:var(--brand-ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.demoBtn:hover{background:var(--soft)}.demoBtn.ask{background:var(--brand);color:#fff;border-color:var(--brand)}.demoBtn.ask:hover{background:var(--brand-ink)}.demoNote{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px solid #ffd9c2;color:#7c2d12;border-radius:12px;padding:10px 13px;font-size:14px;margin:14px 0 -4px}.demoNote[hidden]{display:none}.demoNote{scroll-margin-top:112px}
+.demoLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 12px;font-size:13.5px;color:var(--sub)}.demoLine span{font-size:12.5px}.demoBtn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--brand);background:#fff;color:var(--brand-ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.demoBtn:hover{background:var(--soft)}.demoNote{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px solid #ffd9c2;color:#7c2d12;border-radius:12px;padding:10px 13px;font-size:14px;margin:14px 0 -4px}.demoNote[hidden]{display:none}.demoNote{scroll-margin-top:112px}
 .share{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .share button{flex:1;min-width:140px;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:#fff;color:var(--ink)}
 .share button.ghost{background:rgba(255,255,255,.18);color:#fff}
@@ -151,7 +151,7 @@ details.card>summary h2{margin:0;flex:1}
 details.card>summary::after,details.more>summary::after,details.paste>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px 4px auto}
 details[open].card>summary::after,details[open].more>summary::after,details[open].paste>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 details.card[open]>summary{margin-bottom:12px}
-details.paste{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.linkHero{background:var(--soft);border-radius:14px;padding:14px;margin:0 0 12px}.linkHero textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;resize:vertical;background:#fff}.linkHero textarea:focus{border-color:var(--brand);outline:none}.heroActs{display:flex;gap:8px;margin-top:10px}.heroActs .imgBtn{flex:none;display:inline-flex;align-items:center;gap:6px}.heroActs .btn{flex:1;margin:0;padding:12px}.heroNote{margin:8px 2px 0!important;font-size:12.5px}details.manual{border-top:1px solid var(--line);margin-top:4px}details.manual>summary{padding:12px 0 4px}details.manual[open]>summary{margin-bottom:8px}
 details.paste>summary{font-weight:600;font-size:15px}
 #ckParsed:empty{display:none}
 details.paste textarea{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;resize:vertical;margin-top:10px}
@@ -281,35 +281,38 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   <div id="vCheckTop">
   <section class="card" id="ckCard">
     <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 방이에요?</h2>
-    <p class="demoLine"><button type="button" class="demoBtn ask" id="askBtn"><i class="ic ic-search" aria-hidden="true"></i> 질문에 답하며 비교하기</button><button type="button" class="demoBtn" id="demoBtn"><i class="ic ic-bulb" aria-hidden="true"></i> 예시로 해보기</button></p>
-    <details class="paste" id="pasteBox" open>
-      <summary><i class="ic ic-link" aria-hidden="true"></i> 매물 링크·캡처로 바로 비교</summary>
-      <textarea id="ckPaste" rows="2" placeholder="직방·다방 매물 링크를 붙여 넣으면 칸을 채우고 바로 비교해요"></textarea>
-      <div class="imgRow"><label class="imgBtn" for="ckImg"><i class="ic ic-camera" aria-hidden="true"></i> 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">다른 앱은 캡처로 · 사진은 이 기기에서만 읽어요</span></div>
+    <div class="linkHero" id="pasteBox">
+      <textarea id="ckPaste" rows="3" placeholder="직방·다방·피터팬 매물 링크나 앱의 공유 문구를 붙여 넣으세요"></textarea>
+      <div class="heroActs"><label class="imgBtn" for="ckImg"><i class="ic ic-camera" aria-hidden="true"></i> 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><button type="button" class="btn" id="linkGo">이 매물 판정받기</button></div>
+      <p class="hint heroNote">네이버 부동산은 매물 화면을 캡처해 올려 주세요 · 사진은 이 기기 안에서만 읽어요</p>
       <p class="hint" id="ckParsed" role="status"></p>
-    </details>
+    </div>
+    <p class="demoLine"><button type="button" class="demoBtn ask" id="askBtn"><i class="ic ic-search" aria-hidden="true"></i> 질문에 답하며 비교하기</button><button type="button" class="demoBtn" id="demoBtn"><i class="ic ic-bulb" aria-hidden="true"></i> 예시로 해보기</button></p>
+    <details class="more manual" id="manualBox">
+      <summary>링크 없이 직접 입력 <span>(보증금·월세·크기)</span></summary>
     <input id="ckAddr" type="hidden">
-    <div class="tabs" role="tablist" id="modeTabs">
-      <button role="tab" aria-selected="true" data-mode="wolse">월세·반전세</button>
-      <button role="tab" aria-selected="false" data-mode="jeonse">전세</button>
-    </div>
-    <div class="row three">
-      <div><label class="f" for="dep">보증금</label><div class="unit"><input id="dep" inputmode="numeric" placeholder="500"><span>만원</span></div></div>
-      <div id="rentBox"><label class="f" for="rent">월세</label><div class="unit"><input id="rent" inputmode="numeric" placeholder="45"><span>만원</span></div></div>
-      <div><label class="f" for="myArea">크기</label><input id="myArea" inputmode="decimal" placeholder="6평" autocomplete="off"></div>
-    </div>
-    <p class="hint" id="areaHint">크기는 평이나 ㎡ 둘 다 돼요. 비우면 원룸(~7평)과 비교해요.</p>
-    <details class="more" id="moreBox">
-      <summary>더 정확하게 <span>(집 종류·층·관리비)</span></summary>
-      <div class="row">
-        <div><label class="f" for="ckType">집 종류</label><select id="ckType"><option value="">상관없음</option><option value="0">원/투룸</option><option value="1">연립-다세대</option><option value="2">오피스텔</option><option value="3">아파트</option></select></div>
-        <div><label class="f" for="ckFloor">층</label><input id="ckFloor" placeholder="3, 반지하"></div>
+      <div class="tabs" role="tablist" id="modeTabs">
+        <button role="tab" aria-selected="true" data-mode="wolse">월세·반전세</button>
+        <button role="tab" aria-selected="false" data-mode="jeonse">전세</button>
       </div>
-      <div class="row">
-        <div><label class="f" for="ckFee">관리비</label><div class="unit"><input id="ckFee" inputmode="numeric" placeholder="7"><span>만원</span></div></div>
-        <div></div>
+      <div class="row three">
+        <div><label class="f" for="dep">보증금</label><div class="unit"><input id="dep" inputmode="numeric" placeholder="500"><span>만원</span></div></div>
+        <div id="rentBox"><label class="f" for="rent">월세</label><div class="unit"><input id="rent" inputmode="numeric" placeholder="45"><span>만원</span></div></div>
+        <div><label class="f" for="myArea">크기</label><input id="myArea" inputmode="decimal" placeholder="6평" autocomplete="off"></div>
       </div>
-      <label class="toggle"><input type="checkbox" id="onlyNew" checked> 신규 계약만 비교 <span class="ti" title="갱신 계약은 인상 상한 5%라 시세보다 낮아요">ⓘ</span></label>
+      <p class="hint" id="areaHint">크기는 평이나 ㎡ 둘 다 돼요. 비우면 원룸(~7평)과 비교해요.</p>
+      <details class="more" id="moreBox">
+        <summary>더 정확하게 <span>(집 종류·층·관리비)</span></summary>
+        <div class="row">
+          <div><label class="f" for="ckType">집 종류</label><select id="ckType"><option value="">상관없음</option><option value="0">원/투룸</option><option value="1">연립-다세대</option><option value="2">오피스텔</option><option value="3">아파트</option></select></div>
+          <div><label class="f" for="ckFloor">층</label><input id="ckFloor" placeholder="3, 반지하"></div>
+        </div>
+        <div class="row">
+          <div><label class="f" for="ckFee">관리비</label><div class="unit"><input id="ckFee" inputmode="numeric" placeholder="7"><span>만원</span></div></div>
+          <div></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="onlyNew" checked> 신규 계약만 비교 <span class="ti" title="갱신 계약은 인상 상한 5%라 시세보다 낮아요">ⓘ</span></label>
+      </details>
     </details>
   </section>
 </div>
@@ -601,7 +604,7 @@ function setView(v, quiet) {
   $('#vBudget').classList.toggle('hide', v !== 'budget');
   $('#vBudgetTop').classList.toggle('hide', v !== 'budget');
   $('#vCheckTop').classList.toggle('hide', v !== 'check');
-  $('#checkGo').classList.toggle('hide', v !== 'check');
+  syncGo();
   $('#statsCard').open = v === 'budget';
   syncMapVis(); renderStats(); refreshDongLabels();
   if (v === 'budget' && !$('#bDep').value && !$('#bRent').value && $('#dep').value && state.mode === 'wolse') {
@@ -763,7 +766,7 @@ $('#demoBtn').onclick = async () => {
     if (state.mode !== 'wolse') $$('[data-mode=wolse]')[0].click();
     $$('[data-tab=univ]')[0] && $$('[data-tab=univ]')[0].click();
     pickUniv(u);
-    $('#dep').value = '500'; $('#rent').value = '55';
+    $('#dep').value = '500'; $('#rent').value = '55'; $('#manualBox').open = true;
     ['myArea', 'ckFloor', 'ckFee'].forEach(id => $('#' + id).value = ''); $('#ckType').value = '';
     areaHint && areaHint();
     demoRun = true; try { await run(); } finally { demoRun = false; }
@@ -846,9 +849,11 @@ async function onPaste() {
   if (a) { const nm = shortName(a.code) + (a.dong ? ' ' + a.dong : ''); state.univ = null; $('#uq').value = nm; setPlaces([a.code], a.dong ? [a.dong] : []); got.unshift('📍 ' + nm); }
   const miss = [!a && '위치', r.dep == null && '보증금', !r.jeonse && r.rent == null && '월세', r.area == null && '면적'].filter(Boolean);
   $('#ckParsed').innerHTML = (via ? `링크 미리보기: “${via.replace(/</g, '&lt;')}”<br>` : '') + (got.length ? `읽은 내용: <b>${got.join(' · ')}</b>${miss.length ? `<br>못 읽은 항목(${miss.join(', ')})은 아래에 직접 넣어 주세요.${via ? ' 링크 미리보기에는 면적·층·관리비가 없어서 매물 화면을 보고 넣어 주세요.' : ''}` : ' — 읽은 값으로 비교했어요. 틀리면 고쳐서 「비교하기」를 다시 누르세요.'}` : '조건을 읽지 못했어요. 아래 칸에 직접 넣어 주세요.');
-  if (a && r.dep != null && (r.jeonse || r.rent != null)) run();   // 동네·가격을 읽었으면 학교 선택 없이 바로 비교
+  window.wsgLastRead = { loc: !!a };
+  if (a && r.dep != null && (r.jeonse || r.rent != null)) { await run(); return 'run'; }   // 동네·가격을 읽었으면 학교 선택 없이 바로 비교
+  return got.length ? 'partial' : 'none';
 }
-$('#ckPaste').addEventListener('paste', () => setTimeout(onPaste, 0));
+$('#ckPaste').addEventListener('paste', () => setTimeout(readAndJudge, 0));
 $('#ckPaste').addEventListener('input', () => { clearTimeout(onPaste.t); onPaste.t = setTimeout(onPaste, 500); });
 
 
@@ -873,11 +878,27 @@ async function onImage(file) {
     const orig = (data.text || '').replace(/[|ㅣ]/g, '/').replace(/[ \t]+/g, ' ');
     const squeezed = orig.replace(/([가-힣])\s(?=[가-힣])/g, '$1');   // '보 증 금'처럼 글자 사이가 벌어진 경우 대비
     $('#ckPaste').value = orig.trim() + '\n' + squeezed.trim();
-    await onPaste();
-  } catch { say('캡처에서 글자를 읽지 못했어요. 아래에 직접 넣어 주세요.'); }
+    await readAndJudge();
+  } catch { say('캡처에서 글자를 읽지 못했어요. 링크 없이 직접 입력해 주세요.'); $('#manualBox').open = true; }
   $('#ckImg').value = '';
 }
 $('#ckImg').addEventListener('change', e => onImage(e.target.files && e.target.files[0]));
+// 링크·공유 문구·캡처를 읽고: 다 읽으면 바로 판정, 일부만 읽으면 빠진 것만 대화로 되묻기
+async function readAndJudge() {
+  const raw = $('#ckPaste').value.trim();
+  if (!raw) { $('#ckParsed').innerHTML = '매물 링크나 공유 문구를 붙여 넣거나 캡처를 올려 주세요. 없으면 <b>질문에 답하며 비교하기</b>나 <b>링크 없이 직접 입력</b>을 써 보세요.'; $('#ckPaste').focus(); return; }
+  $('#linkGo').disabled = true;
+  let r;
+  try { r = await onPaste(); } finally { $('#linkGo').disabled = false; }
+  if (r === 'partial' && window.WsgAsk) WsgAsk.resume();
+  else if (r === 'none' && !/네이버|읽지 못|오류/.test($('#ckParsed').textContent)) $('#ckParsed').innerHTML = '매물 정보를 찾지 못했어요. 링크 대신 앱의 <b>공유 문구 전체</b>를 붙여 넣거나 캡처를 올려 주세요.';
+}
+$('#linkGo').onclick = readAndJudge;
+// 「비교하기」는 직접 입력을 쓸 때만 보인다 (링크 판정 버튼과 주 버튼이 겹치지 않게)
+function syncGo() { $('#checkGo').classList.toggle('hide', state.view !== 'check' || !($('#manualBox').open || ($('#dep').value || '').trim())); }
+$('#manualBox').addEventListener('toggle', syncGo);
+['dep', 'rent'].forEach(id => $('#' + id).addEventListener('input', syncGo));
+syncGo();
 
 // 매물 주소 → 시군구·동
 const SIDO_LONG = Object.fromEntries(Object.entries(SIDO_SHORT).map(([l, sh]) => [sh, l]));
@@ -919,6 +940,7 @@ async function parseAddr(text) {
 function floorOf(v) { v = (v || '').trim(); if (!v) return null; if (/반지하|지하|B/i.test(v)) return -1; const n = parseInt(v, 10); return isFinite(n) ? n : null; }
 
 async function run() {
+  syncGo();
   const addr = $('#ckAddr').value.trim();
   if (addr && INDEX) {
     const a = await parseAddr(addr);
@@ -943,6 +965,7 @@ async function run() {
   const rent = state.mode === 'jeonse' ? 0 : parseFloat(($('#rent').value || '').replace(/,/g, ''));
   if (!(dep >= 0) || (state.mode === 'wolse' && !(rent > 0))) {
     $('#goHint').textContent = state.mode === 'wolse' ? '보증금과 월세를 만원 단위 숫자로 넣어 주세요. (예: 500 / 50)' : '전세 보증금을 만원 단위로 넣어 주세요. (예: 15000)';
+    $('#manualBox').open = true;
     return;
   }
   $('#goHint').textContent = '';
@@ -2158,9 +2181,9 @@ if (isWide()) showMap();
 // ===== 사용법 안내 (처음 한 번 · 상단 「?」로 다시 보기) =====
 if (window.WsgTour) {
   WsgTour.define('check', [
-    { el: '#ckCard', title: '1. 어떤 방인지 알려 주세요', text: '직방·다방 매물 링크를 붙여 넣으면 칸이 자동으로 채워져요. 보증금·월세만 직접 써도 돼요.' },
-    { el: '#whereCard', title: '2. 어디인지 골라요', text: '학교 이름이나 주소를 넣으면 그 동네의 실제 계약과 비교해요.' },
-    { el: '#go', title: '3. 비교하기', text: '같은 동네·비슷한 집 실거래 사이에서 내 방이 싼지 비싼지, 협상하면 좋을 금액까지 알려 드려요.' }
+    { el: '#pasteBox', title: '1. 매물 링크나 캡처를 넣어요', text: '직방·다방·피터팬 링크나 앱의 공유 문구를 붙여 넣고 「이 매물 판정받기」를 누르세요. 네이버 부동산은 캡처를 올려 주세요.' },
+    { el: '#askBtn', title: '2. 빠진 건 물어볼게요', text: '링크에 동네나 금액이 없으면 그것만 대화로 물어봐요. 링크가 아예 없으면 여기서 질문에 답하며 비교할 수 있어요.' },
+    { el: '#manualBox', title: '3. 직접 입력도 돼요', text: '보증금·월세·크기를 직접 넣고, 아래에서 학교나 동네를 고른 뒤 비교하기를 눌러도 같은 판정을 받아요.' }
   ], 'check');
   WsgTour.define('budget', [
     { el: '#bdInCard', title: '1. 내 예산을 넣어요', text: '가진 보증금과 낼 수 있는 최대 월세를 넣고 반영하기를 눌러요.' },
@@ -2172,7 +2195,7 @@ if (window.WsgTour) {
   WsgTour.auto(state.view, 1200);
 }
 </script>
-<script src="/ask.js?v=1"></script>
+<script src="/ask.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>
