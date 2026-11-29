@@ -109,7 +109,7 @@
   css2.textContent = [
     '.nbm.s{background:var(--c);color:#fff}.nbm.s i{background:#fff;color:var(--c)}.nbm.s small{opacity:.85}',
     '.nbp{position:absolute;right:10px;top:52px;z-index:530;width:258px;max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1.5px solid #1f1a17;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);font:500 12.5px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:#1f1a17;padding:10px 12px}',
-    '.nbp.sheet{left:8px;right:8px;width:auto;top:auto;bottom:54px;max-height:48%}',
+    '.nbp.sheet{left:8px;right:8px;width:auto;top:auto;bottom:78px;max-height:42%}',
     '.nbp .hd{display:flex;gap:8px;align-items:flex-start}.nbp .hd b{flex:1;font-size:13.5px;line-height:1.35}.nbp .hd button{border:0;background:none;font-size:15px;cursor:pointer;opacity:.6;padding:0 2px}',
     '.nbp .gate{margin-top:6px;font-weight:700}.nbp .gate em{font-style:normal;color:#c2410c}',
     '.nbp h4{margin:9px 0 2px;font-size:11.5px;letter-spacing:.02em;opacity:.6;font-weight:700}',
