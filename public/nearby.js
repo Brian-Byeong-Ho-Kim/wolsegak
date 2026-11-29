@@ -46,7 +46,9 @@
       } catch (e) { res([]); }
     });
   }
-  const near = (r, lat, lng) => r.length ? { name: r[0].place_name, lat: +r[0].y, lng: +r[0].x, d: +r[0].distance || hav(lat, lng, +r[0].y, +r[0].x) } : null;
+  // 동물병원·ATM·무인발급기처럼 찾는 것과 다른 곳은 건너뛴다
+  const SKIP = /동물|ATM|atm|무인민원|무인발급/;
+  const near = (r, lat, lng) => { r = r.filter(x => !SKIP.test(x.place_name + ' ' + (x.category_name || ''))); return r.length ? { name: r[0].place_name, lat: +r[0].y, lng: +r[0].x, d: +r[0].distance || hav(lat, lng, +r[0].y, +r[0].x) } : null; };
 
   // 학교 정문: 「○○대학교 정문」을 학교 근처에서 찾고, 없으면 학교 위치를 쓴다
   const gates = new Map();
