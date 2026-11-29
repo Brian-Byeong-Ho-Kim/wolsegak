@@ -30,6 +30,7 @@ function loadKakaoMap() {
   document.head.appendChild(st);
 })();
 let housingCtl = null;
+function resetHousingMap() { if (housingCtl) housingCtl.reset(); }
 function focusNoticeOnMap(id) {
   if (housingCtl) housingCtl.focus(id);
 }
@@ -89,13 +90,20 @@ function showHousingMap(host, entries, region, opts) {
     });
     if (opts.full && sites.length > 1) map.setBounds(bounds(), 60, 60, 60, 60);
     show(0, 'quiet');
+    if (opts.onMove) {
+      const mapped = new Set(sites.map(s => s.nid));
+      kakao.maps.event.addListener(map, 'idle', () => {
+        const b = map.getBounds();
+        opts.onMove(new Set(sites.filter(s => b.contain(new kakao.maps.LatLng(s.lat, s.lon))).map(s => s.nid)), mapped);
+      });
+    }
     const d = host.closest('details');
     if (d) d.addEventListener('toggle', () => { if (d.open) { map.relayout(); map.setCenter(markers[Math.max(cur, 0)].getPosition()); } });
     window.addEventListener('resize', () => map.relayout());
   }).catch(() => { box.className = 'hm-box hm-empty'; box.textContent = '지도를 불러오지 못했어요. 상세 주소는 공고 원문에서 확인하세요.'; });
   if (sel) sel.onchange = () => show(sel.selectedIndex, true);
   if (!opts.full) cap.hidden = false;
-  housingCtl = { focus(id) {
+  housingCtl = { reset() { if (map && sites.length > 1) map.setBounds(bounds(), 60, 60, 60, 60); else if (map) { map.setLevel(4); map.setCenter(new kakao.maps.LatLng(sites[0].lat, sites[0].lon)); } }, focus(id) {
     const i = sites.findIndex(s => s.nid === id);
     if (i < 0) return;
     if (map) { map.setLevel(4); show(i, true); }
