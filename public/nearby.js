@@ -142,7 +142,7 @@
     panel.querySelector('.hd button').onclick = () => { const cb = onCloseCb; clearMap(); if (cb) cb(); else if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
     panel.hidden = false; owner = el;
     clearInterval(watch);
-    watch = setInterval(() => { if (owner === el && el && !el.isConnected) clearMap(); }, 700);
+    if (!(el && el.__pin)) watch = setInterval(() => { if (owner === el && el && !el.isConnected) clearMap(); }, 700);   // 핀은 직접 닫으므로 감시하지 않음
     return panel.querySelector('.bd');
   }
   function drawMap(el, lat, lng, { gate, found }) {

@@ -95,7 +95,7 @@
 
     if (usePanel) {
       // 지도 위에는 핀만, 글은 모두 옆 패널에
-      const pin = document.createElement('div'); pin.className = 'ppin';
+      const pin = document.createElement('div'); pin.className = 'ppin'; pin.__pin = true;
       mk = new kakao.maps.CustomOverlay({ position: pos, content: pin, xAnchor: .5, yAnchor: 1.15, zIndex: 56, map });
       el = pin; const mine = pin;
       const top = document.createElement('div'); top.className = 'ppop pin-top'; top.innerHTML = '<div class="sub">주소 찾는 중…</div>';
