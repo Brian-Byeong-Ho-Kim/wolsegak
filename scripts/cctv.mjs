@@ -9,12 +9,12 @@ import { mkdir, writeFile, rm } from 'node:fs/promises';
 const KEY = process.env.DATA_GO_KR_KEY;
 const BASE = 'https://apis.data.go.kr/1741000/cctv_info';
 const OUT = new URL('../public/data/cctv/', import.meta.url);
-const ROWS = 1000;
+let ROWS = 1000, RP = 'numOfRows';
 if (!KEY) { console.log('DATA_GO_KR_KEY 가 없어 CCTV 갱신을 건너뜁니다.'); process.exit(0); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(path, page) {
-  const u = `${BASE}${path}?serviceKey=${encodeURIComponent(KEY)}&pageNo=${page}&numOfRows=${ROWS}&returnType=json&type=json&_type=json`;
+  const u = `${BASE}${path}?serviceKey=${encodeURIComponent(KEY)}&pageNo=${page}&${RP}=${ROWS}&returnType=json&type=json&_type=json`;
   for (let i = 0; i < 4; i++) {
     try {
       const r = await fetch(u, { headers: { accept: 'application/json' } });
@@ -44,12 +44,19 @@ function findTotal(o) {
 }
 const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : null; };
 function parse(rec) {
+  // 행정안전부 응답 필드(2026-11 확인): WGS84_LAT, WGS84_LOT, CAM_CNTOM(카메라대수), INSTL_PRPS_SE_NM(설치목적)
+  if (rec.WGS84_LAT != null && rec.WGS84_LOT != null) {
+    const lat = num(rec.WGS84_LAT), lng = num(rec.WGS84_LOT);
+    if (!(lat > 33 && lat < 39 && lng > 124 && lng < 132)) return null;
+    const c = num(rec.CAM_CNTOM);
+    return { lat, lng, cnt: c > 0 && c < 100 ? Math.round(c) : 1, purp: String(rec.INSTL_PRPS_SE_NM || '').trim() };
+  }
   let lat = null, lng = null, cnt = 1, purp = '';
   for (const [k, v] of Object.entries(rec)) {
     const n = num(v);
     if (n != null && lat == null && n > 33 && n < 39 && /la|위도|y/i.test(k)) lat = n;
     else if (n != null && lng == null && n > 124 && n < 132 && /lo|경도|x/i.test(k)) lng = n;
-    if (/cam.*(cnt|qty|co|num)|대수|수량|cnt/i.test(k) && n != null && n > 0 && n < 100) cnt = Math.round(n);
+    if (/cam_?(cnt|qty|co|num)|대수|수량/i.test(k) && !/pixel|day|일수/i.test(k) && n != null && n > 0 && n < 100) cnt = Math.round(n);
     if (/purp|prps|목적|용도/i.test(k) && v) purp = String(v).trim();
   }
   if (lat == null || lng == null) {   // 키 이름으로 못 찾으면 값 범위만으로
@@ -64,19 +71,32 @@ for (const p of ['/info', '/getCctvInfo', '/getCctvInfoList', '']) {
   catch (e) { console.log(`${BASE}${p}: ${e.message}`); }
 }
 if (!path && path !== '') { console.log('CCTV API 응답을 받지 못했어요. 공공데이터포털에서 「행정안전부_CCTV정보 조회서비스」 활용신청을 확인하세요. 기존 파일은 그대로 둡니다.'); process.exit(0); }
+// 한 쪽 크기: 서버가 numOfRows 를 무시하고 100건씩 줄 수 있어 다른 이름도 시험해 본다
+for (const rp of ['numOfRows', 'perPage', 'pageSize', 'num_of_rows']) {
+  RP = rp;
+  try { const j = await get(path, 1); const n = findRows(j).length; if (n > findRows(first).length) { first = j; } if (n >= ROWS) break; } catch {}
+}
+ROWS = findRows(first).length; RP = 'numOfRows';
+for (const rp of ['numOfRows', 'perPage', 'pageSize', 'num_of_rows']) { RP = rp; try { const j = await get(path, 1); if (findRows(j).length === ROWS) break; } catch {} }
 const total = findTotal(first);
+console.log('한 쪽', ROWS, '건 (' + RP + ')');
 console.log('주소:', BASE + path, '전체:', total, '첫 레코드 키:', Object.keys(findRows(first)[0] || {}).join(','));
 
 const all = [];
-let page = 1, j = first;
-while (true) {
-  const rows = findRows(j);
-  for (const r of rows) { const x = parse(r); if (x) all.push(x); }
-  if (!rows.length || rows.length < ROWS || (total && page * ROWS >= total)) break;
-  page++; await sleep(120);
-  j = await get(path, page);
-  if (page % 50 === 0) console.log(`${page}쪽 · ${all.length}곳`);
+const add = j => { for (const r of findRows(j)) { const x = parse(r); if (x) all.push(x); } };
+add(first);
+const pages = total ? Math.ceil(total / ROWS) : 1;
+let failed = 0;
+// 4개씩 나란히 받기
+for (let p = 2; p <= pages; p += 4) {
+  const batch = [];
+  for (let q = p; q < p + 4 && q <= pages; q++) batch.push(get(path, q).then(add).catch(e => { failed++; if (failed <= 3) console.log(q + '쪽 실패:', e.message.slice(0, 200)); }));
+  await Promise.all(batch);
+  if (failed > Math.max(20, pages * 0.02)) { console.log('실패가 많아 중단합니다. 기존 파일을 유지합니다.'); process.exit(0); }
+  if ((p - 2) % 200 === 0) console.log(`${p}/${pages}쪽 · ${all.length}곳`);
+  await sleep(80);
 }
+console.log(`받기 끝: ${pages}쪽, 실패 ${failed}쪽`);
 if (all.length < 1000) { console.log('받은 CCTV가 너무 적어(' + all.length + ') 기존 파일을 유지합니다.'); process.exit(0); }
 
 const kinds = [], kIdx = new Map(), tiles = new Map();
