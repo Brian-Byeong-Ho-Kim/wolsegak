@@ -671,18 +671,24 @@ async function pickDong(text) {
 document.addEventListener('click', e => { if (!e.target.closest('.sugg')) $('#ul').classList.add('hide'); });
 // 지도 말풍선의 「학교 정문까지 도보」 기준: 지금 고른 학교
 // 동선 기준 학교: 고른 학교가 있으면 그 학교, 없으면 찍은 곳에서 3km 안의 가장 가까운 학교(좌표 파일 기준)
-let schoolGeoMap = null;
+let schoolGeoMap = null, pinUniv = null;   // pinUniv: 지도를 찍기 전에 고르고 있던 학교(찍어도 동선 기준으로 유지)
 function nearestSchool(lat, lng) {
   if (!schoolGeoMap || !INDEX || lat == null) return null;
-  let best = null, bd = 3000;
+  // 본교·4년제를 조금 우선(가까운 분교·전문대보다)
+  let best = null, bs = Infinity;
   for (const u of INDEX.univ) {
     const c = schoolGeoMap[u.name + '|' + u.campus]; if (!c) continue;
     const dy = (c[0] - lat) * 111320, dx = (c[1] - lng) * 111320 * Math.cos(lat * Math.PI / 180), d = Math.hypot(dx, dy);
-    if (d < bd) { bd = d; best = { name: u.name, lat: c[0], lng: c[1] }; }
+    if (d > 3000) continue;
+    const sc = d + (u.campus === '본교' ? 0 : 400) + (u.kind === '대학' || /대학교$/.test(u.name) ? 0 : 300);
+    if (sc < bs) { bs = sc; best = { name: u.name, lat: c[0], lng: c[1] }; }
   }
   return best;
 }
 window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: (lat, lng) => {
+  const su = state.univ || pinUniv;
+  if (su && pinUniv && !state.univ) { const c = schoolGeoMap && schoolGeoMap[su.name + '|' + su.campus]; if (c && lat != null && Math.hypot((c[0] - lat) * 111320, (c[1] - lng) * 88000) > 5000) return nearestSchool(lat, lng); }
+  if (su) { const c = schoolGeoMap && schoolGeoMap[su.name + '|' + su.campus]; if (c) return { name: su.name, lat: c[0], lng: c[1] }; }
   if (state.univ) { const c = schoolGeoMap && schoolGeoMap[state.univ.name + '|' + state.univ.campus]; if (c) return { name: state.univ.name, lat: c[0], lng: c[1] }; if (univMk) return { name: state.univ.name, lat: univMk.getPosition().getLat(), lng: univMk.getPosition().getLng() }; }
   return nearestSchool(lat, lng);
 } });
@@ -1250,6 +1256,7 @@ function initMap() {
       if (dealPop || (window.WsgPin && WsgPin.isOpen())) { if (dealPop) { dealPop.setMap(null); dealPop = null; } window.WsgPin && WsgPin.close(); return; }
       const p = { lat: e.latLng.getLat(), lng: e.latLng.getLng() };
       window.__pinHold = Date.now();   // 찍은 곳을 기준으로 보도록 잠시 지도 자동 이동을 멈춘다
+      if (state.univ) pinUniv = state.univ;
       onMapClick(p);
       if (window.WsgNearby && WsgNearby.hasPanel && WsgNearby.hasPanel() && clickMk) clickMk.setMap(null);   // 핀이 대신 표시됨
       window.WsgPin && WsgPin.at(p.lat, p.lng);
