@@ -1,0 +1,20 @@
+{
+  "name": "월세각 — 이 월세, 각 나오나?",
+  "short_name": "월세각",
+  "description": "전월세 실거래가로 내 방 월세가 적정한지 바로 비교해요.",
+  "lang": "ko",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8f3",
+  "theme_color": "#ff6b3d",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "청년 주거", "url": "/youth/" },
+    { "name": "마이페이지", "url": "/me/" }
+  ]
+}
