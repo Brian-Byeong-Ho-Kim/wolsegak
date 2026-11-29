@@ -96,7 +96,7 @@ const head = ({ title, desc, path, extra = '' }) => `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/ds.css?v=1"><link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
+<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
 <script src="/visit.js" defer></script>
 ${extra}
 <script src="/mypage-btn.js?v=3" defer></script></head>

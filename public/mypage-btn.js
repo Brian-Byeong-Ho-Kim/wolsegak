@@ -3,7 +3,7 @@
 (function () {
   if (document.getElementById('myBar') || /^\/me\//.test(location.pathname) || document.querySelector('.topr')) return;
   if (!document.querySelector('link[href^="/ds.css"]')) {
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/ds.css?v=1'; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/ds.css?v=2'; document.head.appendChild(l);
   }
   var css = document.createElement('style');
   css.textContent = '#myBar{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:rgba(255,248,243,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line,#efe3da)}#myBar a{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--font,system-ui,sans-serif);color:var(--ink,#1f1a17);text-decoration:none;background:#fff;border:1.5px solid var(--line,#efe3da);border-radius:999px;padding:8px 13px;white-space:nowrap}#myBar a:hover{border-color:var(--brand,#ff6b3d)}#myBar .ic{color:var(--brand,#ff6b3d)}';
