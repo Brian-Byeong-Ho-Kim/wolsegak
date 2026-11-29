@@ -71,7 +71,8 @@
     if (mem.has(k)) return mem.get(k);
     const job = (async () => {
       const u = window.WsgNearby && window.WsgNearby.univ;
-      const [gate, ...found] = await Promise.all([
+      const [cctv, gate, ...found] = await Promise.all([
+        window.WsgCctv ? WsgCctv.near(lat, lng, 150).catch(() => null) : null,
         gateOf(typeof u === 'function' ? u() : u),
         ...ITEMS.map(async ([kind, arg, , rad, , alt]) => {
           let r = near(await ask(kind, arg, lat, lng, rad), lat, lng);
@@ -79,13 +80,13 @@
           return r;
         })
       ]);
-      return { gate, found };
+      return { cctv, gate, found };
     })();
     mem.set(k, job);
     return job;
   }
 
-  function render(nb, lat, lng, { gate, found }) {
+  function render(nb, lat, lng, { cctv, gate, found }) {
     let h = '';
     if (gate) {
       const d = hav(lat, lng, gate.lat, gate.lng);
@@ -98,9 +99,10 @@
     const main = ITEMS.map((it, i) => it[4] ? line(i, false) : '').filter(Boolean);
     const more = ITEMS.map((it, i) => !it[4] && found[i] ? `<div>${it[2]} <b>${fmtM(found[i].d)}</b> · ${esc(found[i].name)}</div>` : '').filter(Boolean);
     const names = ITEMS.map((it, i) => it[4] && found[i] ? `<div>${it[2]} · ${esc(found[i].name)}</div>` : '').filter(Boolean);
+    if (cctv) main.unshift(cctv.cams ? `<span title="공공 CCTV (행정안전부)">CCTV <b>${cctv.r}m 안 ${cctv.cams}대</b></span>` : `<span title="공공 CCTV (행정안전부)">CCTV ${cctv.r}m 안 없음${cctv.min ? ' · 가장 가까운 ' + fmtM(cctv.min) : ''}</span>`);
     h += main.length ? `<div class="row">${main.join('')}</div>` : (gate ? '' : '<div>주변 정보를 찾지 못했어요.</div>');
     if (more.length || names.length) h += `<details><summary>주변 더 보기 ▾</summary>${names.join('')}${more.join('')}</details>`;
-    h += '<div class="src">카카오 장소 정보 · 거리는 직선 기준, 도보 시간은 추정치</div>';
+    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선 기준, 도보 시간은 추정치</div>';
     nb.classList.remove('load'); nb.innerHTML = h;
   }
 

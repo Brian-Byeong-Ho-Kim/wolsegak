@@ -232,6 +232,7 @@ function initMap() {
     map = new kakao.maps.Map($('#map'), { center: LL(36.4, 127.8), level: 13 });
     map.setMaxLevel(14);
     setupMapView(map, $('#mapWrap'), resetPersonalMap);
+    window.WsgCctv && WsgCctv.attach(map, $('#mapWrap'));
     kakao.maps.event.addListener(map, 'click', () => { if (window.__rvOn || Date.now() - lastPin < 400) return; closePop(); });
     return map;
   }).catch(e => { mapP = null; throw e; }));
@@ -421,6 +422,7 @@ $('#saveMine').onclick = saveMine;
 })();
 initMap().catch(() => flash('지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
 </script>
-<script src="/nearby.js?v=1"></script>
+<script src="/cctv.js?v=1"></script>
+<script src="/nearby.js?v=2"></script>
 </body>
 </html>
