@@ -207,6 +207,7 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
 #viewTabs .guide-tab{display:flex;align-items:center;justify-content:center;padding:6px;color:var(--sub);font-weight:600;text-decoration:none;border-radius:9px;white-space:nowrap}
 #viewTabs .guide-tab:hover{background:var(--soft)}
 @media(max-width:700px){.wrap #viewTabs{display:flex;flex-wrap:wrap}.wrap #viewTabs>*{flex:1 1 auto}.wrap #viewTabs .guide-tab{font-size:13px;min-height:44px}}
+.imgRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}.imgBtn{display:inline-block;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;font:600 13.5px/1.2 inherit;cursor:pointer}.imgBtn:active{transform:translateY(1px)}.imgRow .hint{margin:0}
 </style>
 <link rel="stylesheet" href="/map-controls.css?v=20261215">
 <script src="/map-controls.js?v=20261215"></script>
@@ -309,9 +310,10 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
   <section class="card" id="ckCard">
     <h2>🏠 어떤 방이에요?</h2>
     <details class="paste" id="pasteBox" open>
-      <summary>🔗 직방·다방에서 본 매물 링크 붙여넣기</summary>
+      <summary>🔗 링크·📷 캡처로 바로 비교하기</summary>
       <textarea id="ckPaste" rows="4" placeholder="직방·다방에서 본 매물 링크를 붙여 넣어 주세요&#10;예: https://www.dabangapp.com/room/…"></textarea>
-      <p class="hint">💡 직방·다방 매물 링크를 붙여 넣으면 보증금·월세·면적을 읽어 칸을 채우고 실거래와 바로 비교해 드려요. 링크에서 못 읽은 값은 아래에 직접 넣어 주세요.</p>
+      <div class="imgRow"><label class="imgBtn" for="ckImg">📷 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">집품 등 다른 앱은 매물 화면을 캡처해 올려 주세요. 사진은 이 기기 안에서만 읽어요.</span></div>
+      <p class="hint">💡 직방·다방 매물 링크만 붙여 넣으면 동네를 찾아 칸을 채우고 실거래와 자동으로 비교해요. 학교를 먼저 고르지 않아도 돼요. 링크에서 못 읽은 값은 아래에 직접 넣어 주세요.</p>
       <p class="hint" id="ckParsed">직방·다방 링크를 붙여 넣으면 칸이 자동으로 채워져요. 링크는 제목·설명만 미리 읽어 와요.</p>
     </details>
     <input id="ckAddr" type="hidden">
@@ -783,10 +785,39 @@ async function onPaste() {
   const a = await parseAddr(r.addr);
   if (a) { const nm = shortName(a.code) + (a.dong ? ' ' + a.dong : ''); state.univ = null; $('#uq').value = nm; setPlaces([a.code], a.dong ? [a.dong] : []); got.unshift('📍 ' + nm); }
   const miss = [!a && '위치', r.dep == null && '보증금', !r.jeonse && r.rent == null && '월세', r.area == null && '면적'].filter(Boolean);
-  $('#ckParsed').innerHTML = (via ? `링크 미리보기: “${via.replace(/</g, '&lt;')}”<br>` : '') + (got.length ? `읽은 내용: <b>${got.join(' · ')}</b>${miss.length ? `<br>못 읽은 항목(${miss.join(', ')})은 아래에 직접 넣어 주세요.${via ? ' 링크 미리보기에는 면적·층·관리비가 없어서 매물 화면을 보고 넣어 주세요.' : ''}` : ' — 맞으면 「비교하기」를 누르세요.'}` : '조건을 읽지 못했어요. 아래 칸에 직접 넣어 주세요.');
+  $('#ckParsed').innerHTML = (via ? `링크 미리보기: “${via.replace(/</g, '&lt;')}”<br>` : '') + (got.length ? `읽은 내용: <b>${got.join(' · ')}</b>${miss.length ? `<br>못 읽은 항목(${miss.join(', ')})은 아래에 직접 넣어 주세요.${via ? ' 링크 미리보기에는 면적·층·관리비가 없어서 매물 화면을 보고 넣어 주세요.' : ''}` : ' — 읽은 값으로 비교했어요. 틀리면 고쳐서 「비교하기」를 다시 누르세요.'}` : '조건을 읽지 못했어요. 아래 칸에 직접 넣어 주세요.');
+  if (a && r.dep != null && (r.jeonse || r.rent != null)) run();   // 동네·가격을 읽었으면 학교 선택 없이 바로 비교
 }
 $('#ckPaste').addEventListener('paste', () => setTimeout(onPaste, 0));
 $('#ckPaste').addEventListener('input', () => { clearTimeout(onPaste.t); onPaste.t = setTimeout(onPaste, 500); });
+
+
+// 매물 캡처 → 글자 읽기(브라우저 안에서 처리, 서버로 보내지 않음) → 기존 글 해석으로 이어 붙인다
+let tessLoad;
+function loadTess() {
+  if (window.Tesseract) return Promise.resolve();
+  return tessLoad || (tessLoad = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload = res; sc.onerror = () => { tessLoad = null; rej(new Error('ocr')); };
+    document.head.appendChild(sc);
+  }));
+}
+async function onImage(file) {
+  if (!file || !INDEX) return;
+  const say = t => { $('#ckParsed').textContent = t; };
+  say('캡처에서 글자를 읽는 중… (처음엔 읽기 도구를 내려받아 20~30초 걸릴 수 있어요)');
+  try {
+    await loadTess();
+    const { data } = await Tesseract.recognize(file, 'kor+eng', { logger: m => { if (m.status === 'recognizing text') say('캡처에서 글자를 읽는 중… ' + Math.round(m.progress * 100) + '%'); } });
+    const orig = (data.text || '').replace(/[|ㅣ]/g, '/').replace(/[ \t]+/g, ' ');
+    const squeezed = orig.replace(/([가-힣])\s(?=[가-힣])/g, '$1');   // '보 증 금'처럼 글자 사이가 벌어진 경우 대비
+    $('#ckPaste').value = orig.trim() + '\n' + squeezed.trim();
+    await onPaste();
+  } catch { say('캡처에서 글자를 읽지 못했어요. 아래에 직접 넣어 주세요.'); }
+  $('#ckImg').value = '';
+}
+$('#ckImg').addEventListener('change', e => onImage(e.target.files && e.target.files[0]));
 
 // 매물 주소 → 시군구·동
 const SIDO_LONG = Object.fromEntries(Object.entries(SIDO_SHORT).map(([l, sh]) => [sh, l]));
@@ -1789,7 +1820,7 @@ $('#cmpList').addEventListener('click', e => {
 });
 $('#againBtn').onclick = () => {
   ['dep', 'rent', 'myArea', 'ckFloor', 'ckFee', 'ckPaste'].forEach(id => $('#' + id).value = '');
-  areaHint(); $('#ckParsed').textContent = '직방·다방 링크를 붙여 넣으면 칸이 자동으로 채워져요. 링크는 제목·설명만 미리 읽어 와요.';
+  areaHint(); $('#ckParsed').textContent = '직방·다방 링크를 붙여 넣으면 동네를 찾아 자동으로 비교해요. 링크는 제목·설명만 미리 읽어 와요.';
   $('#goHint').textContent = '위치는 그대로예요. 다음 방의 가격과 크기를 넣어 주세요.';
   $('#ckCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => $('#dep').focus(), 350);
