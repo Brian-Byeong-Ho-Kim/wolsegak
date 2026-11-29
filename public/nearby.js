@@ -47,7 +47,8 @@
     if (gates.has(key)) return gates.get(key);
     const base = u.name.replace(/\(.*\)/, '').trim();
     const r = await ask('kw', base + ' 정문', u.lat, u.lng, 3000);
-    const hit = r.find(x => /정문/.test(x.place_name) && x.place_name.replace(/\s/g, '').includes(base.replace(/대학교$/, '').replace(/\s/g, '')));
+    // 같은 이름의 다른 캠퍼스 정문이 잡히지 않도록 학교 위치에서 2.5km 안의 것만 쓴다
+    const hit = r.find(x => /정문/.test(x.place_name) && x.place_name.replace(/\s/g, '').includes(base.replace(/대학교$/, '').replace(/\s/g, '')) && hav(u.lat, u.lng, +x.y, +x.x) <= 2500);
     const g = hit ? { name: base, label: '정문', lat: +hit.y, lng: +hit.x } : { name: base, label: '캠퍼스', lat: u.lat, lng: u.lng };
     gates.set(key, g);
     return g;
@@ -89,7 +90,7 @@
 
   function render(nb, lat, lng, { cctv, gate, found }) {
     let h = '';
-    if (gate) {
+    if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000) {
       const d = hav(lat, lng, gate.lat, gate.lng);
       h += `<div class="gate">${esc(gate.name)} ${gate.label}까지 걸어서 <em>약 ${walk(d)}분</em> <span style="font-weight:400;opacity:.7">(직선 ${fmtM(d)})</span></div>`;
     }

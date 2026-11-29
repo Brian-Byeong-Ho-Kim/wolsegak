@@ -208,7 +208,7 @@ ${enough ? `
 </section>
 <a class="cta" href="/#${esc(hash)}"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(place)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
-<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요.</p><script src="/cctv.js?v=2" defer></script><script src="/nearby.js?v=4" defer></script><script src="/pinpoint.js?v=2" defer></script><script src="/safe.js?v=1" defer></script><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
+<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요.</p><script src="/cctv.js?v=2" defer></script><script src="/nearby.js?v=5" defer></script><script src="/pinpoint.js?v=2" defer></script><script src="/safe.js?v=1" defer></script><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
 <p class="mytip"><i class="ic ic-bulb" aria-hidden="true"></i> <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
 <section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세</h2>${trendSvg(s.mo)}</section>
 ${typeRows.length ? `<section class="card"><h2><i class="ic ic-home" aria-hidden="true"></i> 집 종류별 <small>· 원룸형, 보증금 2천↓</small></h2><table><tr><th>종류</th><th>중간 월세</th><th>거래</th></tr>${typeRows.map(t => `<tr><td>${TYPE_NAMES[t.t]}</td><td><b>${fmt(t.m)}만원</b></td><td>${t.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
@@ -219,7 +219,7 @@ ${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true
 ` : `
 <section class="card"><p>${esc(place)}는 최근 12개월 원룸형 월세 신고가 ${s.n}건으로 적어서 요약 통계를 내지 않았어요. 전체 전월세 거래는 ${s.total.toLocaleString()}건 있어요. 아래에서 집 종류·크기를 넓혀 직접 비교해 보세요.</p></section>
 <a class="cta" href="/#${esc(hash)}"><i class="ic ic-search" aria-hidden="true"></i> ${esc(place)} 실거래로 비교하기</a>
-<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요.</p><script src="/cctv.js?v=2" defer></script><script src="/nearby.js?v=4" defer></script><script src="/pinpoint.js?v=2" defer></script><script src="/safe.js?v=1" defer></script><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
+<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요.</p><script src="/cctv.js?v=2" defer></script><script src="/nearby.js?v=5" defer></script><script src="/pinpoint.js?v=2" defer></script><script src="/safe.js?v=1" defer></script><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
 <p class="mytip"><i class="ic ic-bulb" aria-hidden="true"></i> <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>`}
 <section class="card"><h2><i class="ic ic-check" aria-hidden="true"></i> 계약 전에 꼭 확인하세요</h2><ul>
 <li><b>너무 싼 방은 미끼매물</b>일 수 있어요. 방문 전에 매물 번호를 대고 "지금 볼 수 있나요?" 확인하세요.</li>
@@ -274,7 +274,7 @@ ${sidoOrder.map(k => `<section class="card sido"><h2>${esc(k)} <small>${bySido.g
 <section class="card"><h2><i class="ic ic-coin" aria-hidden="true"></i> 원룸 월세 싼 곳 TOP 10</h2><table>${low.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
 </div>
 <p class="hint">원룸형(전용 23㎡ 이하, 아파트 제외), 보증금 2천만원 이하 신규 월세 계약의 중간 월세. 거래 30건 이상인 ${ranked.length}개 시군구 비교.</p>
-<script src="/nearby.js?v=4" defer></script><script src="/u/map.js?v=${ASSET_V.js}" defer></script>
+<script src="/nearby.js?v=5" defer></script><script src="/u/map.js?v=${ASSET_V.js}" defer></script>
 <script>
 document.getElementById('f').addEventListener('input', e => {
   const nz = t => t.replace(/\\s/g, '').replace(/대학교|대학/g, '대').toLowerCase();
