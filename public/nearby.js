@@ -168,6 +168,10 @@
     });
     if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000)
       chip(LL(gate.lat, gate.lng), `<i>학</i>${esc(gate.name)} ${gate.label} <small>도보 ${walk(hav(lat, lng, gate.lat, gate.lng))}분</small>`, false, C_GATE, '', 48);
+    // 주요 동선(학교 정문·지하철·버스): 선택한 곳에서 실선으로 잇는다 (직선 기준)
+    const line = (to, color) => layer.push(new kakao.maps.Polyline({ map: theMap, path: [LL(lat, lng), LL(to.lat, to.lng)], strokeWeight: 4, strokeColor: color, strokeOpacity: .85, strokeStyle: 'solid', zIndex: 40 }));
+    if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000) line(gate, C_GATE);
+    ITEMS.forEach((it, i) => { const r = found[i]; if (r && r.lat && (it[2] === '지하철' || it[2] === '버스') && r.d <= 2000) line(r, COL[it[2]]); });
     if (window.WsgCctv && WsgCctv.pts) WsgCctv.pts(lat, lng).then(pts => {
       if (owner !== el) return;
       for (const p of pts) {
@@ -188,7 +192,7 @@
     const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">150m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
     const life = ITEMS.map((it, i) => it[6] !== 's' ? row(i) : '').join('');
     h += `<h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
-    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 누르면 지도에서 보여요</div>';
+    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 지도에 실선으로 · 누르면 지도에서 보여요</div>';
     bd.innerHTML = h;
     bd.querySelectorAll('button.it').forEach(b => b.onclick = () => { const r = found[+b.dataset.i]; if (r && theMap) theMap.panTo(new kakao.maps.LatLng(r.lat, r.lng)); });
   }
