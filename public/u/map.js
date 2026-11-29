@@ -144,7 +144,7 @@
     el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
     window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, pos);
     el.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
-    dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map });
+    dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map }); el.__ov = dealPop;
   }
   async function openSchool(k) {
     const o = byKey.get(k); if (!o) return;

@@ -117,12 +117,13 @@
     '.nbp .it:hover{background:#fff7f1}.nbp .it .dt{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--c);background:#fff}.nbp .it.s .dt{background:var(--c)}',
     '.nbp .it .lb{font-weight:700;white-space:nowrap}.nbp .it .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7}.nbp .it .d{font-weight:700;white-space:nowrap}',
     '.nbp .src{margin-top:8px;font-size:11px;opacity:.6}',
+    '.focusMode .kdeal,.focusMode .kdong,.focusMode .dlab,.focusMode .dcirc,.focusMode .ddot{display:none!important}',
     '.nb.mini{background:none;border:0;padding:0;margin:6px 0 2px;font-size:12px;color:#c2410c;font-weight:600}'
   ].join('');
   document.head.appendChild(css2);
 
   let theMap = null, theWrap = null, layer = [], owner = null, watch = null, panel = null;
-  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; }
+  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; if (theWrap) theWrap.classList.remove('focusMode'); }
   function chip(pos, html, s, c, title, z) {
     const d = document.createElement('div'); d.className = 'nbm' + (s ? ' s' : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
     layer.push(new kakao.maps.CustomOverlay({ position: pos, content: d, xAnchor: .5, yAnchor: 1.2, zIndex: z || 45, map: theMap }));
@@ -142,7 +143,9 @@
     panel.querySelector('.hd button').onclick = () => { const cb = onCloseCb; clearMap(); if (cb) cb(); else if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
     panel.hidden = false; owner = el;
     clearInterval(watch);
-    if (!(el && el.__pin)) watch = setInterval(() => { if (owner === el && el && !el.isConnected) clearMap(); }, 700);   // 핀은 직접 닫으므로 감시하지 않음
+    theWrap.classList.add('focusMode');   // 고른 동안 다른 매물 표시는 숨김
+    // 말풍선이 닫히면 패널·표시도 닫는다 (핀은 직접 닫음). 화면 밖으로 나가 잠시 DOM에서 빠지는 건 닫힘이 아님
+    if (!(el && el.__pin)) watch = setInterval(() => { if (owner !== el || !el) return; if (el.__ov ? !el.__ov.getMap() : !el.isConnected) clearMap(); }, 600);   // 핀은 직접 닫으므로 감시하지 않음
     return panel.querySelector('.bd');
   }
   function drawMap(el, lat, lng, { gate, found }) {

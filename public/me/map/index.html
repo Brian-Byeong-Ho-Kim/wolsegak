@@ -364,7 +364,7 @@ function showPop(g, fee) {
   el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(g.pos));
   window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, g.pos);
   el.querySelector('.x').onclick = closePop;
-  pop = new kakao.maps.CustomOverlay({ position: g.pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map });
+  pop = new kakao.maps.CustomOverlay({ position: g.pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map }); el.__ov = pop;
 }
 function renderList(rows, byRow, fee) {
   const show = rows.slice(0, 120);
@@ -424,6 +424,6 @@ $('#saveMine').onclick = saveMine;
 initMap().catch(() => flash('지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
 </script>
 <script src="/cctv.js?v=3"></script>
-<script src="/nearby.js?v=12"></script>
+<script src="/nearby.js?v=13"></script>
 </body>
 </html>

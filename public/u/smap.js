@@ -165,7 +165,7 @@
     el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
     window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, pos);
     el.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
-    dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 60, map });
+    dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 60, map }); el.__ov = dealPop;
   }
   async function drawDeals() {
     if (!dealOn) { clearDeals(); dealMsg(''); return; }
@@ -241,7 +241,7 @@
         pe.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos, 16));
         window.WsgNearby && WsgNearby.attach && WsgNearby.attach(pe, pos);
         pe.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
-        dealPop = new kakao.maps.CustomOverlay({ position: pos, content: pe, yAnchor: 1, clickable: true, zIndex: 60, map });
+        dealPop = new kakao.maps.CustomOverlay({ position: pos, content: pe, yAnchor: 1, clickable: true, zIndex: 60, map }); pe.__ov = dealPop;
       };
       dealShown.set('dg|' + i, { ov: new kakao.maps.CustomOverlay({ position: pos, content: kdWrap(el), xAnchor: .5, yAnchor: 0, clickable: true, zIndex: 15, map }), el, dg: 1, pos: c });
       dgCount++;

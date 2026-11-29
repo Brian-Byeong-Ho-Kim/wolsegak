@@ -1600,7 +1600,7 @@ async function drawDeals() {
       pe.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos, 16));
       window.WsgNearby && WsgNearby.attach && WsgNearby.attach(pe, pos);
       pe.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
-      dealPop = new kakao.maps.CustomOverlay({ position: pos, content: pe, yAnchor: 1, clickable: true, zIndex: 40, map });
+      dealPop = new kakao.maps.CustomOverlay({ position: pos, content: pe, yAnchor: 1, clickable: true, zIndex: 40, map }); pe.__ov = dealPop;
     };
     dealShown.set('dg|' + i, { ov: new kakao.maps.CustomOverlay({ position: pos, content: kdWrap(el), xAnchor: .5, yAnchor: 0, clickable: true, zIndex: 15, map }), el, dg: 1, pos: c });
     dgCount++;
@@ -1632,7 +1632,7 @@ function showDealPop(g, pos) {
   el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
   window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, pos);
   el.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
-  dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 40, map });
+  dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 40, map }); el.__ov = dealPop;
 }
 function resetDealUI() {
   dealKinds.clear(); dealKinds.add('w');
@@ -2218,7 +2218,7 @@ if (window.WsgTour) {
 </script>
 <script src="/cctv.js?v=3"></script>
 <script src="/pinpoint.js?v=5" defer></script><script src="/safe.js?v=2" defer></script>
-<script src="/nearby.js?v=12"></script>
+<script src="/nearby.js?v=13"></script>
 <script src="/ask.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
