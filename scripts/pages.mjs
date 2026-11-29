@@ -99,7 +99,7 @@ const head = ({ title, desc, path, extra = '' }) => `<!doctype html>
 <link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
 <script src="/visit.js" defer></script>
 ${extra}
-</head>
+<script src="/mypage-btn.js" defer></script></head>
 <body>
 <div class="wrap">
 <header><a class="home" href="/"><span class="logo"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>월세각</b><small>이 월세, 각 나오나?</small></span></a><nav class="topr"><a class="tb" href="/">🏠 홈</a><a class="tb" id="loginTb" href="/api/auth/kakao">로그인</a></nav></header>
