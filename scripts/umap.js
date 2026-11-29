@@ -207,17 +207,14 @@
         const m = dist(sc, c) * 1000;
         if (m > 1500) continue;   // 학교에서 너무 먼 곳은 그리지 않는다
         for (const b of [300, 500, 1000]) if (m <= b) { band[b] += g.deals.length; if (bandW[b]) g.deals.forEach(r => { if (r[4] > 0) bandW[b].push(r[4]); }); }
-        const pos = LL(c.lat, c.lng), d0 = g.deals[0];
-        const el = document.createElement('div'); el.className = 'kdeal' + (d0[4] <= 0 ? ' jn' : '');
-        el.innerHTML = (d0[4] <= 0 ? '전세 ' + eok(d0[3]) : d0[4] + '만') + (g.deals.length > 1 ? ' <small>외 ' + (g.deals.length - 1) + '</small>' : '');
-        el.onclick = ev => { ev.stopPropagation(); lastDot = Date.now(); showDealPop(g, pos); };
-        dealOv.push(new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, map })); shown++;
+        // 학교 선택 페이지에서는 건물별 작은 매물 표시는 그리지 않고, 거리별 건수만 센다(큰 유형별 박스만 지도에)
+        shown++;
       }
     };
     await Promise.all(Array.from({ length: 6 }, work));
     if (gen !== dealGen) return;
     const md = a => a.length >= 3 ? ' · 월세 중간 ' + [...a].sort((x, y) => x - y)[a.length >> 1] + '만' : '';
-    dmsg.innerHTML = shown ? '<b>' + o.name.replace(/</g, '') + '에서 가까운 실거래</b> (최근 12개월, 60㎡ 이하)<br>300m 안 <b>' + band[300] + '건</b> · 500m 안 <b>' + band[500] + '건</b>' + md(bandW[500]) + ' · 1km 안 <b>' + band[1000] + '건</b>' + md(bandW[1000]) + '<br><small>숫자는 월세(만원), 점선 \'전세\'는 전세금. 지번 없는 단독·다가구는 세지 못해요.</small>' : '주소를 지도에서 찾지 못했어요.';
+    dmsg.innerHTML = shown ? '<b>' + o.name.replace(/</g, '') + '에서 가까운 실거래</b> (최근 12개월, 60㎡ 이하)<br>300m 안 <b>' + band[300] + '건</b> · 500m 안 <b>' + band[500] + '건</b>' + md(bandW[500]) + ' · 1km 안 <b>' + band[1000] + '건</b>' + md(bandW[1000]) + '<br><small>건물별 거래는 학교 페이지 지도에서 볼 수 있어요. 지번 없는 단독·다가구는 세지 못해요.</small>' : '주소를 지도에서 찾지 못했어요.';
     dmsg.classList.remove('hide');
   }
   // 점을 누른 직후에 지도 클릭 이벤트가 따라와 말풍선을 바로 닫아 버리는 것을 막는다
