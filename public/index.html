@@ -259,6 +259,45 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
     <button type="button" class="go" data-go="map">🗺 지도 크게</button>
   </div>
   <a class="myTip" id="myTip" href="/me/" hidden></a>
+  <div id="vCheckTop">
+  <section class="card" id="ckCard">
+    <h2>🏠 어떤 방이에요?</h2>
+    <details class="paste" id="pasteBox" open>
+      <summary>🔗 링크·📷 캡처로 바로 비교하기</summary>
+      <textarea id="ckPaste" rows="4" placeholder="직방·다방에서 본 매물 링크를 붙여 넣어 주세요&#10;예: https://www.dabangapp.com/room/…"></textarea>
+      <div class="imgRow"><label class="imgBtn" for="ckImg">📷 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">집품 등 다른 앱은 매물 화면을 캡처해 올려 주세요. 사진은 이 기기 안에서만 읽어요.</span></div>
+      <p class="hint">💡 직방·다방 매물 링크만 붙여 넣으면 동네를 찾아 칸을 채우고 실거래와 자동으로 비교해요. 학교를 먼저 고르지 않아도 돼요. 링크에서 못 읽은 값은 아래에 직접 넣어 주세요.</p>
+      <p class="hint" id="ckParsed">직방·다방 링크를 붙여 넣으면 칸이 자동으로 채워져요. 링크는 제목·설명만 미리 읽어 와요.</p>
+    </details>
+    <input id="ckAddr" type="hidden">
+    <div class="tabs" role="tablist" id="modeTabs">
+      <button role="tab" aria-selected="true" data-mode="wolse">월세·반전세</button>
+      <button role="tab" aria-selected="false" data-mode="jeonse">전세</button>
+    </div>
+    <div class="row three">
+      <div><label class="f" for="dep">보증금</label><div class="unit"><input id="dep" inputmode="numeric" placeholder="500"><span>만원</span></div></div>
+      <div id="rentBox"><label class="f" for="rent">월세</label><div class="unit"><input id="rent" inputmode="numeric" placeholder="45"><span>만원</span></div></div>
+      <div><label class="f" for="myArea">크기</label><input id="myArea" inputmode="decimal" placeholder="6평" autocomplete="off"></div>
+    </div>
+    <p class="hint" id="areaHint">크기는 평이나 ㎡ 둘 다 돼요. 비우면 원룸(~7평)과 비교해요.</p>
+    <details class="more" id="moreBox" open>
+      <summary>더 정확하게 <span>(집 종류·층·관리비)</span></summary>
+      <div class="row">
+        <div><label class="f" for="ckType">집 종류</label><select id="ckType"><option value="">상관없음</option><option value="0">원/투룸</option><option value="1">연립-다세대</option><option value="2">오피스텔</option><option value="3">아파트</option></select></div>
+        <div><label class="f" for="ckFloor">층</label><input id="ckFloor" placeholder="3, 반지하"></div>
+      </div>
+      <div class="row">
+        <div><label class="f" for="ckFee">관리비</label><div class="unit"><input id="ckFee" inputmode="numeric" placeholder="7"><span>만원</span></div></div>
+        <div></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="onlyNew" checked> 신규 계약만 비교 <span class="ti" title="갱신 계약은 인상 상한 5%라 시세보다 낮아요">ⓘ</span></label>
+    </details>
+    <div class="gobar">
+      <button class="btn" id="go">비교하기</button>
+      <p class="hint" id="goHint"></p>
+    </div>
+  </section>
+</div>
   <div id="vBudgetTop" class="hide">
   <section class="card">
     <h2>💰 내 예산은?</h2>
@@ -345,44 +384,7 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
   </section>
 
   <div id="vCheck">
-  <section class="card" id="ckCard">
-    <h2>🏠 어떤 방이에요?</h2>
-    <details class="paste" id="pasteBox" open>
-      <summary>🔗 링크·📷 캡처로 바로 비교하기</summary>
-      <textarea id="ckPaste" rows="4" placeholder="직방·다방에서 본 매물 링크를 붙여 넣어 주세요&#10;예: https://www.dabangapp.com/room/…"></textarea>
-      <div class="imgRow"><label class="imgBtn" for="ckImg">📷 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">집품 등 다른 앱은 매물 화면을 캡처해 올려 주세요. 사진은 이 기기 안에서만 읽어요.</span></div>
-      <p class="hint">💡 직방·다방 매물 링크만 붙여 넣으면 동네를 찾아 칸을 채우고 실거래와 자동으로 비교해요. 학교를 먼저 고르지 않아도 돼요. 링크에서 못 읽은 값은 아래에 직접 넣어 주세요.</p>
-      <p class="hint" id="ckParsed">직방·다방 링크를 붙여 넣으면 칸이 자동으로 채워져요. 링크는 제목·설명만 미리 읽어 와요.</p>
-    </details>
-    <input id="ckAddr" type="hidden">
-    <div class="tabs" role="tablist" id="modeTabs">
-      <button role="tab" aria-selected="true" data-mode="wolse">월세·반전세</button>
-      <button role="tab" aria-selected="false" data-mode="jeonse">전세</button>
-    </div>
-    <div class="row three">
-      <div><label class="f" for="dep">보증금</label><div class="unit"><input id="dep" inputmode="numeric" placeholder="500"><span>만원</span></div></div>
-      <div id="rentBox"><label class="f" for="rent">월세</label><div class="unit"><input id="rent" inputmode="numeric" placeholder="45"><span>만원</span></div></div>
-      <div><label class="f" for="myArea">크기</label><input id="myArea" inputmode="decimal" placeholder="6평" autocomplete="off"></div>
-    </div>
-    <p class="hint" id="areaHint">크기는 평이나 ㎡ 둘 다 돼요. 비우면 원룸(~7평)과 비교해요.</p>
-    <details class="more" id="moreBox" open>
-      <summary>더 정확하게 <span>(집 종류·층·관리비)</span></summary>
-      <div class="row">
-        <div><label class="f" for="ckType">집 종류</label><select id="ckType"><option value="">상관없음</option><option value="0">원/투룸</option><option value="1">연립-다세대</option><option value="2">오피스텔</option><option value="3">아파트</option></select></div>
-        <div><label class="f" for="ckFloor">층</label><input id="ckFloor" placeholder="3, 반지하"></div>
-      </div>
-      <div class="row">
-        <div><label class="f" for="ckFee">관리비</label><div class="unit"><input id="ckFee" inputmode="numeric" placeholder="7"><span>만원</span></div></div>
-        <div></div>
-      </div>
-      <label class="toggle"><input type="checkbox" id="onlyNew" checked> 신규 계약만 비교 <span class="ti" title="갱신 계약은 인상 상한 5%라 시세보다 낮아요">ⓘ</span></label>
-    </details>
-    <div class="gobar">
-      <button class="btn" id="go">비교하기</button>
-      <p class="hint" id="goHint"></p>
-    </div>
-  </section>
-  <div id="result" class="hide">
+    <div id="result" class="hide">
     <div class="verdict" id="verdict"></div>
     <div class="stats sum" id="sumTiles"></div>
     <section class="card hide" id="baitCard" style="border:2px solid #dc2626">
@@ -576,6 +578,7 @@ function setView(v, quiet) {
   $('#vCheck').classList.toggle('hide', v !== 'check');
   $('#vBudget').classList.toggle('hide', v !== 'budget');
   $('#vBudgetTop').classList.toggle('hide', v !== 'budget');
+  $('#vCheckTop').classList.toggle('hide', v !== 'check');
   $('#statsCard').open = v === 'budget';
   syncMapVis(); renderStats(); refreshDongLabels();
   if (v === 'budget' && !$('#bDep').value && !$('#bRent').value && $('#dep').value && state.mode === 'wolse') {
