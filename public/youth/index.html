@@ -22,7 +22,23 @@ function noticeCard(n){
  const summary=item('a','공고 요약·지도 보기'); summary.href=summaryUrl(n);summary.onclick=()=>rememberNotice(n); const original=item('a','LH 원문 바로가기');original.href=n.url;card.append(summary,' · ',original);
  const details=item('details','');details.append(item('summary','확인할 자격과 서류 · 원문 확인 필요'));
  for(const t of ['청년 연령·기준일','무주택 판정 범위','소득·자산 기준','제출 서류와 접수 일정']){const label=item('label','');const box=document.createElement('input');box.type='checkbox';label.append(box,' '+t);details.append(label)}card.append(details);
- const save=item('button','공고 저장');const key='youth-notice:'+n.url;try{if(localStorage.getItem(key))save.textContent='저장 해제'}catch{}save.onclick=()=>{try{if(localStorage.getItem(key)){localStorage.removeItem(key);save.textContent='공고 저장'}else{localStorage.setItem(key,n.title);save.textContent='저장 해제'}}catch{save.textContent='이 기기에 저장할 수 없어요'}};card.append(save);return card}
+ const save=item('button','공고 저장'),note=item('small','');const key='youth-notice:'+n.url;try{if(localStorage.getItem(key))save.textContent='저장 해제'}catch{}
+ save.onclick=async()=>{
+  const on=save.textContent==='공고 저장';save.disabled=true;note.textContent='';
+  try{if(on)localStorage.setItem(key,n.title);else localStorage.removeItem(key)}catch{}
+  save.textContent=on?'저장 해제':'공고 저장';
+  try{
+   const u=(await json('/api/me')).user;
+   if(!u){note.replaceChildren('이 기기에만 저장됐어요. ',Object.assign(item('a','로그인'),{href:'/me/'}),'하면 마이페이지에 담기고 이메일로 안내해 드려요.');return}
+   const d=(await json('/api/saved')).data;d.notices=(d.notices||[]).filter(x=>x.url!==n.url);
+   if(on)d.notices.unshift({title:n.title,region:n.region,end:n.end,url:n.url,saved:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})});
+   const r=await fetch('/api/saved',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({data:d})});if(!r.ok)throw 0;
+   if(!on){note.textContent='마이페이지에서도 뺐어요.';return}
+   const m=await fetch('/api/notice-mail',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:n.title,region:n.region,end:n.end,url:n.url})}).then(x=>x.json()).catch(()=>({}));
+   note.replaceChildren('마이페이지에 저장했어요. '+(m.sent?u.email+'로 안내 메일을 보냈어요.':m.reason==='no-email'?'가입한 이메일이 없어 메일은 보내지 못했어요.':'안내 메일은 지금 보내지 못했어요.')+' ',Object.assign(item('a','마이페이지'),{href:'/me/'}));
+  }catch{note.textContent='이 기기에는 저장했지만 계정에는 저장하지 못했어요.'}
+  finally{save.disabled=false}
+ };card.append(save,note);return card}
 async function renderNotices(){
  const my=++noticeGen,province=$('province').value,q=$('q').value.trim().toLowerCase(),nation=province==='전국'||!!q;
  $('lh').href='https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026';

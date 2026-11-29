@@ -18,6 +18,17 @@ const cleanPrefs = x => {
   };
 };
 
+const NOTICE_URL = /^https:\/\/apply\.lh\.or\.kr\/lhapply\/apply\/wt\/wrtanc\/selectWrtancInfo\.do\?[A-Za-z0-9=&]{1,200}$/;
+export const cleanNotices = list => Array.isArray(list)
+  ? list.filter(n => n && typeof n.url === 'string' && NOTICE_URL.test(n.url)).slice(0, 30).map(n => ({
+      title: String(n.title || '').replace(/[<>]/g, '').slice(0, 200),
+      region: String(n.region || '').replace(/[<>]/g, '').slice(0, 20),
+      end: /^\d{4}\.\d{2}\.\d{2}$/.test(n.end) ? n.end : '',
+      url: n.url,
+      saved: String(n.saved || '').slice(0, 10),
+    }))
+  : [];
+
 const clean = x => {
   const o = x && typeof x === 'object' ? x : {};
   return {
@@ -25,6 +36,7 @@ const clean = x => {
     cmp: Array.isArray(o.cmp) ? o.cmp.slice(0, 20) : [],
     budget: o.budget && typeof o.budget === 'object' ? { dep: +o.budget.dep || 0, rent: +o.budget.rent || 0 } : null,
     prefs: cleanPrefs(o.prefs),
+    notices: cleanNotices(o.notices),
   };
 };
 
