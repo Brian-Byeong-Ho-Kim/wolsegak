@@ -59,7 +59,7 @@ input:focus,select:focus{border-color:var(--brand)}
 <header>
   <a class="logo" href="/" aria-label="홈으로"><svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div><h1>마이페이지</h1><p>내 정보와 맞춤 설정</p></div>
-  <a class="back" href="/"><i class="ic ic-home" aria-hidden="true"></i> 홈으로</a>
+  <span id="tourSlot"></span><a class="back" href="/"><i class="ic ic-home" aria-hidden="true"></i> 홈으로</a>
 </header>
 
 <div id="loading" class="card"><span class="empty">불러오는 중…</span></div>
@@ -164,6 +164,7 @@ input:focus,select:focus{border-color:var(--brand)}
 </div>
 </div>
 
+<script src="/tour.js?v=1"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -313,6 +314,18 @@ fetch('/data/index.json').then(r => r.json()).then(j => { IDX = j; $('#schoolLis
   $('#mine').classList.remove('hide');
   render();
 })();
+
+if (window.WsgTour) {
+  WsgTour.define('me', [
+    { el: '#favCard', title: '1. 관심 학교·지역을 모아요', text: '내 학교를 넣고 관심 지역에 추가하면, 누를 때마다 그곳 시세를 바로 볼 수 있어요.' },
+    { el: '#bDep', title: '2. 내 예산을 적어 두세요', text: '보증금·월세·관리비를 넣으면 바로 자동 저장돼요. 다른 기기에서도 이어서 써요.' },
+    { el: '#myFind', title: '3. 내 조건으로 지도 보기', text: '저장한 학교·예산·집 종류에 맞는 최근 실거래를 지도와 목록으로 한 번에 봐요.' }
+  ], 'me');
+  $('#tourSlot').replaceWith(WsgTour.button('me', '마이페이지 사용법 보기'));
+  let tries = 0;
+  const go = () => { if (!$('#mine').classList.contains('hide')) WsgTour.auto('me', 800); else if (++tries < 20) setTimeout(go, 500); };
+  go();
+}
 </script>
 </body>
 </html>

@@ -243,6 +243,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <a href="/" class="toplink goHome"><i class="ic ic-home" aria-hidden="true"></i> 홈</a>
       <a href="/u/" class="toplink"><i class="ic ic-cap" aria-hidden="true"></i> 학교별</a>
       <button type="button" class="toplink hide" id="loginBtn">로그인</button>
+      <span id="tourSlot"></span>
     </div>
   </header>
   <section class="card hide" id="acctCard">
@@ -315,7 +316,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   </section>
 </div>
   <div id="vBudgetTop" class="hide">
-  <section class="card">
+  <section class="card" id="bdInCard">
     <h2><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산은?</h2>
     <p class="note" style="margin-top:0">이 돈으로 구할 수 있는 동네와 크기를 보여 드려요. 입력값은 이 브라우저에만 저장돼요.</p>
     <div class="row">
@@ -327,7 +328,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <button class="btn" id="applyBudget" type="button">반영하기</button>
     <p class="hint" id="bHint" role="status"></p>
   </section>
-  <section class="card">
+  <section class="card" id="typeCard">
     <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 집을 찾으세요?</h2>
     <label class="f">집 종류 (여러 개 선택 가능)</label>
     <div class="chips" id="types">
@@ -347,7 +348,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     
   </section>
 </div>
-  <section class="card">
+  <section class="card" id="whereCard">
     <h2><i class="ic ic-pin" aria-hidden="true"></i> 어디예요?</h2>
     <div class="chips favs hide" id="favs"></div>
     <div class="tabs" role="tablist">
@@ -528,6 +529,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   </footer>
 </div>
 
+<script src="/tour.js?v=1"></script>
 <script>
 // ===== 설정 =====
 const BASE_RATE = 3.00;          // 한국은행 기준금리(%) — 2026-10-22 금통위 기준. 바뀌면 여기만 고치세요.
@@ -603,6 +605,7 @@ function setView(v, quiet) {
   const applied = budget();
   if (v === 'check' && !$('#dep').value && applied) { $('#dep').value = applied.dep; if (!$('#rent').value) $('#rent').value = applied.rent; }
   if (!quiet) writeHash();
+  if (!quiet && window.WsgTour) WsgTour.auto(v);
 }
 $$('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 // 메뉴: 어느 화면에서든 통계·지도로 바로 이동
@@ -2093,6 +2096,23 @@ async function initAuth() {
 initAuth();
 loadIndex();
 if (isWide()) showMap();
+
+// ===== 사용법 안내 (처음 한 번 · 상단 「?」로 다시 보기) =====
+if (window.WsgTour) {
+  WsgTour.define('check', [
+    { el: '#ckCard', title: '1. 어떤 방인지 알려 주세요', text: '직방·다방 매물 링크를 붙여 넣으면 칸이 자동으로 채워져요. 보증금·월세만 직접 써도 돼요.' },
+    { el: '#whereCard', title: '2. 어디인지 골라요', text: '학교 이름이나 주소를 넣으면 그 동네의 실제 계약과 비교해요.' },
+    { el: '#go', title: '3. 비교하기', text: '같은 동네·비슷한 집 실거래 사이에서 내 방이 싼지 비싼지, 협상하면 좋을 금액까지 알려 드려요.' }
+  ], 'check');
+  WsgTour.define('budget', [
+    { el: '#bdInCard', title: '1. 내 예산을 넣어요', text: '가진 보증금과 낼 수 있는 최대 월세를 넣고 반영하기를 눌러요.' },
+    { el: '#typeCard', title: '2. 찾는 집을 골라요', text: '원/투룸·오피스텔 같은 집 종류와 크기를 고르면 그 조건만 봐요.' },
+    { el: '#whereCard', title: '3. 동네를 골라요', text: '학교나 주소를 고르면 예산 안에서 구할 수 있는 동네와 크기를 보여 드려요.' }
+  ], 'budget');
+  const tb = WsgTour.button(() => state.view, '이 화면 사용법 보기');
+  $('#tourSlot').replaceWith(tb);
+  WsgTour.auto(state.view, 1200);
+}
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
