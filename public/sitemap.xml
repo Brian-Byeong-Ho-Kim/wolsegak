@@ -3,6 +3,9 @@
 <url><loc>https://www.wolsegak.com/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
 <url><loc>https://www.wolsegak.com/u/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://www.wolsegak.com/guide/types/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+<url><loc>https://www.wolsegak.com/guide/lease/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+<url><loc>https://www.wolsegak.com/youth/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.wolsegak.com/youth/support/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.wolsegak.com/u/%EA%B0%80%EC%95%BC%EB%8C%80%ED%95%99%EA%B5%90-%EA%B3%A0%EB%A0%B9/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.wolsegak.com/u/%EA%B0%80%EC%95%BC%EB%8C%80%ED%95%99%EA%B5%90-%EA%B9%80%ED%95%B4/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.wolsegak.com/u/%EA%B0%80%EC%B2%9C%EB%8C%80%ED%95%99%EA%B5%90/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -410,5 +413,4 @@
 <url><loc>https://www.wolsegak.com/u/%ED%99%8D%EC%9D%B5%EB%8C%80%ED%95%99%EA%B5%90-%EC%84%B8%EC%A2%85/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.wolsegak.com/u/%ED%99%94%EC%84%B1%EC%9D%98%EA%B3%BC%ED%95%99%EB%8C%80%ED%95%99%EA%B5%90/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://www.wolsegak.com/u/ICT%ED%8F%B4%EB%A6%AC%ED%85%8D%EB%8C%80%ED%95%99/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
-<url><loc>https://wolsegak.com/youth/support/</loc><lastmod>2026-11-29</lastmod></url>
 </urlset>

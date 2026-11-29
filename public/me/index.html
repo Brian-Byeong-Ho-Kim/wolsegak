@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>
+<link rel="stylesheet" href="/ds.css?v=1"><style>
 :root{--bg:#fff8f3;--card:#fff;--ink:#1f1a17;--sub:#6d635c;--line:#efe3da;--soft:#fff1e8;--brand:#ff6b3d;--brand-ink:#c2410c;--bad:#dc2626;--r:18px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
@@ -59,7 +59,7 @@ input:focus,select:focus{border-color:var(--brand)}
 <header>
   <a class="logo" href="/" aria-label="홈으로"><svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div><h1>마이페이지</h1><p>내 정보와 맞춤 설정</p></div>
-  <a class="back" href="/">🏠 홈으로</a>
+  <a class="back" href="/"><i class="ic ic-home" aria-hidden="true"></i> 홈으로</a>
 </header>
 
 <div id="loading" class="card"><span class="empty">불러오는 중…</span></div>
@@ -72,30 +72,30 @@ input:focus,select:focus{border-color:var(--brand)}
 
 <div id="mine" class="hide">
   <section class="card" id="favCard">
-    <h2>⭐ 관심 학교 · 관심 지역</h2>
+    <h2><i class="ic ic-star" aria-hidden="true"></i> 관심 학교 · 관심 지역</h2>
     <p class="desc">월세각에서 「☆ 관심 지역 저장」으로 담은 곳과 내 학교예요. 누르면 바로 그곳 시세를 볼 수 있어요.</p>
-    <label class="f" for="school" style="margin-top:0">🎓 내 학교</label>
+    <label class="f" for="school" style="margin-top:0"><i class="ic ic-cap" aria-hidden="true"></i> 내 학교</label>
     <input id="school" list="schoolList" placeholder="학교 이름 (예: 성균관대학교)" autocomplete="off">
     <datalist id="schoolList"></datalist>
     <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="favSchool" style="font-size:14px;padding:9px 14px">☆ 이 학교를 관심 지역에 추가</button></div>
-    <label class="f">📍 관심 지역</label>
+    <label class="f"><i class="ic ic-pin" aria-hidden="true"></i> 관심 지역</label>
     <ul class="list" id="favs"></ul>
   </section>
 
   <section class="card">
-    <div class="who"><div class="avatar">👤</div><div><b id="name">내 정보</b><small id="info"></small></div></div>
+    <div class="who"><div class="avatar"><i class="ic ic-user" aria-hidden="true"></i></div><div><b id="name">내 정보</b><small id="info"></small></div></div>
     <label class="f" for="nick">표시 이름 <span style="font-weight:400">(상단 버튼에 보이는 이름, 최대 20자)</span></label>
     <input id="nick" maxlength="20" placeholder="카카오 닉네임을 그대로 쓰려면 비워 두세요" autocomplete="nickname">
   </section>
 
   <section class="card">
-    <h2>⚙️ 내 설정</h2>
+    <h2><i class="ic ic-gear" aria-hidden="true"></i> 내 설정</h2>
     <p class="desc">월세각을 열 때 이 설정으로 바로 시작해요. 공유 링크로 들어오면 그 링크의 조건이 먼저예요.</p>
 
     <label class="f">처음 보여줄 화면</label>
     <div class="seg" id="view">
-      <button type="button" data-v="check" aria-pressed="true">🔍 이 방 비싸요?</button>
-      <button type="button" data-v="budget" aria-pressed="false">💰 내 예산으로 찾기</button>
+      <button type="button" data-v="check" aria-pressed="true"><i class="ic ic-search" aria-hidden="true"></i> 이 방 비싸요?</button>
+      <button type="button" data-v="budget" aria-pressed="false"><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산으로 찾기</button>
     </div>
 
     <label class="f">자주 보는 집 종류 <span style="font-weight:400">(고르지 않으면 기본값)</span></label>
@@ -132,25 +132,25 @@ input:focus,select:focus{border-color:var(--brand)}
 
 
   <section class="card" id="myFind">
-    <h2>🗺 내 설정으로 지도 보기</h2>
+    <h2><i class="ic ic-map" aria-hidden="true"></i> 내 설정으로 지도 보기</h2>
     <p class="desc">위 「내 설정」에서 학교·지역과 집 종류·보증금·월세·관리비를 정해 두면, 조건에 맞는 최근 실거래를 지도와 목록으로 바로 볼 수 있어요.</p>
-    <div class="actions"><a class="btn" id="goMap" href="/me/map/" style="text-decoration:none">🗺 내 조건으로 지도 보기</a></div>
+    <div class="actions"><a class="btn" id="goMap" href="/me/map/" style="text-decoration:none"><i class="ic ic-map" aria-hidden="true"></i> 내 조건으로 지도 보기</a></div>
     <p class="desc" style="margin:8px 0 0">설정을 바꾼 뒤에는 「설정 저장」을 먼저 눌러 주세요.</p>
   </section>
 
   <section class="card">
-    <h2>📌 저장한 공고</h2>
+    <h2><i class="ic ic-bookmark" aria-hidden="true"></i> 저장한 공고</h2>
     <p class="desc">청년 주거에서 「공고 저장」을 누르면 여기에 담기고, 5분 뒤 가입한 이메일로 안내 메일이 가고, 공고 마감 3일 전에 한 번 더 알려 드려요.</p>
     <ul class="list" id="notices"></ul>
   </section>
 
   <section class="card">
-    <h2>📋 비교한 방</h2>
+    <h2><i class="ic ic-list" aria-hidden="true"></i> 비교한 방</h2>
     <p class="desc">「다른 방 비교」에 담아 둔 방이에요.</p>
     <ul class="list" id="cmps"></ul>
   </section>
 
-  <div class="saved"><button class="btn" id="save" type="button">설정 저장</button><a class="btn ghost" href="/" style="display:block;text-align:center;text-decoration:none;margin-top:8px">🏠 홈으로 가기</a><p class="msg" id="msg" role="status" style="text-align:center"></p></div>
+  <div class="saved"><button class="btn" id="save" type="button">설정 저장</button><a class="btn ghost" href="/" style="display:block;text-align:center;text-decoration:none;margin-top:8px"><i class="ic ic-home" aria-hidden="true"></i> 홈으로 가기</a><p class="msg" id="msg" role="status" style="text-align:center"></p></div>
 
   <section class="card">
     <h2>계정</h2>

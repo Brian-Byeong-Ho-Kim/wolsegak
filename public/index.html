@@ -24,7 +24,7 @@
 <script src="/visit.js" defer></script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff6b3d'/><path d='M14 34 32 18l18 16v14a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z' fill='white'/><path d='m24 38 6 6 11-12' stroke='%23ff6b3d' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>
+<link rel="stylesheet" href="/ds.css?v=1"><style>
 :root{
   --bg:#fff8f3; --card:#ffffff; --ink:#1f1a17; --sub:#6d635c; --line:#efe3da; --soft:#fff1e8;
   --brand:#ff6b3d; --brand-ink:#c2410c;
@@ -146,6 +146,7 @@ details[open].card>summary::after,details[open].more>summary::after,details[open
 details.card[open]>summary{margin-bottom:12px}
 details.paste{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}
 details.paste>summary{font-weight:600;font-size:15px}
+#ckParsed:empty{display:none}
 details.paste textarea{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;resize:vertical;margin-top:10px}
 details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 details.more>summary{font-weight:600;font-size:14px;color:var(--ink)}
@@ -233,14 +234,14 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <div class="logo"><svg width="26" height="26" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="brand"><h1>월세각</h1><p>이 월세, 각 나오나?</p></div>
     <div class="topr">
-      <a href="/" class="toplink goHome">🏠 홈</a>
-      <a href="/u/" class="toplink">🎓 학교별</a>
+      <a href="/" class="toplink goHome"><i class="ic ic-home" aria-hidden="true"></i> 홈</a>
+      <a href="/u/" class="toplink"><i class="ic ic-cap" aria-hidden="true"></i> 학교별</a>
       <button type="button" class="toplink hide" id="loginBtn">로그인</button>
     </div>
   </header>
   <section class="card hide" id="acctCard">
     <div id="loginPane">
-      <h2>👤 로그인</h2>
+      <h2><i class="ic ic-user" aria-hidden="true"></i> 로그인</h2>
       <p class="note" style="margin-top:0">로그인하면 관심 지역과 비교한 방을 다른 기기에서도 이어서 볼 수 있어요.</p>
       <button type="button" class="kbtn hide" id="kakaoBtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.2 4.7 6.6l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3z"/></svg>카카오 로그인</button>
       <div class="or hide" id="orLine">또는</div>
@@ -252,32 +253,31 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <p class="fine">처음 로그인하면 회원으로 가입되고, <a href="/terms/">이용약관</a>과 <a href="/privacy/">개인정보처리방침</a>에 동의하게 돼요. 만 14세 미만은 가입할 수 없어요.</p>
     </div>
     <div id="mePane" class="hide">
-      <h2>👤 <span id="meName">내 정보</span></h2>
+      <h2><i class="ic ic-user" aria-hidden="true"></i> <span id="meName">내 정보</span></h2>
       <p class="note" style="margin-top:0" id="meInfo"></p>
       <p class="note">관심 지역·비교한 방·예산이 계정에 저장돼요.</p>
-      <div class="mrow"><button type="button" onclick="location.href='/me/'">⚙️ 마이페이지</button><button type="button" class="danger" id="delBtn">회원 탈퇴</button></div>
+      <div class="mrow"><button type="button" onclick="location.href='/me/'"><i class="ic ic-gear" aria-hidden="true"></i> 마이페이지</button><button type="button" class="danger" id="delBtn">회원 탈퇴</button></div>
       <p class="msg" id="meMsg" role="status"></p>
     </div>
   </section>
   <p class="hide shared" id="sharedNote">👋 누군가 공유한 비교 결과예요. 아래에서 내가 본 방도 확인해 보세요.</p>
   <div class="tabs vtabs" role="tablist" id="viewTabs">
-    <button type="button" class="go goHome" aria-label="홈으로">🏠 홈</button>
-    <button role="tab" aria-selected="true" data-view="check">🔍 이 방 비싸요?</button>
-    <button role="tab" aria-selected="false" data-view="budget">💰 내 예산으로 찾기</button>
-    <a class="guide-tab" href="/youth/">🏘 청년 주거</a>
-    <a class="guide-tab" href="/youth/support/">💡 청년 지원</a>
+    <button type="button" class="go goHome" aria-label="홈으로"><i class="ic ic-home" aria-hidden="true"></i> 홈</button>
+    <button role="tab" aria-selected="true" data-view="check"><i class="ic ic-search" aria-hidden="true"></i> 이 방 비싸요?</button>
+    <button role="tab" aria-selected="false" data-view="budget"><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산으로 찾기</button>
+    <a class="guide-tab" href="/youth/"><i class="ic ic-building" aria-hidden="true"></i> 청년 주거</a>
+    <a class="guide-tab" href="/youth/support/"><i class="ic ic-bulb" aria-hidden="true"></i> 청년 지원</a>
     <a class="guide-tab" href="/guide/lease/">계약 가이드</a>
   </div>
   <a class="myTip" id="myTip" href="/me/" hidden></a>
   <div id="vCheckTop">
   <section class="card" id="ckCard">
-    <h2>🏠 어떤 방이에요?</h2>
+    <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 방이에요?</h2>
     <details class="paste" id="pasteBox" open>
-      <summary>🔗 링크·📷 캡처로 바로 비교하기</summary>
-      <textarea id="ckPaste" rows="4" placeholder="직방·다방에서 본 매물 링크를 붙여 넣어 주세요&#10;예: https://www.dabangapp.com/room/…"></textarea>
-      <div class="imgRow"><label class="imgBtn" for="ckImg">📷 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">집품 등 다른 앱은 매물 화면을 캡처해 올려 주세요. 사진은 이 기기 안에서만 읽어요.</span></div>
-      <p class="hint">💡 직방·다방 매물 링크만 붙여 넣으면 동네를 찾아 칸을 채우고 실거래와 자동으로 비교해요. 학교를 먼저 고르지 않아도 돼요. 링크에서 못 읽은 값은 아래에 직접 넣어 주세요.</p>
-      <p class="hint" id="ckParsed">직방·다방 링크를 붙여 넣으면 칸이 자동으로 채워져요. 링크는 제목·설명만 미리 읽어 와요.</p>
+      <summary><i class="ic ic-link" aria-hidden="true"></i> 매물 링크·캡처로 바로 비교</summary>
+      <textarea id="ckPaste" rows="2" placeholder="직방·다방 매물 링크를 붙여 넣으면 칸을 채우고 바로 비교해요"></textarea>
+      <div class="imgRow"><label class="imgBtn" for="ckImg"><i class="ic ic-camera" aria-hidden="true"></i> 매물 캡처 올리기</label><input type="file" id="ckImg" accept="image/*" hidden><span class="hint">다른 앱은 캡처로 · 사진은 이 기기에서만 읽어요</span></div>
+      <p class="hint" id="ckParsed" role="status"></p>
     </details>
     <input id="ckAddr" type="hidden">
     <div class="tabs" role="tablist" id="modeTabs">
@@ -310,7 +310,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 </div>
   <div id="vBudgetTop" class="hide">
   <section class="card">
-    <h2>💰 내 예산은?</h2>
+    <h2><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산은?</h2>
     <p class="note" style="margin-top:0">이 돈으로 구할 수 있는 동네와 크기를 보여 드려요. 입력값은 이 브라우저에만 저장돼요.</p>
     <div class="row">
       <div><label class="f" for="bDep">가진 보증금</label><div class="unit"><input id="bDep" inputmode="numeric" placeholder="예: 500"><span>만원</span></div>
@@ -322,7 +322,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <p class="hint" id="bHint" role="status"></p>
   </section>
   <section class="card">
-    <h2>🏠 어떤 집을 찾으세요?</h2>
+    <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 집을 찾으세요?</h2>
     <label class="f">집 종류 (여러 개 선택 가능)</label>
     <div class="chips" id="types">
       <button class="chip" aria-pressed="true" data-v="0">원/투룸</button>
@@ -342,7 +342,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   </section>
 </div>
   <section class="card">
-    <h2>📍 어디예요?</h2>
+    <h2><i class="ic ic-pin" aria-hidden="true"></i> 어디예요?</h2>
     <div class="chips favs hide" id="favs"></div>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="univ">학교로 찾기</button>
@@ -369,7 +369,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
         <div class="map-actions" role="group" aria-label="지도 조작">
           <button type="button" id="mapFs" aria-label="지도 전체화면">⛶ 크게 보기</button>
           <button type="button" id="mapDeals" aria-pressed="true" aria-label="실거래 핀 보기">실거래 끄기</button>
-          <button type="button" id="mapLoc" aria-label="내 위치 찾기">📍 내 위치</button>
+          <button type="button" id="mapLoc" aria-label="내 위치 찾기"><i class="ic ic-pin" aria-hidden="true"></i> 내 위치</button>
         </div>
         <div id="dealKinds" role="group" aria-label="거래 종류"><button type="button" data-k="w" aria-pressed="true" title="보증금 5천만원 이하 월세">월세</button><button type="button" data-k="b" aria-pressed="false" title="보증금 5천만원 초과 월세(반전세)">반전세</button><button type="button" data-k="j" aria-pressed="false" title="월세 없는 전세">전세</button></div>
         <div id="dealTypes" role="group" aria-label="집 종류"><button type="button" data-t="0" aria-pressed="true" title="단독·다가구 실거래">원/투룸</button><button type="button" data-t="1" aria-pressed="true">연립-다세대</button><button type="button" data-t="2" aria-pressed="false">오피스텔</button><button type="button" data-t="3" aria-pressed="false">아파트</button></div>
@@ -398,7 +398,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <div class="verdict" id="verdict"></div>
     <div class="stats sum" id="sumTiles"></div>
     <section class="card hide" id="baitCard" style="border:2px solid #dc2626">
-      <h2>⚠️ 미끼매물인지 이렇게 확인하세요</h2>
+      <h2><i class="ic ic-alert" aria-hidden="true"></i> 미끼매물인지 이렇게 확인하세요</h2>
       <ul class="note" style="color:var(--ink)">
         <li><b>방문 전에 "지금 이 방 볼 수 있나요?"라고 매물 번호를 대고 확인</b>하세요. 가서 "그 방은 나갔고 비슷한 방 보여드릴게요"라면 미끼일 가능성이 커요.</li>
         <li><b>등기부등본</b>(인터넷등기소, 열람 수백 원)으로 그 주소·호수가 실제로 있는지, 소유자가 누구인지 확인하세요.</li>
@@ -409,7 +409,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     </section>
     <div class="actions" id="actions">
       <button type="button" id="shareBtn">📤 결과 공유</button>
-      <button type="button" id="copyBtn">🔗 링크 복사</button>
+      <button type="button" id="copyBtn"><i class="ic ic-link" aria-hidden="true"></i> 링크 복사</button>
       <button type="button" id="againBtn">➕ 다른 방 비교</button>
     </div>
     <section class="card hide" id="cmpCard">
@@ -417,7 +417,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <div id="cmpList"></div>
     </section>
     <details class="card fold">
-      <summary><h2>📈 비슷한 집들 사이에서 내 위치</h2></summary>
+      <summary><h2><i class="ic ic-chart" aria-hidden="true"></i> 비슷한 집들 사이에서 내 위치</h2></summary>
       <div class="meter"><i id="pin" data-l="나"></i></div>
       <div class="scale"><span>싼 편</span><span>중간</span><span>비싼 편</span></div>
       <div class="stats" id="stats"></div>
@@ -436,7 +436,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <p class="note" id="cNote"></p>
     </details>
     <details class="card fold">
-      <summary><h2>📍 동네별 시세</h2></summary>
+      <summary><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 시세</h2></summary>
       <p class="note" style="margin-top:0"><span>같은 조건, 보증금 <span id="stdDep"></span>만원 기준 월세</span></p>
       <div class="scroll"><table id="dongTable"></table></div>
     </details>
@@ -461,7 +461,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 
   
   <section class="card hide" id="budgetCard">
-    <h2>💰 내 예산으로 보면</h2>
+    <h2><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산으로 보면</h2>
     <div id="bOut" class="hide">
       <div class="verdict" id="bHead"></div>
       <div class="stats" id="bTiles"></div>
@@ -479,7 +479,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 
   </div>
   <details class="card fold hide" id="statsCard">
-    <summary><h2>📊 <span id="stTitle">실거래 통계</span></h2></summary>
+    <summary><h2><i class="ic ic-bars" aria-hidden="true"></i> <span id="stTitle">실거래 통계</span></h2></summary>
     <p class="note" style="margin-top:0" id="stSub"></p>
     <div class="stats" id="stTiles"></div>
     <h3 class="sub">월별 추이</h3>
@@ -1841,7 +1841,7 @@ $('#cmpList').addEventListener('click', e => {
 });
 $('#againBtn').onclick = () => {
   ['dep', 'rent', 'myArea', 'ckFloor', 'ckFee', 'ckPaste'].forEach(id => $('#' + id).value = '');
-  areaHint(); $('#ckParsed').textContent = '직방·다방 링크를 붙여 넣으면 동네를 찾아 자동으로 비교해요. 링크는 제목·설명만 미리 읽어 와요.';
+  areaHint(); $('#ckParsed').textContent = '';
   $('#goHint').textContent = '위치는 그대로예요. 다음 방의 가격과 크기를 넣어 주세요.';
   $('#ckCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => $('#dep').focus(), 350);

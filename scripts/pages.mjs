@@ -96,13 +96,13 @@ const head = ({ title, desc, path, extra = '' }) => `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
+<link rel="stylesheet" href="/ds.css?v=1"><link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
 <script src="/visit.js" defer></script>
 ${extra}
-<script src="/mypage-btn.js" defer></script></head>
+<script src="/mypage-btn.js?v=3" defer></script></head>
 <body>
 <div class="wrap">
-<header><a class="home" href="/"><span class="logo"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>월세각</b><small>이 월세, 각 나오나?</small></span></a><nav class="topr"><a class="tb" href="/">🏠 홈</a><a class="tb" id="loginTb" href="/api/auth/kakao">로그인</a></nav></header>
+<header><a class="home" href="/"><span class="logo"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>월세각</b><small>이 월세, 각 나오나?</small></span></a><nav class="topr"><a class="tb" href="/"><i class="ic ic-home" aria-hidden="true"></i> 홈</a><a class="tb" id="loginTb" href="/api/auth/kakao">로그인</a></nav></header>
 <script>
 (function(){var a=document.getElementById('loginTb');if(!a)return;
 a.href='/api/auth/kakao?next='+encodeURIComponent(location.pathname);
@@ -176,12 +176,12 @@ async function univPage(u, all) {
     ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([qq, a]) => ({ '@type': 'Question', name: qq, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
   ];
   const html = head({ title, desc, path, extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` }).replace('<div class="wrap">', '<div class="wrap split">') + `
-<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint">🎓 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가 보여요.</p><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
+<div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가 보여요.</p><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
 <nav class="crumb"><a href="/">월세각</a> › <a href="/u/">학교별 월세 시세</a> › ${esc(full)}</nav>
 <h1>${esc(full)} 자취방 월세 시세</h1>${aka ? `\n<p class="aka">${esc((u.a || []).join(' · '))}</p>` : ''}
 <p class="lead">${esc(u.addr)} · <b>${esc(s.name)}</b> 실거래 기준 · ${period}</p>
-<a class="cta" href="/#${esc(hash)}">📊 시세 보기 · 내 월세 비교하기 →</a>
-${GEO[u.name + '|' + u.campus] ? `<a class="nbtn" href="https://fin.land.naver.com/map?center=${naverCenter(GEO[u.name + '|' + u.campus][0], GEO[u.name + '|' + u.campus][1])}&zoom=16&tradeTypes=B1-B2&realEstateTypes=A05-A06-A07-C02-A02" target="_blank" rel="noopener noreferrer">🏘 네이버 부동산 ↗</a> <a class="nbtn" href="https://www.dabangapp.com/map/onetwo?m_lat=${GEO[u.name + '|' + u.campus][0]}&m_lng=${GEO[u.name + '|' + u.campus][1]}&m_zoom=16" target="_blank" rel="noopener noreferrer">다방 ↗</a> <small style="opacity:.6">(새 창 · 다방은 학교 위치로 열려요. 네이버는 학교 주변으로 열려요(위치가 조금 어긋날 수 있어요) · 각 업체와 제휴 관계가 없는 외부 링크예요)</small>\n` : ''}<button type="button" class="favbtn" id="favSchool" data-u="${esc(u.name)}" data-s="${esc(u.sgg)}" data-l="${esc(u.name.replace(/대학교/, '대') + ' · ' + place)}">☆ 관심 지역에 저장</button><span class="favmsg" id="favMsg" role="status"></span>
+<a class="cta" href="/#${esc(hash)}"><i class="ic ic-bars" aria-hidden="true"></i> 시세 보기 · 내 월세 비교하기 →</a>
+${GEO[u.name + '|' + u.campus] ? `<a class="nbtn" href="https://fin.land.naver.com/map?center=${naverCenter(GEO[u.name + '|' + u.campus][0], GEO[u.name + '|' + u.campus][1])}&zoom=16&tradeTypes=B1-B2&realEstateTypes=A05-A06-A07-C02-A02" target="_blank" rel="noopener noreferrer"><i class="ic ic-building" aria-hidden="true"></i> 네이버 부동산 ↗</a> <a class="nbtn" href="https://www.dabangapp.com/map/onetwo?m_lat=${GEO[u.name + '|' + u.campus][0]}&m_lng=${GEO[u.name + '|' + u.campus][1]}&m_zoom=16" target="_blank" rel="noopener noreferrer">다방 ↗</a> <small style="opacity:.6">(새 창 · 다방은 학교 위치로 열려요. 네이버는 학교 주변으로 열려요(위치가 조금 어긋날 수 있어요) · 각 업체와 제휴 관계가 없는 외부 링크예요)</small>\n` : ''}<button type="button" class="favbtn" id="favSchool" data-u="${esc(u.name)}" data-s="${esc(u.sgg)}" data-l="${esc(u.name.replace(/대학교/, '대') + ' · ' + place)}">☆ 관심 지역에 저장</button><span class="favmsg" id="favMsg" role="status"></span>
 <script>
 (function(){var b=document.getElementById('favSchool'),m=document.getElementById('favMsg');if(!b)return;
 var f={places:[b.dataset.s],dongs:[],univ:b.dataset.u,label:b.dataset.l},k=function(x){return (x.places||[]).join(',')+'|'+(x.dongs||[]).join(',')};
@@ -201,7 +201,7 @@ b.onclick=function(){
  }).catch(function(){m.textContent='저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.';b.disabled=false});
 };})();
 </script>
-<p class="mytip">💡 <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
+<p class="mytip"><i class="ic ic-bulb" aria-hidden="true"></i> <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
 ${enough ? `
 <section class="hero">
   <div class="lab">원룸형 중간 월세 <small>(전용 23㎡ 이하, 보증금 2천만원 이하)</small></div>
@@ -209,24 +209,24 @@ ${enough ? `
   <div class="desc">절반이 <b>${fmt(s.p25)}~${fmt(s.p75)}만원</b> 사이 · 중간 보증금 ${won(s.dep)} · 거래 ${s.n.toLocaleString()}건${s.rank ? ` · 전국 ${ranked.length}개 시군구 중 <b>${s.rank}번째로 비쌈</b>` : ''}</div>
   ${s.yoy ? `<div class="yoy">${s.yoy.now > s.yoy.last ? '▲' : s.yoy.now < s.yoy.last ? '▼' : '='} ${esc(yoyText(s.yoy))} <small>(작년 ${fmt(s.yoy.last)} → 올해 ${fmt(s.yoy.now)}만원)</small></div>` : ''}
 </section>
-<a class="cta" href="/#${esc(hash)}">🔍 내가 본 방, ${esc(place)} 실거래와 비교하기</a>
+<a class="cta" href="/#${esc(hash)}"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(place)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
-<section class="card"><h2>📈 월별 중간 월세</h2>${trendSvg(s.mo)}</section>
-${typeRows.length ? `<section class="card"><h2>🏠 집 종류별 <small>· 원룸형, 보증금 2천↓</small></h2><table><tr><th>종류</th><th>중간 월세</th><th>거래</th></tr>${typeRows.map(t => `<tr><td>${TYPE_NAMES[t.t]}</td><td><b>${fmt(t.m)}만원</b></td><td>${t.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
-${areaRows.length ? `<section class="card"><h2>📐 크기별 <small>· 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
-${s.dongs.length >= 2 ? `<section class="card"><h2>📍 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}
-${s.jn >= 10 ? `<section class="card"><h2>🔑 전세는? <small>· 전용 33㎡ 이하, 아파트 제외</small></h2><p>중간 전세 보증금 <b>${won(s.jm)}</b> (${s.jn.toLocaleString()}건). 전세는 가격보다 <b>안전한지</b>가 더 중요해요. 등기부등본·전세보증보험 가입 가능 여부를 꼭 확인하세요.</p></section>` : ''}
+<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세</h2>${trendSvg(s.mo)}</section>
+${typeRows.length ? `<section class="card"><h2><i class="ic ic-home" aria-hidden="true"></i> 집 종류별 <small>· 원룸형, 보증금 2천↓</small></h2><table><tr><th>종류</th><th>중간 월세</th><th>거래</th></tr>${typeRows.map(t => `<tr><td>${TYPE_NAMES[t.t]}</td><td><b>${fmt(t.m)}만원</b></td><td>${t.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
+${areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
+${s.dongs.length >= 2 ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}
+${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true"></i> 전세는? <small>· 전용 33㎡ 이하, 아파트 제외</small></h2><p>중간 전세 보증금 <b>${won(s.jm)}</b> (${s.jn.toLocaleString()}건). 전세는 가격보다 <b>안전한지</b>가 더 중요해요. 등기부등본·전세보증보험 가입 가능 여부를 꼭 확인하세요.</p></section>` : ''}
 <section class="card"><h2>❓ 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ` : `
 <section class="card"><p>${esc(place)}는 최근 12개월 원룸형 월세 신고가 ${s.n}건으로 적어서 요약 통계를 내지 않았어요. 전체 전월세 거래는 ${s.total.toLocaleString()}건 있어요. 아래에서 집 종류·크기를 넓혀 직접 비교해 보세요.</p></section>
-<a class="cta" href="/#${esc(hash)}">🔍 ${esc(place)} 실거래로 비교하기</a>`}
+<a class="cta" href="/#${esc(hash)}"><i class="ic ic-search" aria-hidden="true"></i> ${esc(place)} 실거래로 비교하기</a>`}
 <section class="card"><h2>✅ 계약 전에 꼭 확인하세요</h2><ul>
 <li><b>너무 싼 방은 미끼매물</b>일 수 있어요. 방문 전에 매물 번호를 대고 "지금 볼 수 있나요?" 확인하세요.</li>
 <li><b>등기부등본</b>(인터넷등기소)으로 주소·소유자·근저당을 확인하세요.</li>
 <li><b>관리비</b>에 무엇이 포함됐는지 세부 내역을 받아 두세요.</li>
 <li>이사 당일 <b>전입신고·확정일자</b>를 받아 두세요.</li>
 </ul></section>
-${same.length ? `<section class="card"><h2>🎓 ${esc(place)}의 다른 학교</h2><div class="links">${same.map(x => `<a href="/u/${encodeURIComponent(slugOf(x))}/">${esc(x.name)}${x.campus !== '본교' && !/[(（]/.test(x.name) ? ' ' + esc(x.campus) : ''}</a>`).join('')}</div></section>` : ''}
+${same.length ? `<section class="card"><h2><i class="ic ic-cap" aria-hidden="true"></i> ${esc(place)}의 다른 학교</h2><div class="links">${same.map(x => `<a href="/u/${encodeURIComponent(slugOf(x))}/">${esc(x.name)}${x.campus !== '본교' && !/[(（]/.test(x.name) ? ' ' + esc(x.campus) : ''}</a>`).join('')}</div></section>` : ''}
 <p class="more"><a href="/u/">전국 학교별 월세 시세 보기 →</a></p>
 ` + foot;
   await mkdir(new URL(`u/${slug}/`, pub), { recursive: true });
@@ -263,14 +263,14 @@ const listHtml = head({
 <h1>전국 대학가 자취방 월세 시세</h1>
 <p class="lead">학교를 고르면 그 학교가 있는 시군구의 원룸 실거래 시세를 볼 수 있어요. ${period} 국토교통부 실거래가 기준.</p>
 <input id="f" class="find" placeholder="학교 이름 검색 (예: 성균관대)" autocomplete="off">
-<p class="mytip">💡 <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
+<p class="mytip"><i class="ic ic-bulb" aria-hidden="true"></i> <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
 <div id="umapWrap"><div id="umap" role="application" aria-label="전국 대학 지도"></div>
 <div class="legend ulegend"><span><i style="background:#16a34a"></i>35만 미만</span><span><i style="background:#2563eb"></i>35~45만</span><span><i style="background:#d97706"></i>45~55만</span><span><i style="background:#dc2626"></i>55만 이상</span><span><i style="background:#78716c"></i>거래 적음</span></div>
 <p class="hint" id="umapHint">지도의 동그라미를 누르면 학교 정보가 뜨고, 아래 목록에 마우스를 올리면 지도가 그 학교로 이동해요. 동그라미 색은 원룸 중간 월세예요.</p></div>
 ${sidoOrder.map(k => `<section class="card sido"><h2>${esc(k)} <small>${bySido.get(k).length}곳</small></h2><div class="links">${bySido.get(k).map(p => `<a href="${p.path}" data-n="${esc([p.full, ...(p.u.a || [])].join(' '))}" data-k="${esc(p.u.name + '|' + p.u.campus)}" data-s="${esc(p.u.sgg)}" data-addr="${esc(p.u.addr)}"${p.s.n >= 15 ? ` data-m="${Math.round(p.s.m)}"` : ''}>${esc(p.full)}${p.s.n >= 15 ? ` <small>${fmt(p.s.m)}만</small>` : ''}</a>`).join('')}</div></section>`).join('')}
 <div class="two">
-<section class="card"><h2>💸 원룸 월세 비싼 곳 TOP 10</h2><table>${top.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
-<section class="card"><h2>🪙 원룸 월세 싼 곳 TOP 10</h2><table>${low.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
+<section class="card"><h2><i class="ic ic-money" aria-hidden="true"></i> 원룸 월세 비싼 곳 TOP 10</h2><table>${top.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
+<section class="card"><h2><i class="ic ic-coin" aria-hidden="true"></i> 원룸 월세 싼 곳 TOP 10</h2><table>${low.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
 </div>
 <p class="hint">원룸형(전용 23㎡ 이하, 아파트 제외), 보증금 2천만원 이하 신규 월세 계약의 중간 월세. 거래 30건 이상인 ${ranked.length}개 시군구 비교.</p>
 <script src="/u/map.js?v=${ASSET_V.js}" defer></script>
@@ -290,7 +290,7 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
-const urls = [['/', '1.0', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
+const urls = [['/', '1.0', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
 await writeFile(new URL('sitemap.xml', pub), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([p, pr, cf]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}
