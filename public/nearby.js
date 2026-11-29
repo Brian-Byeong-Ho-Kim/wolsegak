@@ -52,11 +52,22 @@
 
   // 학교 정문: 「○○대학교 정문」을 학교 근처에서 찾고, 없으면 학교 위치를 쓴다
   const gates = new Map();
+  // 정문 검색이 엉뚱한 곳을 잡는 학교: [검색어, 맞는 이름]
+  const GATE_FIX = {
+    '성균관대학교': ['성균관대학교 학생회관', /인문사회과학캠퍼스 학생회관/]
+  };
   async function gateOf(u) {
     if (!u || !u.name || !(u.lat && u.lng)) return null;
     const key = u.name;
     if (gates.has(key)) return gates.get(key);
     const base = u.name.replace(/\(.*\)/, '').trim();
+    // 학교가 알려 준 기준 지점(정문 대신 쓸 곳). 검색어로만 두고 좌표는 그때그때 찾는다.
+    const fix = GATE_FIX[u.name];
+    if (fix) {
+      const rf = await ask('kw', fix[0], u.lat, u.lng, 3000);
+      const hf = rf.find(x => fix[1].test(x.place_name) && hav(u.lat, u.lng, +x.y, +x.x) <= 2500);
+      if (hf) { const g = { name: base, label: '정문', lat: +hf.y, lng: +hf.x }; gates.set(key, g); return g; }
+    }
     const r = await ask('kw', base + ' 정문', u.lat, u.lng, 3000);
     // 같은 이름의 다른 캠퍼스 정문이 잡히지 않도록 학교 위치에서 2.5km 안의 것만 쓴다
     const hit = r.find(x => /정문/.test(x.place_name) && x.place_name.replace(/\s/g, '').includes(base.replace(/대학교$/, '').replace(/\s/g, '')) && hav(u.lat, u.lng, +x.y, +x.x) <= 2500);
