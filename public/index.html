@@ -88,6 +88,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:none}
 .vmeter .ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;opacity:.65}
 .verdict .vsrc{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;opacity:.65}
 .v-good{--vc:#16a34a}.v-ok{--vc:#2563eb}.v-warn{--vc:#d97706}.v-bad{--vc:#dc2626}.v-none{--vc:#78716c}
+.demoLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 12px;font-size:13.5px;color:var(--sub)}.demoLine span{font-size:12.5px}.demoBtn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--brand);background:#fff;color:var(--brand-ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.demoBtn:hover{background:var(--soft)}.demoNote{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px solid #ffd9c2;color:#7c2d12;border-radius:12px;padding:10px 13px;font-size:14px;margin:14px 0 -4px}.demoNote[hidden]{display:none}.demoNote{scroll-margin-top:112px}
 .share{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .share button{flex:1;min-width:140px;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:#fff;color:var(--ink)}
 .share button.ghost{background:rgba(255,255,255,.18);color:#fff}
@@ -280,6 +281,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   <div id="vCheckTop">
   <section class="card" id="ckCard">
     <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 방이에요?</h2>
+    <p class="demoLine">처음이세요? <button type="button" class="demoBtn" id="demoBtn"><i class="ic ic-bulb" aria-hidden="true"></i> 예시로 해보기</button> <span>성균관대 근처 · 보증금 500 / 월세 55</span></p>
     <details class="paste" id="pasteBox" open>
       <summary><i class="ic ic-link" aria-hidden="true"></i> 매물 링크·캡처로 바로 비교</summary>
       <textarea id="ckPaste" rows="2" placeholder="직방·다방 매물 링크를 붙여 넣으면 칸을 채우고 바로 비교해요"></textarea>
@@ -402,6 +404,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 
   <div id="vCheck">
     <div id="result" class="hide">
+    <p class="demoNote" id="demoNote" hidden><i class="ic ic-bulb" aria-hidden="true"></i> 예시 결과예요. 위 칸에 내가 본 방의 보증금·월세와 동네를 넣으면 내 방으로 다시 비교해요.</p>
     <div class="verdict" id="verdict"></div>
     <div class="stats sum" id="sumTiles"></div>
     <section class="card hide" id="baitCard" style="border:2px solid #dc2626">
@@ -745,7 +748,27 @@ $$('[data-mode]').forEach(b => b.onclick = () => {
   $('#dep').placeholder = state.mode === 'jeonse' ? '15000' : '500';
   if (!$('#result').classList.contains('hide')) run();
 });
-$('#go').onclick = run;
+$('#go').onclick = () => { $('#demoNote').hidden = true; run(); };
+let demoRun = false;
+// 예시로 해보기: 성균관대 근처 · 보증금 500 / 월세 55 로 채우고 바로 판정까지
+$('#demoBtn').onclick = async () => {
+  const b = $('#demoBtn'); b.disabled = true;
+  try {
+    for (let i = 0; i < 40 && !(INDEX && INDEX.univ && INDEX.univ.length); i++) await new Promise(r => setTimeout(r, 150));
+    const u = INDEX && INDEX.univ && INDEX.univ.find(x => x.name === '성균관대학교');
+    if (!u) { b.disabled = false; return; }
+    if (state.view !== 'check') setView('check');
+    if (state.mode !== 'wolse') $$('[data-mode=wolse]')[0].click();
+    $$('[data-tab=univ]')[0] && $$('[data-tab=univ]')[0].click();
+    pickUniv(u);
+    $('#dep').value = '500'; $('#rent').value = '55';
+    ['myArea', 'ckFloor', 'ckFee'].forEach(id => $('#' + id).value = ''); $('#ckType').value = '';
+    areaHint && areaHint();
+    demoRun = true; try { await run(); } finally { demoRun = false; }
+    $('#demoNote').hidden = false;
+    $('#demoNote').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } finally { b.disabled = false; }
+};
 ['#dep', '#rent', '#myArea'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
 $('#myArea').addEventListener('change', renderStats);
 $('#onlyNew').onchange = () => { renderStats(); refreshDongLabels(); if (!$('#result').classList.contains('hide')) run(); };
@@ -908,7 +931,7 @@ async function run() {
   try { sets = await Promise.all(state.places.map(loadSgg)); }
   catch (e) { $('#goHint').textContent = '데이터를 불러오지 못했어요.'; $('#go').disabled = false; $('#go').textContent = '비교하기'; return; }
   $('#go').disabled = false; $('#go').textContent = '비교하기';
-  try { window.wsgEvent && window.wsgEvent(state.places[0], state.mode === 'jeonse' ? 'jeonse' : 'wolse'); } catch (e) {}
+  if (!demoRun) try { window.wsgEvent && window.wsgEvent(state.places[0], state.mode === 'jeonse' ? 'jeonse' : 'wolse'); } catch (e) {}
 
   const ranges = areaRanges(), onlyNew = $('#onlyNew').checked;
   const inArea = a => ranges.some(([lo, hi]) => a > lo && a <= hi);
