@@ -1,0 +1,20 @@
+name: 공고 안내 메일 발송
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # 5분마다 (GitHub 사정으로 몇 분 늦을 수 있음)
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: notice-mail
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 예약된 메일 보내기
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$CRON_SECRET" || { echo "CRON_SECRET 없음"; exit 0; }
+          curl -fsS -X POST https://www.wolsegak.com/api/notice-mail/run -H "x-cron-secret: $CRON_SECRET"

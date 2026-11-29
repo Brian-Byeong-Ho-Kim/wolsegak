@@ -138,7 +138,7 @@ input:focus,select:focus{border-color:var(--brand)}
 
   <section class="card">
     <h2>📌 저장한 공고</h2>
-    <p class="desc">청년 주거에서 「공고 저장」을 누르면 여기에 담기고, 가입한 이메일로 공고 안내 메일이 가요.</p>
+    <p class="desc">청년 주거에서 「공고 저장」을 누르면 여기에 담기고, 5분 뒤 가입한 이메일로 안내 메일이 가고, 공고 마감 3일 전에 한 번 더 알려 드려요.</p>
     <ul class="list" id="notices"></ul>
   </section>
 
@@ -266,6 +266,7 @@ $('#notices').addEventListener('click', async e => {
   const b = e.target.closest('[data-notice]'); if (!b) return;
   const gone = data.notices.splice(+b.dataset.notice, 1)[0];
   try { if (gone) localStorage.removeItem('youth-notice:' + gone.url); } catch (er) {}
+  if (gone) fetch('/api/notice-mail', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: gone.url }) }).catch(() => {});
   try { await put(); } catch (er) { flash('삭제하지 못했어요.'); }
   render();
 });

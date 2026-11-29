@@ -33,9 +33,9 @@ function noticeCard(n){
    const d=(await json('/api/saved')).data;d.notices=(d.notices||[]).filter(x=>x.url!==n.url);
    if(on)d.notices.unshift({title:n.title,region:n.region,end:n.end,url:n.url,saved:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})});
    const r=await fetch('/api/saved',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({data:d})});if(!r.ok)throw 0;
-   if(!on){note.textContent='마이페이지에서도 뺐어요.';return}
+   if(!on){await fetch('/api/notice-mail',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({url:n.url})}).catch(()=>0);note.textContent='마이페이지에서도 뺐어요. 예약된 안내 메일도 취소했어요.';return}
    const m=await fetch('/api/notice-mail',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:n.title,region:n.region,end:n.end,url:n.url})}).then(x=>x.json()).catch(()=>({}));
-   note.replaceChildren('마이페이지에 저장했어요. '+(m.sent?u.email+'로 안내 메일을 보냈어요.':m.reason==='no-email'?'가입한 이메일이 없어 메일은 보내지 못했어요.':'안내 메일은 지금 보내지 못했어요.')+' ',Object.assign(item('a','마이페이지'),{href:'/me/'}));
+   note.replaceChildren('마이페이지에 저장했어요. '+(m.queued?u.email+'로 5분 뒤 안내 메일을 보내고'+(m.remind?', 공고 마감 3일 전에도 알려 드려요.':'요.'):m.reason==='no-email'?'가입한 이메일이 없어 메일은 보내지 못했어요.':'안내 메일은 지금 예약하지 못했어요.')+' ',Object.assign(item('a','마이페이지'),{href:'/me/'}));
   }catch{note.textContent='이 기기에는 저장했지만 계정에는 저장하지 못했어요.'}
   finally{save.disabled=false}
  };card.append(save,note);return card}

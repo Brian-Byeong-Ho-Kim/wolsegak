@@ -1,10 +1,18 @@
-// 저장한 청년 주거 공고 안내 메일
-//   POST /api/notice-mail {title, region, end, url} → 로그인한 회원의 가입 이메일로 안내 메일 1통
-// 키(RESEND_API_KEY, MAIL_FROM)가 없거나 이메일이 없는 회원이면 보내지 않고 {sent:false, reason}만 돌려준다.
+// 저장한 청년 주거 공고 안내 메일 예약
+//   POST   /api/notice-mail {title, region, end, url} → 저장 5분 뒤 안내 메일, 공고 마감 3일 전(오전 9시) 알림 메일을 예약
+//   DELETE /api/notice-mail {url}                     → 그 공고의 예약된 메일 취소
+// 실제 발송은 /api/notice-mail/run (5분마다 GitHub Actions가 호출)이 한다.
 import { json, db, currentUser, sameOrigin } from '../../lib/auth.js';
 import { cleanNotices } from './saved.js';
 
-const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const DELAY_MS = 5 * 6e4;
+// 'YYYY.MM.DD' 마감일의 3일 전 오전 9시(KST)를 ms로. 지났으면 null
+export function remindAt(end, now = Date.now()) {
+  const m = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(end || '');
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3] - 3, 9) - 9 * 36e5;   // KST 09:00 → UTC
+  return t > now + DELAY_MS ? t : null;
+}
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
@@ -14,23 +22,28 @@ export async function onRequestPost({ request, env }) {
   let body; try { body = await request.json(); } catch { return json({ error: 'bad request' }, 400); }
   const n = cleanNotices([body])[0];
   if (!n || !n.title) return json({ error: '공고를 확인해 주세요' }, 400);
-  if (!u.email) return json({ sent: false, reason: 'no-email' });
-  if (!(env.RESEND_API_KEY && env.MAIL_FROM)) return json({ sent: false, reason: 'mail-off' });
-  // 남용 방지: 회원당 1시간에 10통
-  await d.prepare('CREATE TABLE IF NOT EXISTS wsg_notice_mail (user_id TEXT NOT NULL, created INTEGER NOT NULL)').run();
+  if (!u.email) return json({ queued: false, reason: 'no-email' });
+  if (!(env.RESEND_API_KEY && env.MAIL_FROM)) return json({ queued: false, reason: 'mail-off' });
+  // 남용 방지: 회원당 1시간에 10건 예약
   const hour = Date.now() - 36e5;
   const cnt = (await d.prepare('SELECT COUNT(*) n FROM wsg_notice_mail WHERE user_id = ? AND created > ?').bind(u.id, hour).first()).n;
-  if (cnt >= 10) return json({ sent: false, reason: 'limit' });
-  await d.prepare('INSERT INTO wsg_notice_mail (user_id, created) VALUES (?, ?)').bind(u.id, Date.now()).run();
-  const mine = new URL(request.url).origin + '/me/';
-  const end = n.end ? `공고 마감일 ${n.end}` : '마감일은 원문에서 확인하세요';
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      from: env.MAIL_FROM, to: [u.email], subject: '[월세각] 저장한 청년 주거 공고 안내',
-      html: `<div style="font-family:sans-serif;max-width:520px;margin:auto;padding:24px"><h2 style="margin:0 0 12px">저장한 공고 안내</h2><p style="margin:0 0 6px"><b>${esc(n.title)}</b></p><p style="margin:0 0 14px;color:#6d635c">${esc(n.region)} · ${esc(end)}</p><p><a href="${esc(n.url)}" style="display:inline-block;background:#ff7a45;color:#fff;padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700">LH 공고 원문 보기</a></p><p style="color:#6d635c;font-size:13px">접수 일정과 자격은 반드시 원문에서 확인하세요. 저장한 공고는 <a href="${esc(mine)}">마이페이지</a>에서 다시 볼 수 있어요.</p><p style="color:#9a8f87;font-size:12px">공고를 저장했을 때만 보내는 메일이에요. 마이페이지에서 저장을 해제해도 이 메일은 이미 발송된 상태예요.</p></div>`,
-      text: `저장한 공고 안내\n${n.title}\n${n.region} · ${end}\n원문: ${n.url}\n\n접수 일정과 자격은 반드시 원문에서 확인하세요.\n마이페이지: ${mine}`,
-    }),
-  }).catch(() => null);
-  return json({ sent: !!(r && r.ok), reason: r && r.ok ? '' : 'fail' });
+  if (cnt >= 10) return json({ queued: false, reason: 'limit' });
+  const now = Date.now(), rem = remindAt(n.end, now);
+  const q = d.prepare('INSERT OR REPLACE INTO wsg_notice_queue (user_id, url, kind, title, region, end, send_at, tries) VALUES (?, ?, ?, ?, ?, ?, ?, 0)');
+  const stmts = [d.prepare('INSERT INTO wsg_notice_mail (user_id, created) VALUES (?, ?)').bind(u.id, now),
+    q.bind(u.id, n.url, 'saved', n.title, n.region, n.end, now + DELAY_MS)];
+  if (rem) stmts.push(q.bind(u.id, n.url, 'remind', n.title, n.region, n.end, rem));
+  else stmts.push(d.prepare("DELETE FROM wsg_notice_queue WHERE user_id = ? AND url = ? AND kind = 'remind'").bind(u.id, n.url));
+  await d.batch(stmts);
+  return json({ queued: true, remind: !!rem });
+}
+
+export async function onRequestDelete({ request, env }) {
+  if (!sameOrigin(request)) return json({ error: 'forbidden' }, 403);
+  const d = await db(env);
+  const u = d ? await currentUser(request, d) : null;
+  if (!u) return json({ error: '로그인이 필요해요' }, 401);
+  let body; try { body = await request.json(); } catch { return json({ error: 'bad request' }, 400); }
+  if (typeof body.url === 'string') await d.prepare('DELETE FROM wsg_notice_queue WHERE user_id = ? AND url = ?').bind(u.id, body.url.slice(0, 300)).run();
+  return json({ ok: true });
 }
