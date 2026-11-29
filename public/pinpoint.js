@@ -91,8 +91,10 @@
     });
     // CCTV를 켠 상태면 매물 대신 안심 동선을 보여 준다
     if (window.WsgCctv && WsgCctv.isOn && WsgCctv.isOn() && window.WsgSafe) {
-      el.querySelector('.pdh').textContent = '안심 동선 (이 위치에서 출발)';
-      const box = el.querySelector('.pdl'); box.className = 'sfl';
+      let box = window.WsgNearby && WsgNearby.showPanel ? WsgNearby.showPanel(el, '안심 동선 · 이 위치에서 출발') : null;
+      if (box) { el.querySelector('.pdh').remove(); el.querySelector('.pdl').remove(); }
+      else { el.querySelector('.pdh').textContent = '안심 동선 (이 위치에서 출발)'; box = el.querySelector('.pdl'); }
+      box.classList.add('sfl');
       if (mk) mk.setZIndex(56);
       WsgSafe.plan(map, lat, lng, box);
       window.wsgEvent && window.wsgEvent('safe_route');

@@ -14,7 +14,7 @@
   try { geo = await (await fetch('/data/univ_geo.json')).json(); } catch (e) {}
   const LL = (a, b) => new kakao.maps.LatLng(a, b);
   const map = new kakao.maps.Map(document.getElementById('umap'), { center: LL(36.4, 127.8), level: 13 });
-  window.WsgNearby && WsgNearby.useMap && WsgNearby.useMap(map);
+  { const w = document.getElementById('umap').parentElement; if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; window.WsgNearby && WsgNearby.useMap && WsgNearby.useMap(map, w); }
   const col = m => m == null ? '#78716c' : m < 35 ? '#16a34a' : m < 45 ? '#2563eb' : m < 55 ? '#d97706' : '#dc2626';
   const byKey = new Map(), labels = [];
   // 확대하면, 서로 안 겹치는 학교부터 이름을 보여 준다

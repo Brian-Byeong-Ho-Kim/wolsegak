@@ -98,73 +98,107 @@
     return job;
   }
 
-  // ===== 지도 표시: 생활편의(주황)·치안(남색)·CCTV(보라) =====
-  const C_LIFE = '#ea580c', C_SAFE = '#1e3a8a', C_GATE = '#ff6b3d';
-  let theMap = null, layer = [], owner = null, watch = null;
-  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; }
-  function chip(pos, html, cls, c, title, z) {
-    const d = document.createElement('div'); d.className = 'nbm' + (cls ? ' ' + cls : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
+  // ===== 지도 표시 + 옆 패널 =====
+  // 시설마다 색을 다르게: 생활편의는 흰 바탕+색 테두리, 치안은 색 바탕(채움)으로 구분
+  const COL = { '편의점': '#16a34a', '지하철': '#2563eb', '버스': '#0891b2', '약국': '#db2777', '빨래방': '#0284c7', '병원': '#e11d48', '대형마트': '#ca8a04', '카페': '#92400e', '은행': '#4f46e5', '주민센터': '#64748b', '파출소·지구대': '#1e3a8a', '소방·119': '#c2410c' };
+  const C_CAM = '#7c3aed', C_GATE = '#ff6b3d';
+  const ICON = { '파출소·지구대': '경', '소방·119': '119', '대형마트': '마' };
+  const css2 = document.createElement('style');
+  css2.textContent = [
+    '.nbm.s{background:var(--c);color:#fff}.nbm.s i{background:#fff;color:var(--c)}.nbm.s small{opacity:.85}',
+    '.nbp{position:absolute;right:10px;top:52px;z-index:530;width:258px;max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1.5px solid #1f1a17;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);font:500 12.5px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:#1f1a17;padding:10px 12px}',
+    '.nbp.sheet{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:46%}',
+    '.nbp .hd{display:flex;gap:8px;align-items:flex-start}.nbp .hd b{flex:1;font-size:13.5px;line-height:1.35}.nbp .hd button{border:0;background:none;font-size:15px;cursor:pointer;opacity:.6;padding:0 2px}',
+    '.nbp .gate{margin-top:6px;font-weight:700}.nbp .gate em{font-style:normal;color:#c2410c}',
+    '.nbp h4{margin:9px 0 2px;font-size:11.5px;letter-spacing:.02em;opacity:.6;font-weight:700}',
+    '.nbp .it{display:grid;grid-template-columns:12px 64px 1fr auto;gap:6px;align-items:center;width:100%;border:0;background:none;padding:4px 0;font:inherit;text-align:left;cursor:pointer;color:inherit;border-top:1px solid #f3ece6}',
+    '.nbp .it:hover{background:#fff7f1}.nbp .it .dt{width:11px;height:11px;border-radius:50%;border:2.5px solid var(--c);background:#fff}.nbp .it.s .dt{background:var(--c)}',
+    '.nbp .it .lb{font-weight:700;white-space:nowrap}.nbp .it .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7}.nbp .it .d{font-weight:700;white-space:nowrap}',
+    '.nbp .src{margin-top:8px;font-size:11px;opacity:.6}',
+    '.nb.mini{background:none;border:0;padding:0;margin:6px 0 2px;font-size:12px;color:#c2410c;font-weight:600}'
+  ].join('');
+  document.head.appendChild(css2);
+
+  let theMap = null, theWrap = null, layer = [], owner = null, watch = null, panel = null;
+  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; }
+  function chip(pos, html, s, c, title, z) {
+    const d = document.createElement('div'); d.className = 'nbm' + (s ? ' s' : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
     layer.push(new kakao.maps.CustomOverlay({ position: pos, content: d, xAnchor: .5, yAnchor: 1.2, zIndex: z || 45, map: theMap }));
   }
-  async function drawMap(el, lat, lng, { gate, found }) {
-    if (!theMap) return;
-    clearMap(); owner = el;
-    const LL = (a, b) => new kakao.maps.LatLng(a, b);
-    const bounds = new kakao.maps.LatLngBounds(); bounds.extend(LL(lat, lng));
-    const nearR = 700;   // 이 거리 안의 것만 지도에 찍는다(너무 멀면 지도가 너무 넓어짐)
-    ITEMS.forEach((it, i) => {
-      const r = found[i]; if (!r || !r.lat || r.d > (it[6] === 's' ? 2500 : nearR)) return;
-      const s = it[6] === 's';
-      chip(LL(r.lat, r.lng), `<i>${s ? '경' : it[2][0]}</i>${esc(it[2])} <small>${fmtM(r.d)}</small>`, s ? 's' : '', s ? C_SAFE : C_LIFE, r.name, s ? 47 : 45);
-      if (it[4] || s) bounds.extend(LL(r.lat, r.lng));
-    });
-    if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000) {
-      chip(LL(gate.lat, gate.lng), `<i>학</i>${esc(gate.name)} ${gate.label} <small>도보 ${walk(hav(lat, lng, gate.lat, gate.lng))}분</small>`, 'gt', C_GATE, '', 48);
+  // 지도 오른쪽(좁으면 아래)에 붙는 패널. 다른 기능(안심 동선)도 같이 쓴다.
+  function showPanel(el, title) {
+    if (!theWrap) return null;
+    if (!panel) {
+      panel = document.createElement('div'); panel.className = 'nbp'; panel.hidden = true;
+      ['click', 'mousedown', 'touchstart', 'wheel', 'dblclick'].forEach(ev => panel.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+      theWrap.appendChild(panel);
     }
-    // 공공 CCTV: 200m 안 점
-    if (window.WsgCctv && WsgCctv.pts) {
-      const pts = await WsgCctv.pts(lat, lng).catch(() => []);
+    panel.classList.toggle('sheet', theWrap.clientWidth < 560);
+    panel.innerHTML = `<div class="hd"><b>${esc(title || '이 위치')}</b><button type="button" aria-label="닫기">✕</button></div><div class="bd"></div>`;
+    panel.querySelector('.hd button').onclick = () => { clearMap(); if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
+    panel.hidden = false; owner = el;
+    clearInterval(watch);
+    watch = setInterval(() => { if (owner === el && el && !el.isConnected) clearMap(); }, 700);
+    return panel.querySelector('.bd');
+  }
+  function drawMap(el, lat, lng, { gate, found }) {
+    if (!theMap) return;
+    const LL = (a, b) => new kakao.maps.LatLng(a, b);
+    ITEMS.forEach((it, i) => {
+      const r = found[i], s = it[6] === 's'; if (!r || !r.lat || r.d > (s ? 2500 : 700)) return;
+      const c = COL[it[2]] || '#ea580c';
+      chip(LL(r.lat, r.lng), `<i>${ICON[it[2]] || it[2][0]}</i>${esc(it[2])} <small>${fmtM(r.d)}</small>`, s, c, r.name, s ? 47 : 45);
+    });
+    if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000)
+      chip(LL(gate.lat, gate.lng), `<i>학</i>${esc(gate.name)} ${gate.label} <small>도보 ${walk(hav(lat, lng, gate.lat, gate.lng))}분</small>`, false, C_GATE, '', 48);
+    if (window.WsgCctv && WsgCctv.pts) WsgCctv.pts(lat, lng).then(pts => {
       if (owner !== el) return;
       for (const p of pts) {
         if (hav(lat, lng, p[0], p[1]) > 200) continue;
         const d = document.createElement('div'); d.className = 'nbcam'; d.title = '공공 CCTV ' + p[2] + '대';
         layer.push(new kakao.maps.CustomOverlay({ position: LL(p[0], p[1]), content: d, xAnchor: .5, yAnchor: .5, zIndex: 44, map: theMap }));
       }
-    }
-    // 말풍선이 닫히면(지도에서 빠지면) 표시도 지운다
-    watch = setInterval(() => { if (owner === el && !el.isConnected) clearMap(); }, 800);
+    }).catch(() => {});
   }
-
-  function render(nb, lat, lng, data) {
-    const { cctv, gate, found } = data;
+  function renderPanel(bd, lat, lng, { cctv, gate, found }) {
     let h = '';
     if (gate && hav(lat, lng, gate.lat, gate.lng) <= 6000) {
       const d = hav(lat, lng, gate.lat, gate.lng);
-      h += `<div class="gate">${esc(gate.name)} ${gate.label}까지 걸어서 <em>약 ${walk(d)}분</em> <span style="font-weight:400;opacity:.7">(직선 ${fmtM(d)})</span></div>`;
+      h += `<div class="gate">${esc(gate.name)} ${gate.label}까지 걸어서 <em>약 ${walk(d)}분</em> <span style="font-weight:400;opacity:.65">(직선 ${fmtM(d)})</span></div>`;
     }
-    const life = ITEMS.filter((it, i) => it[6] !== 's' && found[i] && found[i].d <= 700).length;
-    const safe = ITEMS.filter((it, i) => it[6] === 's' && found[i]).length;
-    if (theMap) {
-      h += '<div class="lg">' + `<span style="--c:${C_LIFE}">생활편의 ${life}곳</span><span style="--c:${C_SAFE}">치안 ${safe}곳</span>` + (cctv ? `<span style="--c:#7c3aed">CCTV 150m 안 ${cctv.cams}대</span>` : '') + '</div><div style="font-size:11.5px;opacity:.7;margin-top:2px">가장 가까운 곳들을 지도에 표시했어요.</div>';
-    } else {
-      const main = ITEMS.map((it, i) => it[4] && found[i] ? `<span>${it[2]} <b>${fmtM(found[i].d)}</b></span>` : '').filter(Boolean);
-      if (main.length) h += `<div class="row">${main.join('')}</div>`;
-    }
-    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정</div>';
-    nb.classList.remove('load'); nb.innerHTML = h;
+    const row = (i) => { const it = ITEMS[i], r = found[i], s = it[6] === 's'; return r ? `<button type="button" class="it${s ? ' s' : ''}" data-i="${i}" style="--c:${COL[it[2]] || '#ea580c'}"><span class="dt"></span><span class="lb">${esc(it[2])}</span><span class="nm">${esc(r.name)}</span><span class="d">${fmtM(r.d)}</span></button>` : ''; };
+    const safe = ITEMS.map((it, i) => it[6] === 's' ? row(i) : '').join('');
+    const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">150m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
+    const life = ITEMS.map((it, i) => it[6] !== 's' ? row(i) : '').join('');
+    h += `<h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
+    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 누르면 지도에서 보여요</div>';
+    bd.innerHTML = h;
+    bd.querySelectorAll('button.it').forEach(b => b.onclick = () => { const r = found[+b.dataset.i]; if (r && theMap) theMap.panTo(new kakao.maps.LatLng(r.lat, r.lng)); });
   }
 
-  // el: 말풍선 요소, lat/lng: 건물 위치. 매물 링크 줄 아래(없으면 주소 줄 아래)에 붙이고, 지도가 있으면 지도에 시설을 찍는다.
+  // el: 말풍선 요소, lat/lng: 건물 위치. 지도가 있으면 생활·치안 정보는 옆 패널과 지도 표시로, 말풍선에는 한 줄만 남긴다.
   function attach(el, lat, lng) {
     if (!el || !(window.kakao && kakao.maps && kakao.maps.services)) return;
     if (lat && typeof lat.getLat === 'function') { lng = lat.getLng(); lat = lat.getLat(); }
-    const nb = document.createElement('div'); nb.className = 'nb load'; nb.textContent = '주변 생활·치안 시설 찾는 중…';
+    if (theMap && theWrap) {
+      clearMap();
+      const tEl = el.querySelector('.ad') || el.querySelector('b');
+      const bd = showPanel(el, tEl ? tEl.textContent.trim() : '이 위치');
+      bd.innerHTML = '<div style="opacity:.7">주변 생활·치안 시설 찾는 중…</div>';
+      gather(lat, lng).then(d => { if (owner !== el) return; const t2 = el.querySelector('.ad') || el.querySelector('b'); if (t2) panel.querySelector('.hd b').textContent = t2.textContent.trim(); renderPanel(bd, lat, lng, d); drawMap(el, lat, lng, d); })
+        .catch(() => { bd.textContent = '주변 정보를 불러오지 못했어요.'; });
+      return;
+    }
+    // 지도 패널을 쓸 수 없는 곳: 말풍선 안에 짧게
+    const nb = document.createElement('div'); nb.className = 'nb load'; nb.textContent = '주변 정보 찾는 중…';
     const after = el.querySelector('.nlinks') || (el.querySelector('b') && el.querySelector('b').nextElementSibling);
     after ? after.insertAdjacentElement('afterend', nb) : el.appendChild(nb);
-    if (theMap) clearMap();
-    gather(lat, lng).then(d => { render(nb, lat, lng, d); drawMap(el, lat, lng, d); }).catch(() => { nb.textContent = '주변 정보를 불러오지 못했어요.'; });
+    gather(lat, lng).then(d => {
+      const main = ITEMS.map((it, i) => it[4] && d.found[i] ? `<span>${it[2]} <b>${fmtM(d.found[i].d)}</b></span>` : '').filter(Boolean);
+      nb.classList.remove('load'); nb.innerHTML = main.length ? `<div class="row">${main.join('')}</div>` : '주변 정보를 찾지 못했어요.';
+    }).catch(() => { nb.textContent = '주변 정보를 불러오지 못했어요.'; });
   }
   // 지금 지도의 기준 학교 정문(없으면 null)
   function gate() { const u = window.WsgNearby && window.WsgNearby.univ; return gateOf(typeof u === 'function' ? u() : u); }
-  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, useMap(m) { theMap = m; } });
+  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, showPanel, useMap(m, wrap) { theMap = m; theWrap = wrap || (m && m.getNode && m.getNode().parentElement) || null; } });
 })();
