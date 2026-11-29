@@ -670,7 +670,22 @@ async function pickDong(text) {
 }
 document.addEventListener('click', e => { if (!e.target.closest('.sugg')) $('#ul').classList.add('hide'); });
 // 지도 말풍선의 「학교 정문까지 도보」 기준: 지금 고른 학교
-window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: () => (state.univ && univMk) ? { name: state.univ.name, lat: univMk.getPosition().getLat(), lng: univMk.getPosition().getLng() } : null });
+// 동선 기준 학교: 고른 학교가 있으면 그 학교, 없으면 찍은 곳에서 3km 안의 가장 가까운 학교(좌표 파일 기준)
+let schoolGeoMap = null;
+function nearestSchool(lat, lng) {
+  if (!schoolGeoMap || !INDEX || lat == null) return null;
+  let best = null, bd = 3000;
+  for (const u of INDEX.univ) {
+    const c = schoolGeoMap[u.name + '|' + u.campus]; if (!c) continue;
+    const dy = (c[0] - lat) * 111320, dx = (c[1] - lng) * 111320 * Math.cos(lat * Math.PI / 180), d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = { name: u.name, lat: c[0], lng: c[1] }; }
+  }
+  return best;
+}
+window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: (lat, lng) => {
+  if (state.univ) { const c = schoolGeoMap && schoolGeoMap[state.univ.name + '|' + state.univ.campus]; if (c) return { name: state.univ.name, lat: c[0], lng: c[1] }; if (univMk) return { name: state.univ.name, lat: univMk.getPosition().getLat(), lng: univMk.getPosition().getLng() }; }
+  return nearestSchool(lat, lng);
+} });
 function pickUniv(u) {
   state.univ = u;
   $('#uq').value = u.name;
@@ -1319,7 +1334,8 @@ async function markUniv(u) {
   try { await showMap(); } catch { return; }
   if (!map) return;
   const gen = ++geoGen;
-  let r = await kFind(u.addr.replace(/\s*\(.*\)$/, ''));
+  const own = schoolGeoMap && schoolGeoMap[u.name + '|' + u.campus];
+  let r = own ? { lat: own[0], lng: own[1] } : await kFind(u.addr.replace(/\s*\(.*\)$/, ''));
   if (!r) r = await kFind(u.name.replace(/\(.*\)/, ''), 'kw');
   if (gen !== geoGen && gen !== geoGen - 1) return;
   if (r) {
@@ -1402,7 +1418,8 @@ async function drawSchools() {
   schoolsDrawn = true;
   try {
     while (!INDEX) await new Promise(r => setTimeout(r, 200));
-    const geo = await (await fetch(DATA + 'univ_geo.json')).json();
+    const geo = await (await fetch(DATA + 'univ_geo.json?v=20261129b')).json();
+    schoolGeoMap = geo;
     const med = await fetch(DATA + 'univ_m.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
     schoolMed = med;
     const mcol = m => m == null ? '#78716c' : m < 35 ? '#16a34a' : m < 45 ? '#2563eb' : m < 55 ? '#d97706' : '#dc2626';
@@ -2218,7 +2235,7 @@ if (window.WsgTour) {
 </script>
 <script src="/cctv.js?v=3"></script>
 <script src="/pinpoint.js?v=5" defer></script><script src="/safe.js?v=2" defer></script>
-<script src="/nearby.js?v=19"></script>
+<script src="/nearby.js?v=20"></script>
 <script src="/ask.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>

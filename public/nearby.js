@@ -94,7 +94,7 @@
       const u = window.WsgNearby && window.WsgNearby.univ;
       const [cctv, gate, ...found] = await Promise.all([
         window.WsgCctv ? WsgCctv.near(lat, lng, 150).catch(() => null) : null,
-        gateOf(typeof u === 'function' ? u() : u),
+        gateOf(typeof u === 'function' ? u(lat, lng) : u),
         ...ITEMS.map(async ([kind, arg, label, rad, , alt]) => {
           const need = label === '버스' ? /교통|정류/ : null;   // 버스는 교통시설(정류장)만
           let r = near(await ask(kind, arg, lat, lng, rad), lat, lng, need);
