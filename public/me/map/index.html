@@ -59,14 +59,14 @@ input:focus{border-color:var(--brand)}
 .empty{color:var(--sub);font-size:14px;padding:8px 2px}
 .tip{font-size:13.5px;background:#fff1e8;border:1px solid #ffd9c2;color:#7c2d12;border-radius:12px;padding:10px 13px;margin:10px 0}
 @media(min-width:1024px){
-  :root{--lw:clamp(520px,44vw,700px)}
-  .wrap{max-width:none;margin:0;width:var(--lw);padding:0 22px 80px}
-  #mapWrap{position:fixed;top:0;right:0;bottom:0;left:var(--lw);margin:0;border-radius:0;border:0;z-index:1}
+  :root{--lw:clamp(560px,40vw,700px);--gut:10vw}
+  .wrap{max-width:none;margin:0 0 0 var(--gut);width:var(--lw);padding:0 22px 80px}
+  #mapWrap{position:fixed;top:0;right:var(--gut);bottom:0;left:calc(var(--gut) + var(--lw));margin:0;border-radius:0;border:0;z-index:1}
   #map{height:100%}
 }
 .hide{display:none!important}
 #lsplit{display:none}
-@media (min-width:1024px){#lsplit{display:block;position:fixed;top:0;bottom:0;left:calc(var(--lw) - 6px);width:12px;cursor:col-resize;z-index:900;touch-action:none}#lsplit::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:3px;background:#a8a29e;opacity:.7}#lsplit:hover::after,#lsplit.on::after{background:#ff6b3d;opacity:1}body.mapfs #lsplit{display:none}}
+@media (min-width:1024px){#lsplit{display:block;position:fixed;top:0;bottom:0;left:calc(var(--gut) + var(--lw) - 6px);width:12px;cursor:col-resize;z-index:900;touch-action:none}#lsplit::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:3px;background:#a8a29e;opacity:.7}#lsplit:hover::after,#lsplit.on::after{background:#ff6b3d;opacity:1}body.mapfs #lsplit{display:none}}
 #mapReset{position:absolute;top:12px;right:12px;z-index:500;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:7px 12px;font:600 14px/1 "Pretendard Variable",sans-serif;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2)}
 .hint{font-size:13px;color:var(--sub);margin:8px 0 0}
 @media(max-width:520px){header .topr{width:100%;justify-content:flex-end}.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.row3>div:last-child{grid-column:1 / -1}}
@@ -80,7 +80,7 @@ input:focus{border-color:var(--brand)}
 #dealKinds button[aria-pressed=true],#dealTypes button[aria-pressed=true]{background:var(--ink);color:#fff}
 #mapWrap{border:0;background:transparent;overflow:visible}
 </style>
-<link rel="stylesheet" href="/map-controls.css?v=20261215">
+<link rel="stylesheet" href="/map-controls.css?v=20261216">
 <script src="/map-controls.js?v=20261215"></script>
 </head>
 <body>
@@ -407,11 +407,11 @@ $('#saveMine').onclick = saveMine;
 (function () {
   const KEY = 'wsg-lw', root = document.documentElement, sp = document.createElement('div');
   sp.id = 'lsplit'; sp.title = '끌어서 메뉴·지도 너비 조절 (두 번 누르면 원래대로)'; document.body.appendChild(sp);
-  const apply = w => root.style.setProperty('--lw', Math.round(Math.min(innerWidth - 320, Math.max(360, w))) + 'px');
+  const apply = w => root.style.setProperty('--lw', Math.round(Math.min(innerWidth * 0.8 - 300, Math.max(360, w))) + 'px');
   try { const v = +localStorage.getItem(KEY); if (v) apply(v); } catch {}
   const relay = () => { try { if (typeof map !== 'undefined' && map) map.relayout(); } catch {} };
   sp.addEventListener('pointerdown', e => { sp.setPointerCapture(e.pointerId); sp.classList.add('on'); e.preventDefault(); });
-  sp.addEventListener('pointermove', e => { if (sp.classList.contains('on')) apply(e.clientX); });
+  sp.addEventListener('pointermove', e => { if (sp.classList.contains('on')) apply(e.clientX - innerWidth * 0.1); });
   const end = () => { if (!sp.classList.contains('on')) return; sp.classList.remove('on'); try { localStorage.setItem(KEY, parseInt(getComputedStyle(root).getPropertyValue('--lw')) || ''); } catch {} relay(); };
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('dblclick', () => { root.style.removeProperty('--lw'); try { localStorage.removeItem(KEY); } catch {} relay(); });

@@ -214,7 +214,7 @@ h3.sub{font-size:14px;margin:20px 0 8px;color:var(--ink)}
 @media(max-width:700px){.wrap #viewTabs{display:flex;flex-wrap:wrap}.wrap #viewTabs>*{flex:1 1 auto}.wrap #viewTabs .guide-tab{font-size:13px;min-height:44px}}
 .imgRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}.imgBtn{display:inline-block;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;font:600 13.5px/1.2 inherit;cursor:pointer}.imgBtn:active{transform:translateY(1px)}.imgRow .hint{margin:0}
 </style>
-<link rel="stylesheet" href="/map-controls.css?v=20261215">
+<link rel="stylesheet" href="/map-controls.css?v=20261216">
 <script src="/map-controls.js?v=20261215"></script>
 </head>
 <body>
@@ -1115,11 +1115,11 @@ function kRegion(lat, lng) {
 (function () {
   const KEY = 'wsg-lw', root = document.documentElement, sp = document.createElement('div');
   sp.id = 'lsplit'; sp.title = '끌어서 메뉴·지도 너비 조절 (두 번 누르면 원래대로)'; document.body.appendChild(sp);
-  const apply = w => root.style.setProperty('--lw', Math.round(Math.min(innerWidth - 320, Math.max(360, w))) + 'px');
+  const apply = w => root.style.setProperty('--lw', Math.round(Math.min(innerWidth * 0.8 - 300, Math.max(360, w))) + 'px');
   try { const v = +localStorage.getItem(KEY); if (v) apply(v); } catch {}
   const relay = () => { try { if (typeof map !== 'undefined' && map) map.relayout(); } catch {} };
   sp.addEventListener('pointerdown', e => { sp.setPointerCapture(e.pointerId); sp.classList.add('on'); e.preventDefault(); });
-  sp.addEventListener('pointermove', e => { if (sp.classList.contains('on')) apply(e.clientX); });
+  sp.addEventListener('pointermove', e => { if (sp.classList.contains('on')) apply(e.clientX - innerWidth * 0.1); });
   const end = () => { if (!sp.classList.contains('on')) return; sp.classList.remove('on'); try { localStorage.setItem(KEY, parseInt(getComputedStyle(root).getPropertyValue('--lw')) || ''); } catch {} relay(); };
   sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
   sp.addEventListener('dblclick', () => { root.style.removeProperty('--lw'); try { localStorage.removeItem(KEY); } catch {} relay(); });
