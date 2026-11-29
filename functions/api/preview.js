@@ -1,6 +1,6 @@
 // 매물 링크의 미리보기 정보(og:title·og:description)만 읽는다 — 메신저 링크 미리보기와 같은 수준.
 // 매물 API나 상세 데이터는 가져오지 않는다. 허용한 부동산 사이트 주소만 받는다.
-const ALLOW = [/(^|\.)zigbang\.com$/, /(^|\.)dabangapp\.com$/, /(^|\.)peterpanz\.com$/, /^naver\.me$/, /(^|\.)land\.naver\.com$/];
+const ALLOW = [/(^|\.)zigbang\.com$/, /(^|\.)dabangapp\.com$/, /(^|\.)peterpanz\.com$/];
 const json = (body, status = 200, ttl = 0) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': ttl ? `public, max-age=${ttl}` : 'no-store' },
 });
@@ -10,7 +10,7 @@ export async function onRequestGet({ request }) {
   const u = new URL(request.url).searchParams.get('url') || '';
   let target;
   try { target = new URL(u); } catch { return json({ error: '링크 형식이 아니에요' }, 400); }
-  if (!/^https?:$/.test(target.protocol) || !ALLOW.some(r => r.test(target.hostname))) return json({ error: '직방·다방·피터팬·네이버 부동산 링크만 붙여 넣을 수 있어요' }, 400);
+  if (!/^https?:$/.test(target.protocol) || !ALLOW.some(r => r.test(target.hostname))) return json({ error: '직방·다방 링크만 붙여 넣을 수 있어요' }, 400);
 
   const cache = caches.default, key = new Request('https://wolsegak.com/api/preview?u=' + encodeURIComponent(target.href));
   const hit = await cache.match(key);
