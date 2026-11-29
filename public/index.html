@@ -820,6 +820,11 @@ async function onPaste() {
   let r = parseListing(raw), via = '';
   // 링크만 붙여넣었으면: 링크 미리보기(제목)만 읽어 온다
   const link = raw.match(/https?:\/\/[^\s]+/);
+  if (link && r.dep == null && r.rent == null && /(^|\/\/)(naver\.me|[a-z.]*land\.naver\.com)/.test(link[0])) {
+    // 네이버 부동산 링크는 미리보기에 매물 번호만 있고 가격·위치가 없어 읽을 수 없다 → 캡처·직접 입력 안내
+    $('#ckParsed').innerHTML = '네이버 부동산 링크는 가격·위치를 읽을 수 없어요. 매물 화면을 <b>캡처해 올리거나</b>, 보증금·월세를 아래에 직접 넣어 주세요.';
+    return;
+  }
   if (link && r.dep == null && r.rent == null) {
     $('#ckParsed').textContent = '링크 미리보기를 읽는 중…';
     try {
