@@ -71,6 +71,17 @@ input:focus,select:focus{border-color:var(--brand)}
 </div>
 
 <div id="mine" class="hide">
+  <section class="card" id="favCard">
+    <h2>⭐ 관심 학교 · 관심 지역</h2>
+    <p class="desc">월세각에서 「☆ 관심 지역 저장」으로 담은 곳과 내 학교예요. 누르면 바로 그곳 시세를 볼 수 있어요.</p>
+    <label class="f" for="school" style="margin-top:0">🎓 내 학교</label>
+    <input id="school" list="schoolList" placeholder="학교 이름 (예: 성균관대학교)" autocomplete="off">
+    <datalist id="schoolList"></datalist>
+    <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="favSchool" style="font-size:14px;padding:9px 14px">☆ 이 학교를 관심 지역에 추가</button></div>
+    <label class="f">📍 관심 지역</label>
+    <ul class="list" id="favs"></ul>
+  </section>
+
   <section class="card">
     <div class="who"><div class="avatar">👤</div><div><b id="name">내 정보</b><small id="info"></small></div></div>
     <label class="f" for="nick">표시 이름 <span style="font-weight:400">(상단 버튼에 보이는 이름, 최대 20자)</span></label>
@@ -104,10 +115,6 @@ input:focus,select:focus{border-color:var(--brand)}
       <button type="button" class="chip" aria-pressed="false" data-v="60-85">60~85㎡</button>
     </div>
 
-    <label class="f" for="school">내 학교</label>
-    <input id="school" list="schoolList" placeholder="학교 이름 (예: 성균관대학교)" autocomplete="off">
-    <datalist id="schoolList"></datalist>
-    <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="favSchool" style="font-size:14px;padding:9px 14px">☆ 이 학교를 관심 지역에 추가</button></div>
     <label class="f" for="region">내 지역 <span style="font-weight:400">(학교 대신 동네·주소로 찾을 때)</span></label>
     <input id="region" maxlength="60" placeholder="예: 명륜3가, 서울 종로구" autocomplete="off">
     <label class="f" for="home">열자마자 보여줄 지역</label>
@@ -123,11 +130,6 @@ input:focus,select:focus{border-color:var(--brand)}
     <div class="unit"><input id="bFee" inputmode="numeric" placeholder="예: 5"><span>만원</span></div>
   </section>
 
-  <section class="card">
-    <h2>⭐ 관심 지역</h2>
-    <p class="desc">월세각에서 「☆ 관심 지역 저장」으로 담은 곳이에요.</p>
-    <ul class="list" id="favs"></ul>
-  </section>
 
   <section class="card" id="myFind">
     <h2>🗺 내 설정으로 지도 보기</h2>
