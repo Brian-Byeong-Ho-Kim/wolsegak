@@ -87,10 +87,10 @@ const add = j => { for (const r of findRows(j)) { const x = parse(r); if (x) all
 add(first);
 const pages = total ? Math.ceil(total / ROWS) : 1;
 let failed = 0;
-// 4개씩 나란히 받기
-for (let p = 2; p <= pages; p += 4) {
+// 6개씩 나란히 받기
+for (let p = 2; p <= pages; p += 6) {
   const batch = [];
-  for (let q = p; q < p + 4 && q <= pages; q++) batch.push(get(path, q).then(add).catch(e => { failed++; if (failed <= 3) console.log(q + '쪽 실패:', e.message.slice(0, 200)); }));
+  for (let q = p; q < p + 6 && q <= pages; q++) batch.push(get(path, q).then(add).catch(e => { failed++; if (failed <= 3) console.log(q + '쪽 실패:', e.message.slice(0, 200)); }));
   await Promise.all(batch);
   if (failed > Math.max(20, pages * 0.02)) { console.log('실패가 많아 중단합니다. 기존 파일을 유지합니다.'); process.exit(0); }
   if ((p - 2) % 200 === 0) console.log(`${p}/${pages}쪽 · ${all.length}곳`);
