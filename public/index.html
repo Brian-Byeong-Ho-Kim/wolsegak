@@ -1236,6 +1236,7 @@ function initMap() {
       const p = { lat: e.latLng.getLat(), lng: e.latLng.getLng() };
       window.__pinHold = Date.now();   // 찍은 곳을 기준으로 보도록 잠시 지도 자동 이동을 멈춘다
       onMapClick(p);
+      if (window.WsgNearby && WsgNearby.hasPanel && WsgNearby.hasPanel() && clickMk) clickMk.setMap(null);   // 핀이 대신 표시됨
       window.WsgPin && WsgPin.at(p.lat, p.lng);
     });
     window.WsgPin && WsgPin.attach({ map, geocoder: kGeo, deals: () => dealShown, showDealPop, refresh: refreshDeals, marker: false });
@@ -2216,8 +2217,8 @@ if (window.WsgTour) {
 }
 </script>
 <script src="/cctv.js?v=3"></script>
-<script src="/pinpoint.js?v=3" defer></script><script src="/safe.js?v=2" defer></script>
-<script src="/nearby.js?v=9"></script>
+<script src="/pinpoint.js?v=4" defer></script><script src="/safe.js?v=2" defer></script>
+<script src="/nearby.js?v=10"></script>
 <script src="/ask.js?v=3"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>

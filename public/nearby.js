@@ -109,7 +109,7 @@
   css2.textContent = [
     '.nbm.s{background:var(--c);color:#fff}.nbm.s i{background:#fff;color:var(--c)}.nbm.s small{opacity:.85}',
     '.nbp{position:absolute;right:10px;top:52px;z-index:530;width:258px;max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1.5px solid #1f1a17;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.22);font:500 12.5px/1.5 "Pretendard Variable",Pretendard,sans-serif;color:#1f1a17;padding:10px 12px}',
-    '.nbp.sheet{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:46%}',
+    '.nbp.sheet{left:8px;right:8px;width:auto;top:auto;bottom:54px;max-height:48%}',
     '.nbp .hd{display:flex;gap:8px;align-items:flex-start}.nbp .hd b{flex:1;font-size:13.5px;line-height:1.35}.nbp .hd button{border:0;background:none;font-size:15px;cursor:pointer;opacity:.6;padding:0 2px}',
     '.nbp .gate{margin-top:6px;font-weight:700}.nbp .gate em{font-style:normal;color:#c2410c}',
     '.nbp h4{margin:9px 0 2px;font-size:11.5px;letter-spacing:.02em;opacity:.6;font-weight:700}',
@@ -128,7 +128,8 @@
     layer.push(new kakao.maps.CustomOverlay({ position: pos, content: d, xAnchor: .5, yAnchor: 1.2, zIndex: z || 45, map: theMap }));
   }
   // 지도 오른쪽(좁으면 아래)에 붙는 패널. 다른 기능(안심 동선)도 같이 쓴다.
-  function showPanel(el, title) {
+  let onCloseCb = null;
+  function showPanel(el, title, onClose) {
     if (!theWrap) return null;
     if (!panel) {
       panel = document.createElement('div'); panel.className = 'nbp'; panel.hidden = true;
@@ -137,7 +138,8 @@
     }
     panel.classList.toggle('sheet', theWrap.clientWidth < 560);
     panel.innerHTML = `<div class="hd"><b>${esc(title || '이 위치')}</b><button type="button" aria-label="닫기">✕</button></div><div class="bd"></div>`;
-    panel.querySelector('.hd button').onclick = () => { clearMap(); if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
+    onCloseCb = onClose || null;
+    panel.querySelector('.hd button').onclick = () => { const cb = onCloseCb; clearMap(); if (cb) cb(); else if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
     panel.hidden = false; owner = el;
     clearInterval(watch);
     watch = setInterval(() => { if (owner === el && el && !el.isConnected) clearMap(); }, 700);
@@ -179,16 +181,21 @@
   }
 
   // el: 말풍선 요소, lat/lng: 건물 위치. 지도가 있으면 생활·치안 정보는 옆 패널과 지도 표시로, 말풍선에는 한 줄만 남긴다.
-  function attach(el, lat, lng) {
+  // opt: { title, top, bottom, onClose } — top/bottom 은 패널 위·아래에 함께 넣을 요소
+  function attach(el, lat, lng, opt) {
     if (!el || !(window.kakao && kakao.maps && kakao.maps.services)) return;
     if (lat && typeof lat.getLat === 'function') { lng = lat.getLng(); lat = lat.getLat(); }
+    opt = opt || {};
     if (theMap && theWrap) {
       clearMap();
       const tEl = el.querySelector('.ad') || el.querySelector('b');
-      const bd = showPanel(el, tEl ? tEl.textContent.trim() : '이 위치');
-      bd.innerHTML = '<div style="opacity:.7">주변 생활·치안 시설 찾는 중…</div>';
-      gather(lat, lng).then(d => { if (owner !== el) return; const t2 = el.querySelector('.ad') || el.querySelector('b'); if (t2) panel.querySelector('.hd b').textContent = t2.textContent.trim(); renderPanel(bd, lat, lng, d); drawMap(el, lat, lng, d); })
-        .catch(() => { bd.textContent = '주변 정보를 불러오지 못했어요.'; });
+      const bd = showPanel(el, opt.title || (tEl ? tEl.textContent.trim() : '이 위치'), opt.onClose);
+      const fac = document.createElement('div'); fac.innerHTML = '<div style="opacity:.7;margin-top:6px">주변 생활·치안 시설 찾는 중…</div>';
+      if (opt.top) bd.appendChild(opt.top);
+      bd.appendChild(fac);
+      if (opt.bottom) bd.appendChild(opt.bottom);
+      gather(lat, lng).then(d => { if (owner !== el) return; if (!opt.title) { const t2 = el.querySelector('.ad') || el.querySelector('b'); if (t2) panel.querySelector('.hd b').textContent = t2.textContent.trim(); } renderPanel(fac, lat, lng, d); drawMap(el, lat, lng, d); })
+        .catch(() => { fac.textContent = '주변 정보를 불러오지 못했어요.'; });
       return;
     }
     // 지도 패널을 쓸 수 없는 곳: 말풍선 안에 짧게
@@ -202,5 +209,5 @@
   }
   // 지금 지도의 기준 학교 정문(없으면 null)
   function gate() { const u = window.WsgNearby && window.WsgNearby.univ; return gateOf(typeof u === 'function' ? u() : u); }
-  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, showPanel, useMap(m, wrap) { theMap = m; theWrap = wrap || (m && m.getNode && m.getNode().parentElement) || null; } });
+  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, showPanel, setTitle(t) { if (panel) panel.querySelector('.hd b').textContent = t; }, hasPanel: () => !!(theMap && theWrap), useMap(m, wrap) { theMap = m; theWrap = wrap || (m && m.getNode && m.getNode().parentElement) || null; } });
 })();

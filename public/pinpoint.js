@@ -17,7 +17,9 @@
     '.ppop .pdl .m{flex:0 0 46px;color:#c2410c;font-weight:700}',
     '.ppop .pdl .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ppop .pdl .p{flex:0 0 auto;font-weight:700}',
-    '.ppop .pdl .e{opacity:.65;font-size:12px;padding:4px 0}'
+    '.ppop .pdl .e{opacity:.65;font-size:12px;padding:4px 0}',
+    '.ppop.pin-top{border:0;box-shadow:none;padding:0;width:auto;max-height:none;overflow:visible;transform:none;background:none}',
+    '.ppop.pin-top .sub{white-space:normal}'
   ].join('');
   document.head.appendChild(css);
 
@@ -32,13 +34,15 @@
     clearTimeout(waitT);
     if (ov) ov.setMap(null); if (mk) mk.setMap(null);
     if (window.WsgSafe) WsgSafe.clear();
+    if (window.WsgNearby && WsgNearby.clear) WsgNearby.clear();
     ov = mk = el = pt = null;
   }
-  function isOpen() { return !!ov; }
+  function isOpen() { return !!(ov || mk && el); }
 
   function fill(final) {
     if (!el || !pt || !ctx) return;
-    const box = el.querySelector('.pdl'); if (!box) return;
+    const host = el.__deals || el;
+    const box = host.querySelector('.pdl'); if (!box) return;
     const list = [];
     for (const v of (ctx.deals() || new Map()).values()) {
       if (!v.g || !v.pos) continue;
@@ -47,7 +51,7 @@
     }
     list.sort((a, b) => a.d - b.d);
     const top = list.slice(0, 8);
-    el.querySelector('.pdh').textContent = top.length ? `가까운 실거래 ${list.length > 8 ? '8곳 (800m 안 ' + list.length + '곳)' : top.length + '곳'}` : '가까운 실거래';
+    host.querySelector('.pdh').textContent = top.length ? `가까운 실거래 ${list.length > 8 ? '8곳 (800m 안 ' + list.length + '곳)' : top.length + '곳'}` : '가까운 실거래';
     if (!top.length) {
       box.innerHTML = `<div class="e">${final ? '800m 안에 지도에 표시된 최근 실거래가 없어요. 실거래 표시를 켜고 조금 확대해 보세요.' : '주변 실거래 찾는 중…'}</div>`;
       return;
@@ -62,42 +66,79 @@
     }
   }
 
+  function geocode(lat, lng, cb) {
+    ctx.geocoder.coord2Address(lng, lat, (res, st) => {
+      const a = st === kakao.maps.services.Status.OK && res[0];
+      const road = a && a.road_address && a.road_address.address_name, jibun = a && a.address && a.address.address_name;
+      const bld = a && a.road_address && a.road_address.building_name;
+      cb({ main: road || jibun, road, jibun, bld });
+    });
+  }
+  function addrLine(host, a) {
+    const sub = [a.bld ? a.main : '', a.road && a.jibun ? '지번 ' + a.jibun.split(' ').slice(-2).join(' ') : ''].filter(Boolean).join(' · ');
+    host.innerHTML = esc(sub || (a.main ? '' : '도로·산 등 주소가 없는 곳일 수 있어요'));
+    if (a.main) {
+      const cp = document.createElement('button'); cp.className = 'cp'; cp.type = 'button'; cp.textContent = '주소 복사';
+      cp.onclick = ev => { ev.stopPropagation(); try { navigator.clipboard.writeText(a.main); cp.textContent = '복사됨 ✓'; } catch (e) {} };
+      host.appendChild(cp);
+    }
+  }
+
   function at(lat, lng) {
     if (!ctx) return;
     close();
     pt = { lat, lng };
     const map = ctx.map, pos = new kakao.maps.LatLng(lat, lng);
+    const safe = window.WsgCctv && WsgCctv.isOn && WsgCctv.isOn() && window.WsgSafe;
+    const usePanel = window.WsgNearby && WsgNearby.hasPanel && WsgNearby.hasPanel();
+    window.wsgEvent && window.wsgEvent(safe ? 'safe_route' : 'map_pin');
+
+    if (usePanel) {
+      // 지도 위에는 핀만, 글은 모두 옆 패널에
+      const pin = document.createElement('div'); pin.className = 'ppin';
+      mk = new kakao.maps.CustomOverlay({ position: pos, content: pin, xAnchor: .5, yAnchor: 1.15, zIndex: 56, map });
+      el = pin; const mine = pin;
+      const top = document.createElement('div'); top.className = 'ppop pin-top'; top.innerHTML = '<div class="sub">주소 찾는 중…</div>';
+      const title = safe ? '안심 동선 · 이 위치에서 출발' : '이 위치';
+      if (safe) {
+        const box = WsgNearby.showPanel(pin, title, close);
+        box.appendChild(top);
+        const list = document.createElement('div'); list.className = 'sfl'; box.appendChild(list);
+        WsgSafe.plan(map, lat, lng, list);
+      } else {
+        const bottom = document.createElement('div'); bottom.className = 'ppop pin-top';
+        bottom.innerHTML = '<div class="pdh">가까운 실거래</div><div class="pdl"><div class="e">주변 실거래 찾는 중…</div></div>';
+        el = pin; el.__deals = bottom;
+        WsgNearby.attach(pin, lat, lng, { title, top, bottom, onClose: close });
+        if (map.getLevel() > 4) map.setLevel(4, { anchor: pos });
+        map.panTo(pos);
+        ctx.refresh && ctx.refresh();
+        clearTimeout(waitT); waitT = setTimeout(() => done(), 9000);
+      }
+      geocode(lat, lng, a => {
+        if (mine !== el) return;
+        if (a.main) WsgNearby.setTitle(safe ? '안심 동선 · ' + (a.bld || a.main) : (a.bld || a.main));
+        addrLine(top.querySelector('.sub'), a);
+      });
+      return;
+    }
+
+    // 패널을 쓸 수 없는 지도: 예전처럼 말풍선
     if (ctx.marker !== false) mk = new kakao.maps.CustomOverlay({ position: pos, content: '<div class="ppin"></div>', xAnchor: .5, yAnchor: 1.15, zIndex: 55, map });
     el = document.createElement('div'); el.className = 'ppop';
     el.innerHTML = '<span class="x" aria-label="닫기">✕</span><b class="ad">주소 찾는 중…</b><div class="sub"></div><div class="nlinks" style="display:none"></div><div class="pdh">가까운 실거래</div><div class="pdl"><div class="e">주변 실거래 찾는 중…</div></div>';
     el.querySelector('.x').onclick = ev => { ev.stopPropagation(); close(); };
     ov = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 70, map });
     const mine = el;
-    ctx.geocoder.coord2Address(lng, lat, (res, st) => {
+    geocode(lat, lng, a => {
       if (mine !== el) return;
-      const a = st === kakao.maps.services.Status.OK && res[0];
-      const road = a && a.road_address && a.road_address.address_name, jibun = a && a.address && a.address.address_name;
-      const bld = a && a.road_address && a.road_address.building_name;
-      const main = road || jibun;
-      el.querySelector('.ad').textContent = main ? (bld ? bld : main) : '주소를 찾지 못했어요';
-      const sub = [bld ? main : '', road && jibun ? '지번 ' + jibun.split(' ').slice(-2).join(' ') : ''].filter(Boolean).join(' · ');
-      const s = el.querySelector('.sub');
-      s.innerHTML = esc(sub || (main ? '' : '도로·산 등 주소가 없는 곳일 수 있어요'));
-      if (main) {
-        const cp = document.createElement('button'); cp.className = 'cp'; cp.type = 'button'; cp.textContent = '주소 복사';
-        cp.onclick = ev => { ev.stopPropagation(); try { navigator.clipboard.writeText(main); cp.textContent = '복사됨 ✓'; } catch (e) {} };
-        (sub ? s : el.querySelector('.ad')).appendChild(cp);
-      }
+      el.querySelector('.ad').textContent = a.main ? (a.bld || a.main) : '주소를 찾지 못했어요';
+      addrLine(el.querySelector('.sub'), a);
     });
-    // CCTV를 켠 상태면 매물 대신 안심 동선을 보여 준다
-    if (window.WsgCctv && WsgCctv.isOn && WsgCctv.isOn() && window.WsgSafe) {
-      let box = window.WsgNearby && WsgNearby.showPanel ? WsgNearby.showPanel(el, '안심 동선 · 이 위치에서 출발') : null;
-      if (box) { el.querySelector('.pdh').remove(); el.querySelector('.pdl').remove(); }
-      else { el.querySelector('.pdh').textContent = '안심 동선 (이 위치에서 출발)'; box = el.querySelector('.pdl'); }
-      box.classList.add('sfl');
-      if (mk) mk.setZIndex(56);
+    if (safe) {
+      el.querySelector('.pdh').textContent = '안심 동선 (이 위치에서 출발)';
+      const box = el.querySelector('.pdl'); box.className = 'sfl';
       WsgSafe.plan(map, lat, lng, box);
-      window.wsgEvent && window.wsgEvent('safe_route');
       return;
     }
     if (window.WsgNearby && WsgNearby.attach) WsgNearby.attach(el, lat, lng);
@@ -105,9 +146,8 @@
     map.panTo(pos);
     ctx.refresh && ctx.refresh();
     clearTimeout(waitT); waitT = setTimeout(() => done(), 9000);
-    window.wsgEvent && window.wsgEvent('map_pin');
   }
-  function done() { if (pt && el && el.querySelector('.pdl')) fill(true); }
+  function done() { if (pt && el && (el.__deals || el).querySelector('.pdl')) fill(true); }
 
   window.WsgPin = { attach(o) { ctx = o; }, at, done, close, isOpen };
 })();
