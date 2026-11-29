@@ -59,7 +59,7 @@ async function renderNotices(){
   keys=(reg?reg.name.split(' ').slice(1):[]).map(w=>w.replace(/[시군구]$/,'').length>=2?w.replace(/[시군구]$/,''):w);
   if(keys.length){const m=n=>keys.some(k=>txt(n).includes(k));near=active.filter(m).length;active.sort((a,b)=>Number(m(b))-Number(m(a)))}
  }
- $('noticeStatus').textContent=(nation?'전국':province)+' 공고'+(!nation&&keys.length?' · 「'+keys.join('·')+'」 관련 '+near+'건을 맨 위에':'')+(q?' 검색 “'+$('q').value.trim()+'”':'')+' · '+(p.cached?'11월 28일 확인 자료':'LH 공고 목록 기준')+' · '+(active.length?active.length+'건. 정확한 공급 주소와 접수 시작·마감 시간은 원문에서 확인하세요.':(q?'검색 결과가 없습니다. 다른 단어로 찾아보세요.':'표시할 공고가 없습니다. 공식 목록에서 추가 모집을 확인하세요.'));
+ $('noticeStatus').textContent=(nation?'전국':province)+' 공고'+(!nation&&keys.length?' · 「'+keys.join('·')+'」'+(near?' 관련 '+near+'건을 맨 위에':' 관련 공고는 아직 없어 시도 전체를 보여 드려요'):'')+(q?' 검색 “'+$('q').value.trim()+'”':'')+' · '+(p.cached?'11월 28일 확인 자료':'LH 공고 목록 기준')+' · '+(active.length?active.length+'건. 정확한 공급 주소와 접수 시작·마감 시간은 원문에서 확인하세요.':(q?'검색 결과가 없습니다. 다른 단어로 찾아보세요.':'표시할 공고가 없습니다. 공식 목록에서 추가 모집을 확인하세요.'));
  const visible=active.slice(0,shown);
  $('notices').replaceChildren();
  showHousingMap($('housingMap'),visible.map(n=>byId.get(noticeId(n))||n),nation?'전국':province);
