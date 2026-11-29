@@ -48,7 +48,7 @@
   }
   // 동물병원·ATM·무인발급기처럼 찾는 것과 다른 곳은 건너뛴다
   const SKIP = /동물|ATM|atm|무인민원|무인발급/;
-  const near = (r, lat, lng) => { r = r.filter(x => !SKIP.test(x.place_name + ' ' + (x.category_name || ''))); return r.length ? { name: r[0].place_name, lat: +r[0].y, lng: +r[0].x, d: +r[0].distance || hav(lat, lng, +r[0].y, +r[0].x) } : null; };
+  const near = (r, lat, lng, need) => { r = r.filter(x => !SKIP.test(x.place_name + ' ' + (x.category_name || '')) && (!need || need.test(x.category_name || ''))); return r.length ? { name: r[0].place_name, lat: +r[0].y, lng: +r[0].x, d: +r[0].distance || hav(lat, lng, +r[0].y, +r[0].x) } : null; };
 
   // 학교 정문(기준점): 전국 조사로 정해 둔 장소 이름(/data/univ_gate.json)을 학교 근처에서 찾는다.
   // 목록에 없는 학교는 캠퍼스 위치를 쓴다. 좌표는 저장하지 않는다.
@@ -95,9 +95,10 @@
       const [cctv, gate, ...found] = await Promise.all([
         window.WsgCctv ? WsgCctv.near(lat, lng, 150).catch(() => null) : null,
         gateOf(typeof u === 'function' ? u() : u),
-        ...ITEMS.map(async ([kind, arg, , rad, , alt]) => {
-          let r = near(await ask(kind, arg, lat, lng, rad), lat, lng);
-          if (alt) { const r2 = near(await ask(kind, alt, lat, lng, rad), lat, lng); if (r2 && (!r || r2.d < r.d)) r = r2; }
+        ...ITEMS.map(async ([kind, arg, label, rad, , alt]) => {
+          const need = label === '버스' ? /교통|정류/ : null;   // 버스는 교통시설(정류장)만
+          let r = near(await ask(kind, arg, lat, lng, rad), lat, lng, need);
+          if (alt) { const r2 = near(await ask(kind, alt, lat, lng, rad), lat, lng, need); if (r2 && (!r || r2.d < r.d)) r = r2; }
           return r;
         })
       ]);
@@ -128,18 +129,29 @@
     '.ppin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:#ff6b3d;border:3px solid #fff;transform:rotate(-45deg) translate(4px,-4px);box-shadow:0 2px 6px rgba(0,0,0,.35)}.ppin>.x{display:none}',
     '.nbp .pdeal{margin-top:4px;font-size:12.5px}.nbp .pdeal>div{padding:2px 0}.nbp .pdeal .nlinks,.nbp .pdeal .mlinks{margin:2px 0}',
     '.nbp .pdeal>div:first-child{opacity:.7}',
+    '.nbpOpen{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:531;background:#1f1a17;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:700 13px/1 "Pretendard Variable",Pretendard,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}',
     '.nb.mini{background:none;border:0;padding:0;margin:6px 0 2px;font-size:12px;color:#c2410c;font-weight:600}'
   ].join('');
   document.head.appendChild(css2);
 
   let theMap = null, theWrap = null, layer = [], owner = null, watch = null, panel = null;
-  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; if (theWrap) theWrap.classList.remove('focusMode'); }
+  function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; if (openBtn) openBtn.hidden = true; if (theWrap) theWrap.classList.remove('focusMode'); }
   function chip(pos, html, s, c, title, z) {
     const d = document.createElement('div'); d.className = 'nbm' + (s ? ' s' : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
     layer.push(new kakao.maps.CustomOverlay({ position: pos, content: d, xAnchor: .5, yAnchor: 1.2, zIndex: z || 45, map: theMap }));
   }
   // 지도 오른쪽(좁으면 아래)에 붙는 패널. 다른 기능(안심 동선)도 같이 쓴다.
-  let onCloseCb = null;
+  let onCloseCb = null, openBtn = null;
+  function opener() {
+    if (!openBtn) {
+      openBtn = document.createElement('button'); openBtn.type = 'button'; openBtn.className = 'nbpOpen'; openBtn.hidden = true;
+      openBtn.textContent = 'ⓘ 선택한 곳 정보';
+      ['click', 'mousedown', 'touchstart'].forEach(ev => openBtn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+      openBtn.onclick = () => { openBtn.hidden = true; if (panel) panel.hidden = false; };
+      theWrap.appendChild(openBtn);
+    }
+    return openBtn;
+  }
   function showPanel(el, title, onClose) {
     if (!theWrap) return null;
     if (!panel) {
@@ -150,7 +162,12 @@
     panel.classList.toggle('sheet', theWrap.clientWidth < 560);
     panel.innerHTML = `<div class="hd"><b>${esc(title || '이 위치')}</b><button type="button" aria-label="닫기">✕</button></div><div class="bd"></div>`;
     onCloseCb = onClose || null;
-    panel.querySelector('.hd button').onclick = () => { const cb = onCloseCb; clearMap(); if (cb) cb(); else if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; } };
+    panel.querySelector('.hd button').onclick = () => {
+      // 모바일(아래 시트)에서는 정보창만 접고, 고른 건물·핀·동선 표시는 그대로 둔다
+      if (panel.classList.contains('sheet')) { panel.hidden = true; opener().hidden = false; return; }
+      const cb = onCloseCb; clearMap(); if (cb) cb(); else if (el && el.isConnected) { const x = el.querySelector('.x'); x ? x.click() : 0; }
+    };
+    if (openBtn) openBtn.hidden = true;
     panel.hidden = false; owner = el;
     clearInterval(watch);
     theWrap.classList.add('focusMode');   // 고른 동안 다른 매물 표시는 숨김
