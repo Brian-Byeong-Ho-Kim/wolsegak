@@ -9,7 +9,7 @@
 // 필요한 환경변수(Cloudflare Pages → Settings → Variables and Secrets):
 //   KAKAO_REST_KEY, KAKAO_CLIENT_SECRET(비밀)  — 카카오 로그인
 //   KAKAO_ADMIN_KEY(비밀), KAKAO_APP_ID        — 연결 끊기 알림 검증, 탈퇴 시 카카오 연결 끊기
-//   RESEND_API_KEY(비밀), MAIL_FROM("월세각 <login@wolsegak.com>") — 이메일 로그인
+//   RESEND_API_KEY(비밀), MAIL_FROM("월세각 <noreply@wolsegak.com>") — 이메일 로그인
 import { json, rand, sha256, cookies, setCookie, isLocal, db, upsertUser, startSession, currentUser, safeNext, sameOrigin, deleteUser, COOKIE } from '../../../lib/auth.js';
 
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
