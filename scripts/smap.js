@@ -8,6 +8,7 @@
   const { name, addr } = wrap.dataset;
   let lat = parseFloat(wrap.dataset.lat), lng = parseFloat(wrap.dataset.lng);
   wrap.classList.add('sm');
+  if (name && lat && lng) window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: { name, lat, lng } });
   try {
     await new Promise((res, rej) => {
       const sc = document.createElement('script');
@@ -159,6 +160,7 @@
     el.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.nm || (g.dong + ' ' + g.jb)) + '</b><div style="opacity:.65">' + escH(g.dong + ' ' + g.jb) + ' · ' + TN[g.deals[0][0]] + '</div>' + rows;
     window.__nvDong = g.dong;
     el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
+    window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, pos);
     el.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
     dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 10, map });
   }
@@ -234,6 +236,7 @@
         pe.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.dong) + ' ' + TN[0] + ' ' + rs.length + '건</b><div style="opacity:.65">단독·다가구 · 지번이 없어 건물은 구분되지 않고, 동네 단위로 묶어 보여 드려요</div>' + all.map(r => '<div>' + dd(r[7]) + ' · ' + (r[4] <= 0 ? '전세 ' + eok(r[3]) : r[3].toLocaleString() + '/' + r[4] + '만') + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층' + (r[8] === 2 ? ' · 갱신' : '') + '</div>').join('') + (rs.length > 30 ? '<div style="opacity:.6">… 외 ' + (rs.length - 30) + '건</div>' : '');
         window.__nvDong = g.dong;
         pe.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos, 16));
+        window.WsgNearby && WsgNearby.attach && WsgNearby.attach(pe, pos);
         pe.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
         dealPop = new kakao.maps.CustomOverlay({ position: pos, content: pe, yAnchor: 1, clickable: true, zIndex: 10, map });
       };

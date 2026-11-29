@@ -319,6 +319,7 @@ async function apply() {
     for (const [rad, so, fo] of [[500, .7, .07], [1000, .5, .035]]) overlays.push(new kakao.maps.Circle({ center: LL(center.lat, center.lng), radius: rad, strokeWeight: 2, strokeColor: '#ff6b3d', strokeOpacity: so, strokeStyle: 'dashed', fillColor: '#ff6b3d', fillOpacity: fo, map }));
     for (const [rad, t] of [[500, '500m'], [1000, '1km']]) overlays.push(new kakao.maps.CustomOverlay({ position: LL(center.lat + rad / 111320, center.lng), content: '<div class="rlab">' + t + '</div>', xAnchor: .5, yAnchor: .5, zIndex: 3, map }));
   }
+  window.WsgNearby = Object.assign(window.WsgNearby || {}, { univ: isUniv ? { name: label, lat: center.lat, lng: center.lng } : null });
   if (isUniv) overlays.push(new kakao.maps.CustomOverlay({ position: LL(center.lat, center.lng), content: '<div class="univ" title="' + esc(label) + '">🎓</div>', yAnchor: 1, map }));
   else overlays.push(new kakao.maps.CustomOverlay({ position: LL(center.lat, center.lng), content: '<div class="ctr"></div>', xAnchor: .5, yAnchor: .5, map }));
   const rows = d.rows.filter(r => near.has(r[1]) && types.has(r[0]) && dealKinds.has(kindOf(r)) && r[2] <= 60 && (!depMax || r[3] <= depMax) && (r[4] <= 0 || !rentMax || r[4] + fee <= rentMax));
@@ -359,6 +360,7 @@ function showPop(g, fee) {
   el.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + esc(g.nm || g.dong + ' ' + g.jb) + '</b><div style="opacity:.65">' + esc(g.dong + ' ' + g.jb) + ' · ' + TN[g.deals[0][0]] + '</div>' + g.deals.map(r => '<div>' + dd(r[7]) + ' · ' + dealLine(r, fee) + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층</div>').join('');
   window.__nvDong = g.dong;
   el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(g.pos));
+  window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, g.pos);
   el.querySelector('.x').onclick = closePop;
   pop = new kakao.maps.CustomOverlay({ position: g.pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map });
 }
@@ -419,5 +421,6 @@ $('#saveMine').onclick = saveMine;
 })();
 initMap().catch(() => flash('지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
 </script>
+<script src="/nearby.js?v=1"></script>
 </body>
 </html>

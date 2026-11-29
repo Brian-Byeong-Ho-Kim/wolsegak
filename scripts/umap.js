@@ -141,6 +141,7 @@
     el.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.nm || (g.dong + ' ' + g.jb)) + '</b><div style="opacity:.65">' + escH(g.dong + ' ' + g.jb) + ' · ' + TN[catOf(g.deals[0])] + '</div>' + rows;
     window.__nvDong = g.dong;
     el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
+    window.WsgNearby && WsgNearby.attach && WsgNearby.attach(el, pos);
     el.querySelector('.x').onclick = () => { dealPop.setMap(null); dealPop = null; };
     dealPop = new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, zIndex: 30, map });
   }
