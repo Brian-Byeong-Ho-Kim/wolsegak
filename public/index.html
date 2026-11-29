@@ -397,6 +397,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     </div>
     </details>
     <div class="gobar" id="checkGo">
+      <p class="hint" style="margin:8px 0 0"><i class="ic ic-pin" aria-hidden="true"></i> 학교·동네를 안 고르면 지금 있는 곳 근처로 비교하고 지도에 보여 드려요.</p>
       <button class="btn" id="go">비교하기</button>
       <p class="hint" id="goHint"></p>
     </div>
@@ -919,7 +920,20 @@ async function run() {
     if (!a) { $('#goHint').textContent = '매물 위치를 찾지 못했어요. "종로구 명륜3가"처럼 구·동 이름으로 넣어 주세요.'; return; }
     if (state.places[0] !== a.code || (a.dong && !state.dongs.has(a.dong))) { state.univ = null; setPlaces([a.code], a.dong ? [a.dong] : []); }
   }
-  if (!state.places.length) { $('#goHint').textContent = '먼저 위에서 학교나 동네를 골라 주세요.'; $('#uq').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#uq').focus(), 350); return; }
+  if (!state.places.length) {
+    // 학교·동네를 안 골랐으면: 보증금·월세가 들어 있을 때 현재 위치의 동네로 비교하고 지도에 보여 준다
+    const d0 = parseFloat(($('#dep').value || '').replace(/,/g, '')), r0 = state.mode === 'jeonse' ? 0 : parseFloat(($('#rent').value || '').replace(/,/g, ''));
+    const okIn = d0 >= 0 && (state.mode !== 'wolse' || r0 > 0);
+    let found = false;
+    if (okIn && navigator.geolocation) {
+      $('#goHint').textContent = '학교·동네를 고르지 않아서 현재 위치로 찾는 중이에요… (위치 권한을 허용해 주세요)';
+      $('#go').disabled = true; $('#go').textContent = '현재 위치 찾는 중…';
+      found = await locateHere();
+      $('#go').disabled = false; $('#go').textContent = '비교하기';
+    }
+    if (!found) { $('#goHint').textContent = '먼저 위에서 학교나 동네를 골라 주세요.'; $('#uq').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#uq').focus(), 350); return; }
+    $('#goHint').textContent = '';
+  }
   const dep = parseFloat(($('#dep').value || '').replace(/,/g, ''));
   const rent = state.mode === 'jeonse' ? 0 : parseFloat(($('#rent').value || '').replace(/,/g, ''));
   if (!(dep >= 0) || (state.mode === 'wolse' && !(rent > 0))) {
@@ -1401,13 +1415,28 @@ $('#addrForm').addEventListener('submit', async ev => {
   } catch (e) { msg.textContent = '주소를 찾지 못했어요. 잠시 뒤 다시 해 보세요.'; }
   finally { btn.disabled = false; }
 });
+// 현재 위치 → 지도에 내 위치 표시 + 그 동네 선택. 성공하면 true
+async function locateHere() {
+  const pos = await new Promise(res => navigator.geolocation.getCurrentPosition(p => res(p), () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
+  if (!pos) return false;
+  const lat = pos.coords.latitude, lng = pos.coords.longitude;
+  if (!isWide()) { const t = $$('[data-tab=map]')[0]; if (t && t.getAttribute('aria-selected') !== 'true') t.click(); }
+  try { await showMap(); } catch {}
+  if (!map) return false;
+  const p = LL(lat, lng);
+  if (meMk) meMk.setMap(null);
+  meMk = new kakao.maps.CustomOverlay({ position: p, content: '<div class="medot" title="내 위치"></div>', xAnchor: .5, yAnchor: .5, zIndex: 8, map });
+  map.setLevel(4); map.setCenter(p);
+  await onMapClick({ lat, lng });
+  return state.places.length > 0;
+}
 $('#mapLoc').addEventListener('click', async () => {
   try { await initMap(); } catch { return; }
   const b = $('#mapLoc'), hint = $('#mapHint');
   if (!navigator.geolocation) { hint.textContent = '이 브라우저는 위치 찾기를 지원하지 않아요.'; return; }
-  b.disabled = true; b.textContent = '📍 찾는 중…';
+  b.disabled = true; b.innerHTML = '<i class="ic ic-pin" aria-hidden="true"></i> 찾는 중…';
   navigator.geolocation.getCurrentPosition(p => {
-    b.disabled = false; b.textContent = '📍 내 위치';
+    b.disabled = false; b.innerHTML = '<i class="ic ic-pin" aria-hidden="true"></i> 내 위치';
     const pos = LL(p.coords.latitude, p.coords.longitude);
     if (meMk) meMk.setMap(null);
     meMk = new kakao.maps.CustomOverlay({ position: pos, content: '<div class="medot" title="내 위치"></div>', xAnchor: .5, yAnchor: .5, zIndex: 8, map });
@@ -1418,7 +1447,7 @@ $('#mapLoc').addEventListener('click', async () => {
       setTimeout(() => { const c = $('#statsCard'); if (c && !c.classList.contains('hide')) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 1800);
     });
   }, e => {
-    b.disabled = false; b.textContent = '📍 내 위치';
+    b.disabled = false; b.innerHTML = '<i class="ic ic-pin" aria-hidden="true"></i> 내 위치';
     hint.textContent = e && e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 주소창의 위치 설정에서 허용해 주세요.' : '내 위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요.';
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 });
