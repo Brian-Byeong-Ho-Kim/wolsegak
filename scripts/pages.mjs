@@ -179,7 +179,7 @@ async function univPage(u, all) {
 <nav class="crumb"><a href="/">월세각</a> › <a href="/u/">학교별 월세 시세</a> › ${esc(full)}</nav>
 <h1>${esc(full)} 자취방 월세 시세</h1>${aka ? `\n<p class="aka">${esc((u.a || []).join(' · '))}</p>` : ''}
 <p class="lead">${esc(u.addr)} · <b>${esc(s.name)}</b> 실거래 기준 · ${period}</p>
-<button type="button" class="favbtn" id="favSchool" data-u="${esc(u.name)}" data-s="${esc(u.sgg)}" data-l="${esc(u.name.replace(/대학교/, '대') + ' · ' + place)}">☆ 관심 지역에 저장</button><span class="favmsg" id="favMsg" role="status"></span>
+<a class="favbtn tolist" href="/u/">☰ 학교 목록 보기</a><button type="button" class="favbtn" id="favSchool" data-u="${esc(u.name)}" data-s="${esc(u.sgg)}" data-l="${esc(u.name.replace(/대학교/, '대') + ' · ' + place)}">☆ 관심 지역에 저장</button><span class="favmsg" id="favMsg" role="status"></span>
 <script>
 (function(){var b=document.getElementById('favSchool'),m=document.getElementById('favMsg');if(!b)return;
 var f={places:[b.dataset.s],dongs:[],univ:b.dataset.u,label:b.dataset.l},k=function(x){return (x.places||[]).join(',')+'|'+(x.dongs||[]).join(',')};
