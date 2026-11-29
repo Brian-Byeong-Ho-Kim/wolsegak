@@ -27,6 +27,7 @@
   const spos = LL(lat, lng);
   const map = new kakao.maps.Map(document.getElementById('umap'), { center: spos, level: 4 });
   window.WsgCctv && WsgCctv.attach(map, wrap);
+  window.WsgNearby && WsgNearby.useMap && WsgNearby.useMap(map);
   map.setMaxLevel(14);
   new kakao.maps.CustomOverlay({ position: spos, content: '<div style="font-size:26px;line-height:1;transform:translateY(-4px)" title="' + name.replace(/"/g, '') + '">🎓</div>', yAnchor: 1, map });
 

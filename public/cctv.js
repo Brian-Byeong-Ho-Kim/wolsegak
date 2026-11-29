@@ -73,6 +73,7 @@
         on = onNow = !on; b.setAttribute('aria-pressed', on); wrap.classList.toggle('safeMode', on);
         b.textContent = on ? 'CCTV 끄기' : 'CCTV';
         if (window.WsgPin) WsgPin.close();
+        if (window.WsgNearby && WsgNearby.clear) WsgNearby.clear();
         if (window.WsgSafe) WsgSafe.clear();
         draw();
         if (on) { msg.hidden = false; msg.textContent = '집 위치를 지도에서 찍으면 학교·역·정류장·편의점·파출소까지 동선과 CCTV를 보여 드려요'; }

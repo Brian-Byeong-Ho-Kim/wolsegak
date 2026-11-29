@@ -25,7 +25,7 @@
   const DEST = [
     { k: 'school', label: '학교', color: '#ff6b3d' },
     { k: 'sw', label: '지하철역', cat: 'SW8', r: 2000, color: '#2563eb' },
-    { k: 'bus', label: '버스정류장', kw: ['버스정류장'], r: 800, color: '#16a34a' },
+    { k: 'bus', label: '버스정류장', kw: ['정류장', '버스정류장'], r: 1000, color: '#16a34a' },
     { k: 'cs', label: '편의점', cat: 'CS2', r: 800, color: '#d97706' },
     { k: 'po', label: '파출소·지구대', kw: ['파출소', '지구대'], r: 3000, color: '#334155' }
   ];
