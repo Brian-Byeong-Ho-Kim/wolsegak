@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 사이트 주소·앱 ID는 한 곳에서 관리. 앱 ID는 스토어 등록 후 바꿀 수 없음.
+def siteHost = 'www.wolsegak.com'
+
+android {
+    namespace 'com.wolsegak.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.wolsegak.app'
+        minSdk 23
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionName '1.0.0'
+        manifestPlaceholders = [
+            hostName: siteHost,
+            defaultUrl: "https://${siteHost}/?source=app",
+            launcherName: '월세각'
+        ]
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
