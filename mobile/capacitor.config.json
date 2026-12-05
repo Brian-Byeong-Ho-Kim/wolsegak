@@ -1,0 +1,15 @@
+{
+  "appId": "com.wolsegak.app",
+  "appName": "월세각",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.wolsegak.com/?source=ios",
+    "allowNavigation": ["www.wolsegak.com", "wolsegak.com", "kauth.kakao.com", "accounts.kakao.com", "*.kakao.com"],
+    "cleartext": false
+  },
+  "ios": { "contentInset": "always", "backgroundColor": "#fff8f3", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#ff6b3d" },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
