@@ -2268,7 +2268,7 @@ if (window.WsgTour) {
   ], 'budget');
   const tb = WsgTour.button(() => state.view, '이 화면 사용법 보기');
   $('#tourSlot').replaceWith(tb);
-  WsgTour.auto(state.view, 1200);
+  if (new URLSearchParams(location.search).get('from') !== 'start') WsgTour.auto(state.view, 1200);   // 대화 페이지에서 넘어온 때는 결과를 가리지 않게 안내를 띄우지 않는다
 }
 </script>
 <script src="/cctv.js?v=4"></script>
