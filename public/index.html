@@ -548,7 +548,8 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <div>전용 85㎡ 이하 계약만 모았어요. 법정 전환율 상한은 한국은행 기준금리 <span id="baseRate"></span>% + 2%p 기준.</div>
     <div>지도·위치 검색 © Kakao.</div>
     <div>월세각은 공공데이터로 만든 참고 서비스이며, 법률·금융 자문이 아닙니다.</div>
-    <div style="margin-top:10px"><a href="/updates/">업데이트 소식</a> · <a href="/guide/how/">사용법</a></div>
+    <div style="margin-top:10px"><a href="/updates/">업데이트 소식</a> · <a href="/guide/how/">사용법</a><span id="mobView" hidden> · <a href="/?view=m">모바일 화면으로</a></span></div>
+    <script>if(/(?:^|;\s*)wsg_view=pc/.test(document.cookie)&&/iPhone|iPod|Android.+Mobile|Mobi/i.test(navigator.userAgent))document.getElementById('mobView').hidden=false</script>
     <div style="margin-top:4px" class="hide" id="legalLinks"><a href="/terms/">이용약관</a> · <a href="/privacy/"><b>개인정보처리방침</b></a></div>
     <div style="margin-top:6px;font-weight:600;color:var(--ink)">© 2026 이티컴퍼니</div>
     <button type="button" class="toplink hide" id="logoutBtn">로그아웃</button>

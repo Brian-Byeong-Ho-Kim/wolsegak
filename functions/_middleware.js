@@ -10,12 +10,17 @@ const VERDICT = {
 const comma = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const won = m => (m >= 10000 ? `${Math.floor(m / 10000)}억${m % 10000 ? ' ' + comma(m % 10000) : ''}만원` : `${comma(m)}만원`);
 
-// 앱(안드로이드 TWA·설치형 PWA)으로 열면 대화로 시작하는 첫 화면(/start/)을 보여 준다. 웹 브라우저의 「/」는 기존 화면 맨 위에 대화창이 있다.
+// 앱(안드로이드 TWA·설치형 PWA)과 휴대폰 브라우저로 열면 대화로 시작하는 첫 화면(/start/)을 보여 준다.
+// PC 브라우저의 「/」는 기존 화면 그대로. 휴대폰에서 「PC 버전 보기」(/?view=pc)를 누르면 쿠키로 기억해 기존 화면을 보여 주고,
+// 「모바일 화면으로」(/?view=m)를 누르면 다시 대화 화면으로 돌아간다.
 // 주소에 조건이 붙은 경우(공유 결과 ?r=…, 로그인 ?login=… 등)와 판정하러 가는 「/?from=start」는 기존 화면을 그대로 보여 준다.
-function wantsStart(url) {
+const MOBILE = /iPhone|iPod|Android.+Mobile|Mobile.+Firefox|Windows Phone|SamsungBrowser.+Mobile|\bMobi\b/i;
+function wantsStart(url, req) {
   if (url.pathname !== '/') return false;
   const src = url.searchParams.get('source');
-  if (src !== 'app' && src !== 'pwa') return false;
+  const app = src === 'app' || src === 'pwa';
+  const pc = /(?:^|;\s*)wsg_view=pc(?:;|$)/.test(req.headers.get('cookie') || '');
+  if (pc || (!app && !MOBILE.test(req.headers.get('user-agent') || ''))) return false;
   for (const [k, v] of url.searchParams) {
     if (k === 'source' || k === 't' || k === 'ref' || k === 'fbclid' || k === 'gclid' || k.startsWith('utm_')) continue;
     if (k === 'from' && v !== 'start') continue;
@@ -26,9 +31,28 @@ function wantsStart(url) {
 
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
-  if (ctx.request.method === 'GET' && wantsStart(url) && ctx.env && ctx.env.ASSETS) {
+  // 화면 고르기: ?view=pc → 기존(PC) 화면을 기억, ?view=m → 기억 지우고 휴대폰 화면으로
+  if (url.pathname === '/' && (url.searchParams.get('view') === 'pc' || url.searchParams.get('view') === 'm')) {
+    const pc = url.searchParams.get('view') === 'pc';
+    return new Response(null, { status: 302, headers: {
+      location: '/',
+      'set-cookie': pc ? 'wsg_view=pc; Path=/; Max-Age=31536000; SameSite=Lax; Secure' : 'wsg_view=; Path=/; Max-Age=0; SameSite=Lax; Secure',
+      'cache-control': 'no-store',
+    } });
+  }
+  if (ctx.request.method === 'GET' && wantsStart(url, ctx.request) && ctx.env && ctx.env.ASSETS) {
     const res = await ctx.env.ASSETS.fetch(new URL('/start/', url));
-    if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) return new Response(res.body, { status: 200, headers: res.headers });
+    if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) {
+      const h = new Headers(res.headers); h.set('vary', 'User-Agent, Cookie'); h.set('cache-control', 'private, no-cache');
+      return new Response(res.body, { status: 200, headers: h });
+    }
+  }
+  if (url.pathname === '/' && ctx.request.method === 'GET' && !url.searchParams.get('r')) {
+    // 같은 주소가 기기에 따라 다른 화면이 되므로, 중간 캐시가 섞이지 않게
+    const res = await ctx.next();
+    if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
+    const h = new Headers(res.headers); h.set('vary', 'User-Agent, Cookie'); h.set('cache-control', 'private, no-cache');
+    return new Response(res.body, { status: res.status, headers: h });
   }
   const r = url.searchParams.get('r');
   if (url.pathname !== '/' || !Object.hasOwn(VERDICT, r || '')) return ctx.next();
