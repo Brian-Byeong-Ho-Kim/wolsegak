@@ -65,7 +65,8 @@
     }
     const lists = d.cat ? [await ask('cat', d.cat, lat, lng, d.r)] : await Promise.all(d.kw.map(w => ask('kw', w, lat, lng, d.r)));
     let best = null;
-    for (const r of lists) for (const x of r.slice(0, 3)) {
+    const okCat = d.k === 'bus' ? (x => /교통|정류/.test(x.category_name || '')) : (() => true);   // 버스는 교통시설(정류장)만
+    for (const r of lists) for (const x of r.filter(okCat).slice(0, 3)) {
       const dist = hav(lat, lng, +x.y, +x.x);
       if (!best || dist < best.d) best = { name: x.place_name, lat: +x.y, lng: +x.x, d: dist };
     }
