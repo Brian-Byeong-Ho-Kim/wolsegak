@@ -121,9 +121,18 @@ const foot = `<footer>
 </html>
 `;
 
+// 가장 비싼 달·가장 싼 달 (거래 10건 이상인 달, 신고가 덜 들어온 마지막 달 제외)
+function peakMonths(mo) {
+  const ok = mo.slice(0, -1).filter(m => m.m != null && m.n >= 10);
+  if (ok.length < 3) return null;
+  const hi = ok.reduce((a, b) => (b.m > a.m ? b : a)), lo = ok.reduce((a, b) => (b.m < a.m ? b : a));
+  return hi.m > lo.m ? { hi, lo } : null;
+}
+const monthName = k => `20${k.slice(0, 2)}년 ${+k.slice(2)}월`;
 function trendSvg(mo) {
   const pts = mo.filter(m => m.m != null && m.n >= 3);
   if (pts.length < 3) return '';
+  const pk = peakMonths(mo);
   const W = 640, H = 200, P = 34, bw = (W - P * 2) / mo.length;
   const pv = mo.filter(m => m.pm != null && m.pn >= 3).map(m => m.pm);
   const vals = pts.map(m => m.m), all = vals.concat(pv), lo = Math.min(...all) * 0.9, hi = Math.max(...all) * 1.1;
@@ -137,10 +146,12 @@ ${mo.map((m, i) => m.pm != null && m.pn >= 3 ? `<circle cx="${x(i).toFixed(1)}" 
 <polyline points="${line.join(' ')}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
 ${mo.map((m, i) => m.m != null && m.n >= 3 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(m.m).toFixed(1)}" r="4" fill="#c2410c"><title>${ym(m.k)} 중간 월세 ${fmt(m.m)}만원</title></circle>` : '').join('')}
 ${mo.map((m, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" font-size="13" fill="#6d635c" text-anchor="middle">${+m.k.slice(2)}월</text>`).join('')}
+${pk ? [['hi', '가장 비쌈', -12], ['lo', '가장 쌈', 20]].map(([w, t, dy]) => { const i = mo.indexOf(pk[w]); return `<text x="${x(i).toFixed(1)}" y="${(y(pk[w].m) + dy).toFixed(1)}" font-size="12" font-weight="700" fill="${w === 'hi' ? '#b91c1c' : '#1d4ed8'}" text-anchor="middle">${t}</text>`; }).join('') : ''}
 <text x="${P - 6}" y="${(y(Math.max(...vals)) + 5).toFixed(1)}" font-size="13" fill="#c2410c" text-anchor="end">${fmt(Math.max(...vals))}</text>
 <text x="${P - 6}" y="${(y(Math.min(...vals)) + 5).toFixed(1)}" font-size="13" fill="#c2410c" text-anchor="end">${fmt(Math.min(...vals))}</text>
 </svg>
-<div class="legend"><span><i style="background:#fed7aa"></i>거래 건수</span><span><i style="background:#c2410c"></i>중간 월세(만원)</span>${pv.length > 1 ? '<span><i style="background:#a8a29e"></i>작년 같은 달</span>' : ''}<span>최근 달은 신고가 덜 들어와 적게 보여요</span></div>`;
+<div class="legend"><span><i style="background:#fed7aa"></i>거래 건수</span><span><i style="background:#c2410c"></i>중간 월세(만원)</span>${pv.length > 1 ? '<span><i style="background:#a8a29e"></i>작년 같은 달</span>' : ''}<span>최근 달은 신고가 덜 들어와 적게 보여요</span></div>
+${pk ? `<p class="peak">가장 비싼 달은 <b class="hi">${monthName(pk.hi.k)} 중간 ${fmt(pk.hi.m)}만원</b>, 가장 싼 달은 <b class="lo">${monthName(pk.lo.k)} ${fmt(pk.lo.m)}만원</b>이에요. 차이 ${fmt(Math.round(pk.hi.m) - Math.round(pk.lo.m))}만원. <small>거래 10건 이상인 달만, 신고가 덜 들어온 이번 달은 빼고 비교했어요.</small></p>` : ''}`;
 }
 
 const bar = (v, max) => `<span class="bar"><i style="width:${Math.max(4, Math.round(v / max * 100))}%"></i></span>`;

@@ -182,3 +182,4 @@ body.mapfs{overflow:hidden}
 
 /* CCTV 버튼은 오른쪽 열 「내 위치」 아래 (왼쪽 실거래 안내문과 겹치지 않게) */
 @media (min-width:1024px){#umapWrap.sm:not(.fs) .cctvBtn{top:92px;right:12px;left:auto}#umapWrap.sm:not(.fs) .cctvMsg{top:132px;right:12px;left:auto}}
+.peak{margin:8px 0 0;font-size:14px;color:var(--ink)}.peak b.hi{color:#b91c1c}.peak b.lo{color:#1d4ed8}.peak small{display:block;color:var(--sub);font-size:12px;margin-top:2px}

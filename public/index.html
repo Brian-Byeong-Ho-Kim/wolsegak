@@ -235,6 +235,7 @@ body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTab
 body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:#ffe2d1;color:var(--ink)}
 @media (max-width:520px){body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
 .updNew[hidden]{display:none!important}.updNew i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand,#ff6b3d);margin-left:4px;vertical-align:3px}
+.peak{margin:8px 0 0;font-size:14px}
 </style>
 <link rel="stylesheet" href="/map-controls.css?v=20261206bb">
 <script src="/map-controls.js?v=20261216" defer></script>
@@ -1961,6 +1962,15 @@ function renderStats() {
 }
 const ymKey = r => String(r[7]).padStart(6, '0').slice(0, 4);
 const lastYear = k => String(+k.slice(0, 2) - 1).padStart(2, '0') + k.slice(2);
+// 가장 비싼 달·가장 싼 달 (거래 10건 이상, 신고가 덜 들어온 마지막 달 제외)
+function peakLine(mo) {
+  const ok = mo.slice(0, -1).filter(m => m.med != null && m.n >= 10);
+  if (ok.length < 3) return '';
+  const hi = ok.reduce((a, b) => (b.med > a.med ? b : a)), lo = ok.reduce((a, b) => (b.med < a.med ? b : a));
+  if (!(hi.med > lo.med)) return '';
+  const nm = k => `20${k.slice(0, 2)}년 ${+k.slice(2)}월`;
+  return `<p class="peak">가장 비싼 달은 <b style="color:#b91c1c">${nm(hi.k)} 중간 ${fmt(hi.med)}만원</b>, 가장 싼 달은 <b style="color:#1d4ed8">${nm(lo.k)} ${fmt(lo.med)}만원</b>이에요. 차이 ${fmt(Math.round(hi.med) - Math.round(lo.med))}만원.<small style="display:block;color:var(--sub);font-size:12px">거래 10건 이상인 달만, 신고가 덜 들어온 이번 달은 빼고 비교했어요.</small></p>`;
+}
 function trendChart(mo, pm) {
   const el = $('#stTrend');
   if (!mo.length) { el.innerHTML = ''; return; }
@@ -1983,7 +1993,7 @@ function trendChart(mo, pm) {
     ${mo.map((m, i) => (i % 2 === 0 || mo.length <= 8) ? `<text x="${x(i)}" y="${H - 6}" font-size="15" fill="#6d635c" text-anchor="middle">${+m.k.slice(2)}월</text>` : '').join('')}
     ${meds.length ? `<text x="${P - 6}" y="${y(Math.max(...meds)) + 5}" font-size="14" fill="#c2410c" text-anchor="end">${fmt(Math.max(...meds))}</text><text x="${P - 6}" y="${y(Math.min(...meds)) + 5}" font-size="14" fill="#c2410c" text-anchor="end">${fmt(Math.min(...meds))}</text>` : ''}
   </svg>
-  <div class="legend"><span><i style="background:#fed7aa"></i>거래 건수</span><span><i style="background:#c2410c"></i>월세 중간값(만원, 보증금 2천↓)</span>${pline.length > 1 ? '<span><i style="background:#a8a29e"></i>작년 같은 달</span>' : ''}<span>최근 달은 신고가 덜 들어와 적게 보여요</span></div>`;
+  <div class="legend"><span><i style="background:#fed7aa"></i>거래 건수</span><span><i style="background:#c2410c"></i>월세 중간값(만원, 보증금 2천↓)</span>${pline.length > 1 ? '<span><i style="background:#a8a29e"></i>작년 같은 달</span>' : ''}<span>최근 달은 신고가 덜 들어와 적게 보여요</span></div>${peakLine(mo)}`;
 }
 
 // ===== 다른 방 비교 =====
