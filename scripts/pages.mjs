@@ -253,7 +253,10 @@ await writeFile(new URL('data/univ_m.json', pub), JSON.stringify(Object.fromEntr
 // 목록 페이지
 const bySido = new Map();
 for (const p of pages) { const k = sggName(p.u.sgg).split(' ')[0]; if (!bySido.has(k)) bySido.set(k, []); bySido.get(k).push(p); }
-const sidoOrder = [...bySido.keys()].sort((a, b) => bySido.get(b).length - bySido.get(a).length);
+// 서울 → 경기 → 인천을 먼저, 나머지는 학교 수가 많은 순
+const SIDO_FIRST = ['서울', '경기', '인천'];
+const sidoRank = k => { const i = SIDO_FIRST.findIndex(w => k.startsWith(w)); return i < 0 ? 99 : i; };
+const sidoOrder = [...bySido.keys()].sort((a, b) => sidoRank(a) - sidoRank(b) || bySido.get(b).length - bySido.get(a).length);
 const top = ranked.slice(0, 10), low = ranked.slice(-10).reverse();
 const listHtml = head({
   title: '전국 대학가 자취방 월세 시세 — 학교별 원룸 중간 월세 | 월세각',
