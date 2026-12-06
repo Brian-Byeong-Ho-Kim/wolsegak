@@ -93,7 +93,7 @@
     const job = (async () => {
       const u = window.WsgNearby && window.WsgNearby.univ;
       const [cctv, gate, ...found] = await Promise.all([
-        window.WsgCctv ? WsgCctv.near(lat, lng, 150).catch(() => null) : null,
+        window.WsgCctv ? WsgCctv.near(lat, lng, 300).catch(() => null) : null,
         gateOf(typeof u === 'function' ? u(lat, lng) : u),
         ...ITEMS.map(async ([kind, arg, label, rad, , alt]) => {
           const need = label === '버스' ? /교통|정류/ : null;   // 버스는 교통시설(정류장)만
@@ -220,7 +220,7 @@
     if (window.WsgCctv && WsgCctv.pts) WsgCctv.pts(lat, lng).then(pts => {
       if (owner !== el) return;
       for (const p of pts) {
-        if (hav(lat, lng, p[0], p[1]) > 200) continue;
+        if (hav(lat, lng, p[0], p[1]) > 300) continue;
         const d = document.createElement('div'); d.className = 'nbcam'; d.title = '공공 CCTV ' + p[2] + '대';
         layer.push(new kakao.maps.CustomOverlay({ position: LL(p[0], p[1]), content: d, xAnchor: .5, yAnchor: .5, zIndex: 44, map: theMap }));
       }
@@ -234,7 +234,7 @@
     }
     const row = (i) => { const it = ITEMS[i], r = found[i], s = it[6] === 's'; return r ? `<button type="button" class="it${s ? ' s' : ''}" data-i="${i}" style="--c:${COL[it[2]] || '#ea580c'}"><span class="dt"></span><span class="lb">${esc(it[2])}</span><span class="nm">${esc(r.name)}</span><span class="d">${fmtM(r.d)}</span></button>` : ''; };
     const safe = ITEMS.map((it, i) => it[6] === 's' ? row(i) : '').join('');
-    const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">150m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
+    const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">300m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
     const life = ITEMS.map((it, i) => it[6] !== 's' ? row(i) : '').join('');
     h += `<h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
     h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 실제 걷는 길로(카카오 도보 경로) · 누르면 지도에서 보여요</div>';
