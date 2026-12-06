@@ -232,7 +232,7 @@ body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTab
 body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:#ffe2d1;color:var(--ink)}
 @media (max-width:520px){body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
 </style>
-<link rel="stylesheet" href="/map-controls.css?v=20261206">
+<link rel="stylesheet" href="/map-controls.css?v=20261206b">
 <script src="/map-controls.js?v=20261216" defer></script>
 </head>
 <body>
@@ -378,9 +378,16 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
           <button type="button" id="mapFs" aria-label="지도 전체화면">⛶ 크게 보기</button>
           <button type="button" id="mapDeals" aria-pressed="true" aria-label="실거래 핀 보기">실거래 끄기</button>
           <button type="button" id="mapLoc" aria-label="내 위치 찾기"><i class="ic ic-pin" aria-hidden="true"></i> 내 위치</button>
+          <button type="button" id="mapCond" aria-expanded="false" aria-controls="condPanel" aria-label="월세 조건 바꾸기">조건 바꾸기</button>
         </div>
         <div id="dealKinds" role="group" aria-label="거래 종류"><button type="button" data-k="w" aria-pressed="true" title="보증금 5천만원 이하 월세">월세</button><button type="button" data-k="b" aria-pressed="false" title="보증금 5천만원 초과 월세(반전세)">반전세</button><button type="button" data-k="j" aria-pressed="false" title="월세 없는 전세">전세</button></div>
         <div id="dealTypes" role="group" aria-label="집 종류"><button type="button" data-t="0" aria-pressed="true" title="단독·다가구 실거래">원/투룸</button><button type="button" data-t="1" aria-pressed="true">연립-다세대</button><button type="button" data-t="2" aria-pressed="false">오피스텔</button><button type="button" data-t="3" aria-pressed="false">아파트</button></div>
+        <div id="condPanel" class="hide" role="group" aria-label="월세 조건">
+          <div class="crow" data-c="dep"><b>보증금</b><span><button type="button" data-v="0" aria-pressed="true">상관없음</button><button type="button" data-v="500" aria-pressed="false">500↓</button><button type="button" data-v="1000" aria-pressed="false">1천↓</button><button type="button" data-v="2000" aria-pressed="false">2천↓</button><button type="button" data-v="3000" aria-pressed="false">3천↓</button><button type="button" data-v="5000" aria-pressed="false">5천↓</button></span></div>
+          <div class="crow" data-c="rent"><b>월세</b><span><button type="button" data-v="0" aria-pressed="true">상관없음</button><button type="button" data-v="30" aria-pressed="false">30↓</button><button type="button" data-v="40" aria-pressed="false">40↓</button><button type="button" data-v="50" aria-pressed="false">50↓</button><button type="button" data-v="60" aria-pressed="false">60↓</button><button type="button" data-v="70" aria-pressed="false">70↓</button></span></div>
+          <div class="crow" data-c="area"><b>크기</b><span><button type="button" data-v="0" aria-pressed="true">상관없음</button><button type="button" data-v="16" aria-pressed="false">16㎡↓</button><button type="button" data-v="23" aria-pressed="false">23㎡↓</button><button type="button" data-v="33" aria-pressed="false">33㎡↓</button><button type="button" data-v="45" aria-pressed="false">45㎡↓</button></span></div>
+          <p class="cnote">보증금·월세는 만원, 크기는 전용면적 기준이에요. 조건에 안 맞는 집은 지도에서 빠져요.</p>
+        </div>
         <div id="dealMsg" class="hide"></div>
       </div>
       <div class="map-canvas"><div id="map" role="application" aria-label="지도"></div></div>
@@ -1527,6 +1534,29 @@ $('#mapLoc').addEventListener('click', async () => {
 const dealKinds = new Set(['w']);   // 기본: 월세 (반전세·전세는 누르면 나옴)
 const pinTypes = new Set([0, 1]);   // 기본: 원/투룸 + 연립-다세대
 const kindOf = r => r[4] <= 0 ? 'j' : r[3] > 5000 ? 'b' : 'w';
+// ===== 월세 조건 바꾸기 (보증금·월세·크기 상한) =====
+const cond = { dep: 0, rent: 0, area: 0 };
+try { Object.assign(cond, JSON.parse(localStorage.getItem('wsg-cond') || '{}')); } catch {}
+const passCond = r => (!cond.dep || r[3] <= cond.dep) && (!cond.rent || r[4] <= 0 || r[4] <= cond.rent) && (!cond.area || r[2] <= cond.area);
+function syncCondUI() {
+  document.querySelectorAll('#condPanel .crow').forEach(row => row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === cond[row.dataset.c]))));
+  const n = ['dep', 'rent', 'area'].filter(k => cond[k]).length, btn = $('#mapCond');
+  btn.textContent = n ? '조건 ' + n + '개' : '조건 바꾸기';
+  btn.classList.toggle('on', n > 0);
+}
+function resetCond() { cond.dep = cond.rent = cond.area = 0; try { localStorage.removeItem('wsg-cond'); } catch {} syncCondUI(); }
+$('#mapCond').addEventListener('click', () => {
+  const p = $('#condPanel'), open = p.classList.toggle('hide') === false;
+  $('#mapCond').setAttribute('aria-expanded', String(open));
+});
+$('#condPanel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  cond[b.closest('.crow').dataset.c] = +b.dataset.v;
+  try { localStorage.setItem('wsg-cond', JSON.stringify(cond)); } catch {}
+  syncCondUI();
+  if (!dealOn) $('#mapDeals').click(); else { clearTimeout(dealT); drawDeals(); }
+});
+syncCondUI();
 let dealOn = true, dealOv = [], dealGen = 0, dealPop = null;
 const addrCache = new Map();
 function loadAddr(code) {
@@ -1575,7 +1605,7 @@ async function drawDeals() {
   const B = budget(), groups = new Map(); let total = 0;
   for (const r of d.rows) {
     if (!okDong.has(r[1]) || !r[9] || !pinTypes.has(r[0]) || r[2] > 60) continue;
-    if (!dealKinds.has(kindOf(r))) continue;
+    if (!dealKinds.has(kindOf(r)) || !passCond(r)) continue;
     total++;
     const key = r[1] + '|' + r[9];
     let g = groups.get(key);
@@ -1599,7 +1629,7 @@ async function drawDeals() {
     if (r0[0] !== 0) continue;
     const di = nmIdx.get(sg.dongs[r0[1]]); if (di === undefined || !okDong.has(di)) continue;
     const r = r0.slice(); r[1] = di;
-    if (r[2] > 60 || !pinTypes.has(r[0]) || !dealKinds.has(kindOf(r))) continue;
+    if (r[2] > 60 || !pinTypes.has(r[0]) || !dealKinds.has(kindOf(r)) || !passCond(r)) continue;
     let g = dgs.get(di); if (!g) dgs.set(di, g = { dong: d.dongs[di], rows: [] });
     g.rows.push(r);
   }
@@ -1661,6 +1691,7 @@ function showDealPop(g, pos) {
 function resetDealUI() {
   dealKinds.clear(); dealKinds.add('w');
   pinTypes.clear(); pinTypes.add(0); pinTypes.add(1);
+  resetCond();
   document.querySelectorAll('#dealKinds button').forEach(b => b.setAttribute('aria-pressed', dealKinds.has(b.dataset.k)));
   document.querySelectorAll('#dealTypes button').forEach(b => b.setAttribute('aria-pressed', pinTypes.has(+b.dataset.t)));
   if (dealPop) { dealPop.setMap(null); dealPop = null; }
