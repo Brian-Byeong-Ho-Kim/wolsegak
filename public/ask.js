@@ -50,10 +50,6 @@
   let quiet = inline;   // 첫 화면에서는 키보드가 저절로 올라오지 않게 한다
   if (inline) {
     sheet.classList.add('inline'); home.appendChild(sheet); home.hidden = false; sheet.hidden = false;
-    const alt = document.createElement('div'); alt.id = 'askAlt';
-    alt.innerHTML = '<span>링크나 캡처가 있어요?</span><button type="button" id="askClassic">아래 입력칸으로 가기 ↓</button>';
-    sheet.querySelector('.box').appendChild(alt);
-    alt.querySelector('#askClassic').onclick = () => { const c = document.getElementById('ckCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   } else document.body.appendChild(sheet);
 
   const Q = s => document.querySelector(s), log = Q('#askLog'), chipsEl = Q('#askChips'), input = Q('#askIn');
@@ -250,8 +246,8 @@
     if (typeof INDEX === 'undefined' || !INDEX || !INDEX.univ || !INDEX.univ.length) { setTimeout(open, 200); return; }
     sheet.hidden = false; if (!inline) document.body.style.overflow = 'hidden';
     if (!log.children.length) {
-      say('안녕하세요! 몇 가지만 물어보고 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.', 'bot');
-      askLink();
+      say('안녕하세요! 몇 가지만 물어보고, 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.', 'bot');
+      next();
     }
   }
   function close() { if (inline) return; sheet.hidden = true; document.body.style.overflow = ''; }
