@@ -2086,7 +2086,7 @@ function readHash() {
   if (state.places.length) renderPlaces();
   if (state.univ) markUniv(state.univ);
   if (fromShare && state.places.length && $('#dep').value) {
-    $('#sharedNote').classList.remove('hide');
+    if (p.get('from') !== 'start') $('#sharedNote').classList.remove('hide');
     $('#go').disabled = false;
     setTimeout(run, 0);
   }

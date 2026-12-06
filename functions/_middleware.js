@@ -10,8 +10,24 @@ const VERDICT = {
 const comma = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const won = m => (m >= 10000 ? `${Math.floor(m / 10000)}억${m % 10000 ? ' ' + comma(m % 10000) : ''}만원` : `${comma(m)}만원`);
 
+// 「/」는 대화로 시작하는 첫 페이지(/start/)를 보여 준다. 단, 주소에 조건이 붙은 경우(공유 결과 ?r=…, 로그인 ?login=… 등)와
+// 링크로 판정하러 가는 「/?from=start」는 기존 화면(index.html)을 그대로 보여 준다. 유입 표시(from=sns 등, utm_*)는 무시한다.
+function wantsStart(url) {
+  if (url.pathname !== '/') return false;
+  for (const [k, v] of url.searchParams) {
+    if (k === 'source' || k === 't' || k === 'ref' || k === 'fbclid' || k === 'gclid' || k.startsWith('utm_')) continue;
+    if (k === 'from' && v !== 'start') continue;
+    return false;
+  }
+  return true;
+}
+
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
+  if (ctx.request.method === 'GET' && wantsStart(url) && ctx.env && ctx.env.ASSETS) {
+    const res = await ctx.env.ASSETS.fetch(new URL('/start/', url));
+    if (res.ok && (res.headers.get('content-type') || '').includes('text/html')) return new Response(res.body, { status: 200, headers: res.headers });
+  }
   const r = url.searchParams.get('r');
   if (url.pathname !== '/' || !Object.hasOwn(VERDICT, r || '')) return ctx.next();
   const res = await ctx.next();
