@@ -29,8 +29,15 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALT1: ${{ secrets.ANDROID }}
+          ALT2: ${{ secrets.ANDROID2 }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
+          # 시크릿 이름이 ANDROID / ANDROID2 로 등록된 경우: 긴 쪽이 키 파일(base64), 짧은 쪽이 비밀번호
+          if [ -z "$KEYSTORE_B64" ] && [ -n "$ALT1" ] && [ -n "$ALT2" ]; then
+            if [ ${#ALT1} -gt ${#ALT2} ]; then KEYSTORE_B64="$ALT1"; KEYSTORE_PASSWORD="$ALT2"; else KEYSTORE_B64="$ALT2"; KEYSTORE_PASSWORD="$ALT1"; fi
+            export KEYSTORE_PASSWORD
+          fi
           if [ -z "$KEYSTORE_B64" ]; then echo "서명 키 시크릿이 없어 AAB는 건너뜁니다 (docs/android-release.md 참고)"; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
