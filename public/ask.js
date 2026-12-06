@@ -29,7 +29,13 @@
 #askForm input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
 #askForm input:focus{outline:none;border-color:var(--brand)}
 #askForm button{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
-.am.typing{color:var(--sub)}`;
+.am.typing{color:var(--sub)}
+#askSheet.inline{position:static;inset:auto;z-index:auto;display:block;background:none}
+#askSheet.inline .box{width:100%;height:min(470px,68dvh);border-radius:16px;box-shadow:none}
+#askSheet.inline #askClose{display:none}
+#askSheet.inline header{background:var(--soft)}
+#askAlt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 16px 12px;border-top:1px solid var(--line);background:#fff;font-size:13px;color:var(--sub)}
+#askAlt button{border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline}`;
   document.head.appendChild(css);
 
   const sheet = document.createElement('div');
@@ -39,7 +45,16 @@
   <div id="askLog" aria-live="polite"></div>
   <div id="askChips"></div>
   <form id="askForm" autocomplete="off"><input id="askIn" enterkeyhint="send"><button type="submit">보내기</button></form></div>`;
-  document.body.appendChild(sheet);
+  const home = document.getElementById('askHome');
+  const inline = !!(window.__chatFirst && home);
+  let quiet = inline;   // 첫 화면에서는 키보드가 저절로 올라오지 않게 한다
+  if (inline) {
+    sheet.classList.add('inline'); home.appendChild(sheet); home.hidden = false; sheet.hidden = false;
+    const alt = document.createElement('div'); alt.id = 'askAlt';
+    alt.innerHTML = '<span>링크나 캡처가 있어요?</span><button type="button" id="askClassic">아래 입력칸으로 가기 ↓</button>';
+    sheet.querySelector('.box').appendChild(alt);
+    alt.querySelector('#askClassic').onclick = () => { const c = document.getElementById('ckCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  } else document.body.appendChild(sheet);
 
   const Q = s => document.querySelector(s), log = Q('#askLog'), chipsEl = Q('#askChips'), input = Q('#askIn');
   let step = null, gen = 0;
@@ -55,11 +70,11 @@
     chipsEl.innerHTML = '';
     for (const c of list) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = c.label; if (c.alt) b.className = 'alt';
-      b.onclick = () => { say(c.label, 'me'); chipsEl.innerHTML = ''; c.run(); };
+      b.onclick = () => { quiet = false; say(c.label, 'me'); chipsEl.innerHTML = ''; c.run(); };
       chipsEl.appendChild(b);
     }
   }
-  function ask(placeholder, mode) { input.placeholder = placeholder || ''; input.inputMode = mode || 'text'; input.value = ''; setTimeout(() => input.focus({ preventScroll: true }), 50); }
+  function ask(placeholder, mode) { input.placeholder = placeholder || ''; input.inputMode = mode || 'text'; input.value = ''; if (!quiet) setTimeout(() => input.focus({ preventScroll: true }), 50); }
 
   // "500", "1천", "1억 5천", "5백" → 만원
   function money(t) {
@@ -211,6 +226,7 @@
   Q('#askForm').addEventListener('submit', async e => {
     e.preventDefault();
     const t = input.value.trim(); if (!t || step === 'done') return;
+    quiet = false;
     say(t, 'me'); input.value = ''; chipsEl.innerHTML = '';
     if (step === 'link') {
       if (/https?:\/\//.test(t) || t.length > 15) {
@@ -232,13 +248,13 @@
 
   function open() {
     if (typeof INDEX === 'undefined' || !INDEX || !INDEX.univ || !INDEX.univ.length) { setTimeout(open, 200); return; }
-    sheet.hidden = false; document.body.style.overflow = 'hidden';
+    sheet.hidden = false; if (!inline) document.body.style.overflow = 'hidden';
     if (!log.children.length) {
       say('안녕하세요! 몇 가지만 물어보고 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.', 'bot');
       askLink();
     }
   }
-  function close() { sheet.hidden = true; document.body.style.overflow = ''; }
+  function close() { if (inline) return; sheet.hidden = true; document.body.style.overflow = ''; }
   Q('#askClose').onclick = close;
   sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
@@ -247,11 +263,13 @@
     if (typeof INDEX === 'undefined' || !INDEX || !INDEX.univ || !INDEX.univ.length) { setTimeout(resume, 200); return; }
     gen++; log.innerHTML = ''; chipsEl.innerHTML = ''; asked = { size: filled('myArea') };
     needWhere = !(window.wsgLastRead && window.wsgLastRead.loc);
-    sheet.hidden = false; document.body.style.overflow = 'hidden';
+    sheet.hidden = false; if (!inline) document.body.style.overflow = 'hidden'; else home.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const got = (document.getElementById('ckParsed').innerText || '').replace(/은 아래에 직접 넣어 주세요\.?/, '').trim();
     say('매물에서 읽은 내용으로 비교할게요. 빠진 것만 물어볼게요.' + (got ? '\n\n' + got : ''), 'bot');
     next();
   }
   window.WsgAsk = { open, resume };
-  const b = document.getElementById('askBtn'); if (b) b.onclick = open;
+  const b = document.getElementById('askBtn');
+  if (b) b.onclick = () => { if (inline) { home.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } open(); };
+  if (inline) open();
 })();
