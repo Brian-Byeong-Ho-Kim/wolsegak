@@ -39,7 +39,12 @@ jobs:
             export KEYSTORE_PASSWORD
           fi
           if [ -z "$KEYSTORE_B64" ]; then echo "서명 키 시크릿이 없어 AAB는 건너뜁니다 (docs/android-release.md 참고)"; exit 0; fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          # 붙여넣을 때 섞인 공백·줄바꿈 제거
+          KEYSTORE_B64=$(printf %s "$KEYSTORE_B64" | tr -d '[:space:]')
+          if ! printf %s "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks" 2>/dev/null; then
+            echo "키 파일 값을 base64로 읽지 못했습니다. (길이 ${#KEYSTORE_B64}자, 비밀번호 길이 ${#KEYSTORE_PASSWORD}자)"; exit 1
+          fi
+          echo "키 파일 크기: $(stat -c %s "$RUNNER_TEMP/upload.jks") bytes"
           export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           cd android && gradle --no-daemon bundleRelease
           echo "AAB_BUILT=1" >> "$GITHUB_ENV"
