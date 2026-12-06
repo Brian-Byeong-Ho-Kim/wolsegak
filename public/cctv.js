@@ -45,7 +45,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'cctvBtn'; b.setAttribute('aria-pressed', 'false');
       b.title = '공공 CCTV 위치 (행정안전부 CCTV정보, ' + m.updated + ' 기준)'; b.textContent = 'CCTV';
       const msg = document.createElement('div'); msg.className = 'cctvMsg'; msg.hidden = true;
-      wrap.appendChild(b); wrap.appendChild(msg);
+      const host = wrap.querySelector('.map-canvas') || wrap; host.appendChild(b); host.appendChild(msg);
       let on = false, ovs = [], gen = 0;
       const clear = () => { ovs.forEach(o => o.setMap(null)); ovs = []; };
       async function draw() {
