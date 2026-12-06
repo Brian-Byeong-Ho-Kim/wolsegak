@@ -96,6 +96,8 @@
         window.WsgCctv ? WsgCctv.near(lat, lng, 300).catch(() => null) : null,
         gateOf(typeof u === 'function' ? u(lat, lng) : u),
         ...ITEMS.map(async ([kind, arg, label, rad, , alt]) => {
+          // 버스정류장은 공공데이터(국토부·서울시) 위치 파일이 있으면 그것으로 — 카카오에는 시내버스 정류장이 거의 없다
+          if (label === '버스' && window.WsgBus) { const b = await WsgBus.nearest(lat, lng, Math.max(rad, 1000)).catch(() => null); if (b) return b; }
           const need = label === '버스' ? /교통|정류/ : null;   // 버스는 교통시설(정류장)만
           let r = near(await ask(kind, arg, lat, lng, rad), lat, lng, need);
           if (alt) { const r2 = near(await ask(kind, alt, lat, lng, rad), lat, lng, need); if (r2 && (!r || r2.d < r.d)) r = r2; }

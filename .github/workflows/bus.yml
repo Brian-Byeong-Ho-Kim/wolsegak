@@ -1,0 +1,29 @@
+name: 버스정류장 위치 갱신
+on:
+  schedule:
+    - cron: '37 19 * * 2'   # 매주 수요일 04:37 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bus
+  cancel-in-progress: false
+jobs:
+  bus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: 버스정류장 받기
+        run: node scripts/bus.mjs
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 변경 시 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/bus || true
+          git diff --cached --quiet || (git commit -m "버스정류장 위치 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)

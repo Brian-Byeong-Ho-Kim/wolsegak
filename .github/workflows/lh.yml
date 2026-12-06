@@ -1,0 +1,30 @@
+name: LH 임대 공고 갱신
+on:
+  schedule:
+    - cron: '23 21 * * *'   # 매일 06:23 KST
+    - cron: '53 3 * * *'    # 매일 12:53 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lh
+  cancel-in-progress: false
+jobs:
+  lh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: LH 공고 받기
+        run: node scripts/lh.mjs
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 변경 시 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/youth/live.json || true
+          git diff --cached --quiet || (git commit -m "LH 임대 공고 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)

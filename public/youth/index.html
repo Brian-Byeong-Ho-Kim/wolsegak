@@ -34,7 +34,9 @@ function target(t){
 const WHO={y:['y','g'],n:['n'],all:['y','g','n','o']};
 async function loadPool(){
  if(pool)return pool;
- try{pool={list:await json('/api/youth-notices?region=11'),cached:false}}catch{pool={list:SNAPSHOT,cached:true}}
+ // 1) 매일 받아 두는 LH 공고 API 파일 → 2) LH 목록 직접 → 3) 저장해 둔 목록
+ try{const lv=await json('/youth/live.json?d='+new Date().toISOString().slice(0,10));if(lv&&lv.list&&lv.list.length){const m=lv.updated.slice(5).split('-');pool={list:lv.list,cached:false,label:'LH 공고 API 기준 ('+(+m[0])+'월 '+(+m[1])+'일 갱신)'};return pool}}catch{}
+ try{pool={list:await json('/api/youth-notices?region=11'),cached:false,label:'LH 공고 목록 기준'}}catch{pool={list:SNAPSHOT,cached:true,label:'11월 28일 확인 자료'}}
  return pool}
 function noticeCard(n,d){
  const card=item('article',''),link=item('a',n.title);link.href=n.url;const title=item('h3','');title.append(link);
@@ -92,7 +94,7 @@ async function renderNotices(){
   keys=(reg?reg.name.split(' ').slice(1):[]).map(w=>w.replace(/[시군구]$/,'').length>=2?w.replace(/[시군구]$/,''):w);
   if(keys.length){const m=n=>keys.some(k=>txt(n).includes(k));near=active.filter(m).length;active.sort((a,b)=>Number(m(b))-Number(m(a)))}
  }
- $('noticeStatus').textContent=(nation?'전국':province)+' 공고'+(!nation&&keys.length?' · 「'+keys.join('·')+'」'+(near?' 관련 '+near+'건을 맨 위에':' 관련 공고는 아직 없어 시도 전체를 보여 드려요'):'')+(q?' 검색 “'+$('q').value.trim()+'”':'')+' · '+(p.cached?'11월 28일 확인 자료':'LH 공고 목록 기준')+' · '+(active.length?active.length+'건. 정확한 공급 주소와 접수 시작·마감 시간은 원문에서 확인하세요.':(q?'검색 결과가 없습니다. 다른 단어로 찾아보세요.':'표시할 공고가 없습니다. 공식 목록에서 추가 모집을 확인하세요.'));
+ $('noticeStatus').textContent=(nation?'전국':province)+' 공고'+(!nation&&keys.length?' · 「'+keys.join('·')+'」'+(near?' 관련 '+near+'건을 맨 위에':' 관련 공고는 아직 없어 시도 전체를 보여 드려요'):'')+(q?' 검색 “'+$('q').value.trim()+'”':'')+' · '+(p.label||(p.cached?'저장해 둔 자료':'LH 공고 목록 기준'))+' · '+(active.length?active.length+'건. 정확한 공급 주소와 접수 시작·마감 시간은 원문에서 확인하세요.':(q?'검색 결과가 없습니다. 다른 단어로 찾아보세요.':'표시할 공고가 없습니다. 공식 목록에서 추가 모집을 확인하세요.'));
  const visible=active.slice(0,shown);
  $('notices').replaceChildren();
  showHousingMap($('housingMap'),active.map(n=>byId.get(noticeId(n))||n),nation?'전국':province,{full:true,onMove:(ids,mapped)=>{let hid=0,all=0;for(const a of $$('#notices article')){all++;const off=mapped.has(a.dataset.nid)&&!ids.has(a.dataset.nid);a.hidden=off;if(off)hid++}$('mapFilter').hidden=!hid;$('mapFilter').firstChild.textContent='지도 화면 안 공고 '+(all-hid)+'건만 보여 드려요 (불러온 '+all+'건 중).'}});$('mapFilter').hidden=true;

@@ -63,6 +63,7 @@
       const dist = hav(lat, lng, g.lat, g.lng);
       return dist <= 6000 ? { name: g.name + ' ' + g.label, lat: g.lat, lng: g.lng, d: dist } : null;
     }
+    if (d.k === 'bus' && window.WsgBus) { const b = await WsgBus.nearest(lat, lng, d.r).catch(() => null); if (b) return b; }
     const lists = d.cat ? [await ask('cat', d.cat, lat, lng, d.r)] : await Promise.all(d.kw.map(w => ask('kw', w, lat, lng, d.r)));
     let best = null;
     const okCat = d.k === 'bus' ? (x => /교통|정류/.test(x.category_name || '')) : (() => true);   // 버스는 교통시설(정류장)만
