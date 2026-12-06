@@ -86,6 +86,25 @@
     if (my !== gen) return;
     const start = [lat, lng], bounds = new kakao.maps.LatLngBounds(), shown = new Set();
     bounds.extend(LL(lat, lng));
+    // 집·학교 정문·지하철역 둘레 100m: 원을 그리고 그 안의 공공 CCTV도 모두 점으로 표시
+    const AREA = 100, around = [];
+    const ring = (name, la, lo, color) => {
+      let cams = 0;
+      ovs.push(new kakao.maps.Circle({ map, center: LL(la, lo), radius: AREA, strokeWeight: 2, strokeColor: color, strokeOpacity: .8, strokeStyle: 'dashed', fillColor: color, fillOpacity: .07, zIndex: 40 }));
+      for (const p of pts) {
+        if (hav(la, lo, p[0], p[1]) > AREA) continue;
+        cams += p[2];
+        const key = p[0] + ',' + p[1];
+        if (!shown.has(key)) {
+          shown.add(key);
+          const dot = document.createElement('div'); dot.className = 'scam'; dot.title = '공공 CCTV ' + p[2] + '대';
+          ovs.push(new kakao.maps.CustomOverlay({ position: LL(p[0], p[1]), content: dot, xAnchor: .5, yAnchor: .5, zIndex: 52, map }));
+        }
+      }
+      around.push({ name, cams, color });
+    };
+    ring('집 주변', lat, lng, '#ff6b3d');
+    DEST.forEach((d, i) => { const f = found[i]; if (f && (d.k === 'school' || d.k === 'sw')) ring(d.label + ' 주변', f.lat, f.lng, d.color); });
     const rows = [];
     DEST.forEach((d, i) => {
       const f = found[i];
@@ -114,11 +133,13 @@
     try { map.setBounds(bounds, 60, 40, 60, 40); } catch (e) {}
     if (!host) return rows;
     const any = rows.some(r => r.f);
+    const aroundHtml = around.map(a => `<div class="r" style="--c:${a.color}"><span class="dot"></span><span class="t">${esc(a.name)}<small>반경 ${AREA}m</small></span><span class="c${a.cams ? '' : ' z'}">CCTV ${a.cams}대</span></div>`).join('');
     host.innerHTML = (any ? rows.map(({ d, f, cams, spots }) => f
       ? `<div class="r" style="--c:${d.color}"><span class="dot"></span><span class="t">${esc(d.label)}<small>${esc(f.name)}</small></span><span class="c${cams ? '' : ' z'}">CCTV ${cams}대</span><span class="s">${fmtM(f.d)} · 걸어서 약 ${walk(f.d)}분${spots ? ' · 동선 위 ' + spots + '곳' : ' · 동선 위 공공 CCTV 없음'}</span></div>`
       : `<div class="r" style="--c:#d6d3d1"><span class="dot"></span><span class="t">${esc(d.label)}</span><span class="c z">-</span><span class="s">${d.k === 'school' ? '이 지도에는 기준 학교가 없어요' : '가까운 곳을 찾지 못했어요'}</span></div>`).join('')
       : '<div class="e">주변 시설을 찾지 못했어요.</div>')
-      + `<div class="src">동선은 직선 기준이라 실제 걷는 길과 다를 수 있어요. CCTV는 학교·지하철역 동선은 양옆 ${BUF_MAIN}m, 그 밖의 동선은 ${BUF}m 안의 공공 CCTV(행정안전부)만 셌고, 민간·건물 CCTV는 빠져 있어요.</div>`;
+      + aroundHtml
+      + `<div class="src">동선은 직선 기준이라 실제 걷는 길과 다를 수 있어요. CCTV는 학교·지하철역 동선은 양옆 ${BUF_MAIN}m, 그 밖의 동선은 ${BUF}m, 집·학교·지하철역 주변은 반경 ${AREA}m 안의 공공 CCTV(행정안전부)만 셌고, 민간·건물 CCTV는 빠져 있어요.</div>`;
     return rows;
   }
 
