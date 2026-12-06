@@ -1,5 +1,5 @@
 // 안심 동선 — 「CCTV」를 켠 채 지도에서 집 위치를 찍으면
-// 학교 정문·지하철역·버스정류장·편의점·파출소까지 동선을 실선으로 긋고, 동선 40m 안 공공 CCTV 대수를 센다.
+// 학교 정문·지하철역·버스정류장·편의점·파출소까지 동선을 실선으로 긋고, 동선 60m 안 공공 CCTV 대수를 센다.
 // 동선은 직선(실제 걷는 길과 다를 수 있음). 카카오 장소 결과는 화면에 보이는 동안만 메모리에 둔다.
 (function () {
   const css = document.createElement('style');
@@ -21,7 +21,7 @@
   ].join('');
   document.head.appendChild(css);
 
-  const BUF = 40;   // 동선 양옆 몇 m 안의 CCTV를 셀지
+  const BUF = 60;   // 동선 양옆 몇 m 안의 CCTV를 셀지
   const DEST = [
     { k: 'school', label: '학교', color: '#ff6b3d' },
     { k: 'sw', label: '지하철역', cat: 'SW8', r: 2000, color: '#2563eb' },
