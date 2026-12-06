@@ -28,8 +28,8 @@ android {
             if (ks) {
                 storeFile file(ks)
                 storePassword System.getenv('KEYSTORE_PASSWORD')
-                keyAlias System.getenv('KEY_ALIAS')
-                keyPassword System.getenv('KEY_PASSWORD')
+                keyAlias (System.getenv('KEY_ALIAS') ?: 'upload')
+                keyPassword (System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD'))
             }
         }
     }

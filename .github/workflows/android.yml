@@ -29,8 +29,6 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VERSION_CODE: ${{ github.run_number }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then echo "서명 키 시크릿이 없어 AAB는 건너뜁니다 (docs/android-release.md 참고)"; exit 0; fi

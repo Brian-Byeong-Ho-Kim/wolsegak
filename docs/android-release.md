@@ -15,9 +15,9 @@ base64 -w0 upload.jks
 ```
 `upload.jks`와 비밀번호는 따로 안전하게 보관하세요(분실하면 업데이트가 어려워집니다). 레포에 올리지 마세요.
 
-## 3. GitHub 시크릿 4개 (Settings → Secrets and variables → Actions)
+## 3. GitHub 시크릿 2개 (Settings → Secrets and variables → Actions)
 - `ANDROID_KEYSTORE_BASE64` : 위 base64 출력값
-- `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`(upload), `ANDROID_KEY_PASSWORD`
+- `ANDROID_KEYSTORE_PASSWORD` : 키스토어 비밀번호 (키 별칭은 `upload`, 키 비밀번호는 같은 값)
 
 ## 4. 빌드
 Actions → 「안드로이드 앱 빌드」 → Run workflow. 끝나면 Artifacts에서
@@ -27,7 +27,7 @@ Actions → 「안드로이드 앱 빌드」 → Run workflow. 끝나면 Artifac
 ## 5. 주소창 없이 열리게 하기 (Digital Asset Links)
 플레이 콘솔 → 앱 무결성/앱 서명에서 「앱 서명 키 인증서」 SHA-256 지문을 복사해
 `public/.well-known/assetlinks.json` 의 `sha256_cert_fingerprints` 에 넣고 배포하세요.
-업로드 키 지문도 함께 넣어두면 내부 테스트 때도 주소창이 사라집니다.
+업로드 키 지문은 이미 들어 있습니다(플레이 서명 키 지문만 추가하면 됩니다).
 확인: https://www.wolsegak.com/.well-known/assetlinks.json 이 열려야 합니다.
 
 ## 6. 스토어 등록
