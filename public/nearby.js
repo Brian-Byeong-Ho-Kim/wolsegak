@@ -19,7 +19,7 @@
     '.nbm small{font-weight:600;opacity:.65}',
     '.nbm.s{background:#eef2ff}',
     '.nbm.gt{border-width:2px}',
-    '.nbcam{width:9px;height:9px;border-radius:50%;background:#7c3aed;border:2px solid #fff;box-shadow:0 0 0 1px rgba(124,58,237,.6)}',
+    '.nbcam{width:11px;height:11px;border-radius:50%;background:#7c3aed;border:2px solid #fff;box-shadow:0 0 0 1px rgba(124,58,237,.6)}',
     '.nb .lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px;font-size:12px}',
     '.nb .lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
     '.nb .lg span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}'
@@ -134,7 +134,7 @@
   ].join('');
   document.head.appendChild(css2);
 
-  let theMap = null, theWrap = null, layer = [], owner = null, watch = null, panel = null;
+  let theMap = null, theWrap = null, layer = [], owner = null, watch = null, panel = null, curPos = null;
   function clearMap() { layer.forEach(o => o.setMap(null)); layer = []; owner = null; clearInterval(watch); watch = null; if (panel) panel.hidden = true; if (openBtn) openBtn.hidden = true; if (theWrap) theWrap.classList.remove('focusMode'); }
   function chip(pos, html, s, c, title, z) {
     const d = document.createElement('div'); d.className = 'nbm' + (s ? ' s' : ''); d.style.setProperty('--c', c); d.innerHTML = html; d.title = title || '';
@@ -183,7 +183,7 @@
     if (!(el && el.__pin)) watch = setInterval(() => { if (owner !== el || !el) return; if (el.__ov ? !el.__ov.getMap() : !el.isConnected) clearMap(); }, 600);   // 핀은 직접 닫으므로 감시하지 않음
     return panel.querySelector('.bd');
   }
-  function drawMap(el, lat, lng, { gate, found }) {
+  function drawMap(el, lat, lng, { gate, found, cctv }) {
     if (!theMap) return;
     const LL = (a, b) => new kakao.maps.LatLng(a, b);
     ITEMS.forEach((it, i) => {
@@ -217,6 +217,11 @@
       const r = found[i]; if (!(r && r.lat && (it[2] === '지하철' || it[2] === '버스') && r.d <= 2000)) return;
       line(r, COL[it[2]], w => { const c = layer.map(o => o.getContent && o.getContent()).find(d => d && d.title === r.name); const sm = c && c.querySelector('small'); if (sm) sm.textContent = '도보 ' + mins(w) + '분'; });
     });
+    // 공공 CCTV: 선택한 곳 둘레 300m 원 + 개수 표시 + 그 안의 CCTV 점 (선택하면 바로 보이게)
+    if (cctv) {
+      layer.push(new kakao.maps.Circle({ map: theMap, center: LL(lat, lng), radius: 300, strokeWeight: 2, strokeColor: C_CAM, strokeOpacity: .7, strokeStyle: 'shortdash', fillColor: C_CAM, fillOpacity: .05, zIndex: 30 }));
+      chip(LL(lat + 300 / 111320, lng), `<i>CC</i>CCTV <small>300m 안 ${cctv.cams}대</small>`, true, C_CAM, '행정안전부 공공 CCTV', 46);
+    }
     if (window.WsgCctv && WsgCctv.pts) WsgCctv.pts(lat, lng).then(pts => {
       if (owner !== el) return;
       for (const p of pts) {
@@ -249,7 +254,7 @@
     if (lat && typeof lat.getLat === 'function') { lng = lat.getLng(); lat = lat.getLat(); }
     opt = opt || {};
     if (theMap && theWrap) {
-      clearMap();
+      clearMap(); curPos = { lat, lng };
       const tEl = el.querySelector('.ad') || el.querySelector('b');
       let title = opt.title || (tEl ? tEl.textContent.trim() : '이 위치');
       // 건물 말풍선이면: 지도에는 핀만 남기고, 말풍선 내용은 패널로 옮긴다 (닫기 버튼은 숨긴 채 남겨 둠)
@@ -281,5 +286,5 @@
   }
   // 지금 지도의 기준 학교 정문(없으면 null)
   function gate() { const u = window.WsgNearby && window.WsgNearby.univ; return gateOf(typeof u === 'function' ? u() : u); }
-  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, showPanel, setTitle(t) { if (panel) panel.querySelector('.hd b').textContent = t; }, hasPanel: () => !!(theMap && theWrap), useMap(m, wrap) { theMap = m; theWrap = wrap || (m && m.getNode && m.getNode().parentElement) || null; } });
+  window.WsgNearby = Object.assign(window.WsgNearby || {}, { attach, gate, clear: clearMap, showPanel, current: () => (owner && curPos ? { lat: curPos.lat, lng: curPos.lng, el: owner } : null), setTitle(t) { if (panel) panel.querySelector('.hd b').textContent = t; }, hasPanel: () => !!(theMap && theWrap), useMap(m, wrap) { theMap = m; theWrap = wrap || (m && m.getNode && m.getNode().parentElement) || null; } });
 })();

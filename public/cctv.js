@@ -56,8 +56,18 @@
         msg.hidden = false; msg.textContent = '지도에서 내 집 위치를 찍으면 그 주변 동선과 동선 위 CCTV만 보여 드려요';
       }
       b.onclick = () => {
+        // 이미 고른 위치·건물이 있으면 그 자리를 그대로 이어서 보여 준다 (다시 찍지 않아도 됨)
+        const pinNow = window.WsgPin && WsgPin.cur && WsgPin.isOpen() ? WsgPin.cur() : null;
+        const selNow = !pinNow && window.WsgNearby && WsgNearby.current ? WsgNearby.current() : null;
+        const here = pinNow || selNow;
         on = onNow = !on; b.setAttribute('aria-pressed', on); wrap.classList.toggle('safeMode', on);
         b.textContent = on ? 'CCTV 끄기' : 'CCTV';
+        if (here && window.WsgPin && WsgPin.at) {
+          if (selNow && selNow.el && selNow.el.__ov) selNow.el.__ov.setMap(null);   // 건물 핀은 위치 핀으로 바꿈
+          WsgPin.at(here.lat, here.lng);   // 켜면 안심 동선, 끄면 보통 위치 정보로 같은 자리를 다시 그림
+          draw(); msg.hidden = true;
+          return;
+        }
         if (window.WsgPin) WsgPin.close();
         if (window.WsgNearby && WsgNearby.clear) WsgNearby.clear();
         if (window.WsgSafe) WsgSafe.clear();

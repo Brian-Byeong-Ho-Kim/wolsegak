@@ -149,5 +149,5 @@
   }
   function done() { if (pt && el && (el.__deals || el).querySelector('.pdl')) fill(true); }
 
-  window.WsgPin = { attach(o) { ctx = o; }, at, done, close, isOpen };
+  window.WsgPin = { attach(o) { ctx = o; }, at, done, close, isOpen, cur: () => (pt ? { lat: pt.lat, lng: pt.lng } : null) };
 })();
