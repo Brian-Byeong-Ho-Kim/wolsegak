@@ -1285,6 +1285,7 @@ function initMap() {
     window.WsgPin && WsgPin.attach({ map, geocoder: kGeo, deals: () => dealShown, showDealPop, refresh: refreshDeals, marker: false });
     setupMapView(map, $('#mapWrap'), () => resetDealUI());
     window.WsgCctv && WsgCctv.attach(map, $('#mapWrap'));
+    window.WsgZoom && WsgZoom.attach(map, $('#mapWrap'));
     window.WsgNearby && WsgNearby.useMap && WsgNearby.useMap(map, $('#mapWrap'));
     $('#mapFs').addEventListener('click', () => setMapFs(!$('#mapWrap').classList.contains('fs')));
     drawSchools();
@@ -2288,7 +2289,7 @@ if (window.WsgTour) {
   if (new URLSearchParams(location.search).get('from') !== 'start') WsgTour.auto(state.view, 1200);   // 대화 페이지에서 넘어온 때는 결과를 가리지 않게 안내를 띄우지 않는다
 }
 </script>
-<script src="/cctv.js?v=7"></script>
+<script src="/cctv.js?v=7"></script><script src="/zoom.js?v=1" defer></script>
 <script src="/pinpoint.js?v=6" defer></script><script src="/safe.js?v=7" defer></script>
 <script src="/nearby.js?v=22"></script>
 <script src="/ask.js?v=7"></script>

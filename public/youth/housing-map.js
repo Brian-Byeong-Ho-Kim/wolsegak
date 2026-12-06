@@ -82,6 +82,7 @@ function showHousingMap(host, entries, region, opts) {
   loadKakaoMap().then(() => {
     const first = sites[0];
     map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(first.lat, first.lon), level: 4 });
+    window.WsgZoom && WsgZoom.attach(map, box.closest('.mapPane') || box.parentElement || box);
     map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
     markers = sites.map((s, i) => {
       const m = new kakao.maps.Marker({ position: new kakao.maps.LatLng(s.lat, s.lon), map });
