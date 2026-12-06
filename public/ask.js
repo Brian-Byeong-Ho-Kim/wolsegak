@@ -31,9 +31,17 @@
 #askForm button{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
 .am.typing{color:var(--sub)}
 #askSheet.inline{position:static;inset:auto;z-index:auto;display:block;background:none}
-#askSheet.inline .box{width:100%;height:min(470px,68dvh);border-radius:16px;box-shadow:none}
+#askSheet.inline .box{width:100%;height:min(450px,66dvh);border-radius:18px}
 #askSheet.inline #askClose{display:none}
-#askSheet.inline header{background:var(--soft)}
+#askSheet header b small{display:none}
+#askSheet.inline .box{border:2px solid var(--brand);box-shadow:0 14px 34px -14px rgba(255,107,61,.55);background:linear-gradient(180deg,#fff4ec 0,#fffaf6 60%)}
+#askSheet.inline header{background:linear-gradient(135deg,#ff6b3d,#ff8f5a);border-bottom:0;padding:16px 18px;gap:12px}
+#askSheet.inline header i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);color:#fff!important;display:grid;place-items:center;font-size:20px;flex:none}
+#askSheet.inline header b{color:#fff;font-size:19px;line-height:1.25;letter-spacing:-.2px}
+#askSheet.inline header b small{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.92)}
+#askSheet.inline .am.bot{border-color:#ffd9c6;box-shadow:0 2px 8px -4px rgba(255,107,61,.35)}
+#askSheet.inline #askChips button{border-color:#ffc9b0;background:#fff;color:var(--brand-ink);font-weight:700}
+#askSheet.inline #askForm input{border-color:#ffc9b0}
 #askAlt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 16px 12px;border-top:1px solid var(--line);background:#fff;font-size:13px;color:var(--sub)}
 #askAlt button{border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline}`;
   document.head.appendChild(css);
@@ -41,7 +49,7 @@
   const sheet = document.createElement('div');
   sheet.id = 'askSheet'; sheet.hidden = true;
   sheet.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-  <header><i class="ic ic-search" aria-hidden="true" style="color:var(--brand)"></i><b id="askTitle">질문에 답하며 비교하기</b><button type="button" id="askClose" aria-label="닫기">✕</button></header>
+  <header><i class="ic ic-search" aria-hidden="true" style="color:var(--brand)"></i><b id="askTitle">질문에 답하며 비교하기<small>대화하듯 답하면 30초 만에 적정가를 알려 드려요</small></b><button type="button" id="askClose" aria-label="닫기">✕</button></header>
   <div id="askLog" aria-live="polite"></div>
   <div id="askChips"></div>
   <form id="askForm" autocomplete="off"><input id="askIn" enterkeyhint="send"><button type="submit">보내기</button></form></div>`;
