@@ -123,8 +123,8 @@ body.mapfs{overflow:hidden}
   .dcirc span{max-width:36px;font-size:9px;margin-top:1px}
   .rvx{min-height:36px}
   /* CCTV 버튼은 지도 왼쪽 위 모서리에 작게 (다른 버튼 위에 겹치지 않게) */
-  #mapWrap .cctvBtn{top:8px;left:8px;z-index:5;padding:6px 9px;font-size:12px;border-width:1px;border-radius:8px}
-  #mapWrap .cctvMsg{top:44px;left:8px;z-index:5;max-width:calc(100% - 16px);font-size:11px}
+  #mapWrap .cctvBtn{top:8px;left:8px;right:auto;z-index:5;padding:6px 9px;font-size:12px;border-width:1px;border-radius:8px}
+  #mapWrap .cctvMsg{top:44px;left:8px;right:auto;text-align:left;z-index:5;max-width:calc(100% - 16px);font-size:11px}
 }
 
 @media (max-width:700px){
@@ -141,3 +141,6 @@ body.mapfs{overflow:hidden}
 @media (max-width:700px){.mview button[data-v="naver"],.mview button[data-v="dabang"],.mview button[data-v="zig"]{display:none}}
 
 @media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */
+
+/* CCTV 버튼은 오른쪽 열 「내 위치」 아래 (왼쪽 실거래 안내문과 겹치지 않게) */
+@media (min-width:1024px){#mapWrap:not(.fs) .cctvBtn{top:92px;right:12px;left:auto}#mapWrap:not(.fs) .cctvMsg{top:132px;right:12px;left:auto}}

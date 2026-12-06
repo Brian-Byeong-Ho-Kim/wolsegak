@@ -179,3 +179,6 @@ body.mapfs{overflow:hidden}
 @media (max-width:700px){.mview button[data-v="naver"],.mview button[data-v="dabang"],.mview button[data-v="zig"]{display:none}}
 
 @media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */
+
+/* CCTV 버튼은 오른쪽 열 「내 위치」 아래 (왼쪽 실거래 안내문과 겹치지 않게) */
+@media (min-width:1024px){#umapWrap.sm:not(.fs) .cctvBtn{top:92px;right:12px;left:auto}#umapWrap.sm:not(.fs) .cctvMsg{top:132px;right:12px;left:auto}}
