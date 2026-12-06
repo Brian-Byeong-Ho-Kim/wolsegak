@@ -86,8 +86,8 @@
     if (my !== gen) return;
     const start = [lat, lng], bounds = new kakao.maps.LatLngBounds(), shown = new Set();
     bounds.extend(LL(lat, lng));
-    // 집·학교 정문·지하철역 둘레 100m: 원을 그리고 그 안의 공공 CCTV도 모두 점으로 표시
-    const AREA = 100, around = [];
+    // 집·학교 정문·지하철역 둘레 300m: 원을 그리고 그 안의 공공 CCTV도 모두 점으로 표시
+    const AREA = 300, around = [];
     const ring = (name, la, lo, color) => {
       let cams = 0;
       ovs.push(new kakao.maps.Circle({ map, center: LL(la, lo), radius: AREA, strokeWeight: 2, strokeColor: color, strokeOpacity: .8, strokeStyle: 'dashed', fillColor: color, fillOpacity: .07, zIndex: 40 }));
