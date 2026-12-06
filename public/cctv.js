@@ -52,22 +52,8 @@
         const my = ++gen; clear();
         if (!on) { msg.hidden = true; return; }
         if (window.WsgPin && WsgPin.isOpen()) { msg.hidden = true; return; }   // 동선을 보는 중에는 동선 위 CCTV만 표시
-        if (map.getLevel() > 4) { msg.hidden = false; msg.textContent = '지도를 더 확대하면 CCTV 위치가 보여요'; return; }
-        const bd = map.getBounds(), sw = bd.getSouthWest(), ne = bd.getNorthEast();
-        const ks = new Set();
-        for (let la = Math.floor(sw.getLat() * G); la <= Math.floor(ne.getLat() * G); la++) for (let lo = Math.floor(sw.getLng() * G); lo <= Math.floor(ne.getLng() * G); lo++) ks.add(la + '_' + lo);
-        if (ks.size > 9) { msg.hidden = false; msg.textContent = '지도를 더 확대하면 CCTV 위치가 보여요'; return; }
-        const ts = await Promise.all([...ks].map(tile));
-        if (my !== gen) return;
-        let n = 0, cams = 0;
-        for (const t of ts) for (const p of t.p) {
-          if (p[0] < sw.getLat() || p[0] > ne.getLat() || p[1] < sw.getLng() || p[1] > ne.getLng()) continue;
-          if (n >= 800) break;
-          const d = document.createElement('div'); d.className = 'cctvDot'; d.title = (t.k[p[3]] || 'CCTV') + ' · ' + p[2] + '대';
-          ovs.push(new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(p[0], p[1]), content: d, xAnchor: .5, yAnchor: .5, zIndex: 3, map }));
-          n++; cams += p[2];
-        }
-        msg.hidden = false; msg.textContent = n ? `이 화면 공공 CCTV ${n}곳 · ${cams}대` : '이 화면에는 등록된 공공 CCTV가 없어요';
+        // 화면 전체에 CCTV 점을 뿌리지 않는다. 내가 찍은 위치에서 학교·역·정류장 등으로 가는 동선 위의 CCTV만 보여 준다(safe.js).
+        msg.hidden = false; msg.textContent = '지도에서 내 집 위치를 찍으면 그 주변 동선과 동선 위 CCTV만 보여 드려요';
       }
       b.onclick = () => {
         on = onNow = !on; b.setAttribute('aria-pressed', on); wrap.classList.toggle('safeMode', on);
@@ -76,7 +62,7 @@
         if (window.WsgNearby && WsgNearby.clear) WsgNearby.clear();
         if (window.WsgSafe) WsgSafe.clear();
         draw();
-        if (on) { msg.hidden = false; msg.textContent = '집 위치를 지도에서 찍으면 학교·역·정류장·편의점·파출소까지 동선과 CCTV를 보여 드려요'; }
+        if (on) { msg.hidden = false; msg.textContent = '지도에서 내 집 위치를 찍으면 그 주변 동선과 동선 위 CCTV만 보여 드려요'; }
       };
       kakao.maps.event.addListener(map, 'idle', () => { if (on) draw(); });
     });
