@@ -1,6 +1,9 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>청년 첫 독립 도우미 | 월세각</title>
 <link rel="stylesheet" href="/ds.css?v=2"><style>*{box-sizing:border-box}body{margin:0;background:#fff8f3;color:#2e251f;font:16px/1.65 var(--font);word-break:keep-all}main.layout{max-width:1360px;margin:auto;padding:20px 16px 64px;display:flex;flex-direction:column}.left{display:contents}.left>*{order:1}.left>section{order:3}.mapPane{order:2;margin:16px 0;height:300px;border:1px solid #eadbcf;border-radius:16px;overflow:hidden;background:#f1ece7;position:relative}article[hidden]{display:none}.ntop{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.ntop span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--sub)}.ntop .dday{background:var(--ink);color:#fff}.ntop .dday.soon{background:var(--bad)}.ntop .kind{background:#e8f0ff;color:#1d4ed8}article h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}article p{font-size:14px;color:var(--sub)}.qk{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}form .qk button{padding:5px 8px;margin:0;border-radius:999px;border:1px solid #bba89d;font-size:13px;font-weight:600;background:#fff;color:#2e251f}form .qk button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}article.hl{background:#fff4ec;box-shadow:-4px 0 0 var(--brand);padding-left:10px}.onmap{margin-left:6px}@media(min-width:1024px){:root{--lw:clamp(560px,40vw,700px);--gut:10vw}main.layout{display:block;max-width:none;margin:0 0 0 var(--gut);padding:0}.left{display:block;width:var(--lw);padding:20px 22px 64px}.mapPane{position:fixed;top:44px;right:0;bottom:0;left:calc(var(--gut) + var(--lw));margin:0;height:auto;min-height:0;border:0;border-radius:0}}#lsplit{display:none}@media (min-width:1024px){#lsplit{display:block;position:fixed;top:0;bottom:0;left:calc(var(--gut) + var(--lw) - 6px);width:12px;cursor:col-resize;z-index:900;touch-action:none}#lsplit::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:48px;margin-top:-24px;border-radius:3px;background:#a8a29e;opacity:.7}#lsplit:hover::after,#lsplit.on::after{background:#ff6b3d;opacity:1}body.mapfs #lsplit{display:none}}section,form{margin:16px 0;padding:clamp(16px,4vw,28px);background:white;border:1px solid #eadbcf;border-radius:16px}h1,h2,h3{line-height:1.3}h2{font-size:21px}h3{font-size:16px}label{display:block;font-weight:650}input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid #bba89d}input,select{width:100%}button{cursor:pointer;background:white}form button{background:var(--brand);color:white;border:0;margin-top:14px;padding:10px 24px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}a{color:var(--brand-ink)}article{border-top:1px solid #eadbcf;padding:12px 0}article p,article h3{margin:5px 0}small{color:#62584f}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 4px;border-bottom:1px solid #eee}input[type=checkbox]{width:auto}details label{font-weight:400}.fields .wide{grid-column:1/-1}input[type=search]{width:100%}body[data-mode=search] [data-only=addr],body[data-mode=addr] [data-only=search]{display:none}.modes{display:flex;gap:8px;margin:0 0 12px}.modes button{flex:1;padding:11px;border:1px solid #e6d9cf;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}.modes button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 @media (min-width:1800px){:root{--lw:clamp(560px,34vw,640px)}}   /* 아주 넓은 화면은 왼쪽을 조금 줄여 지도를 더 넓게 */
+
+.whoBar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.whoBar button{border:1.5px solid #e6d5c8;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px/1 var(--font);color:#5b4a3f;cursor:pointer}.whoBar button[aria-pressed=true]{background:#1f1a17;border-color:#1f1a17;color:#fff}
+.ntop .who{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#ecfdf5;color:#047857}.ntop .who-g{background:#eff6ff;color:#1d4ed8}.ntop .who-n{background:#fdf2f8;color:#be185d}.ntop .who-o{background:#f3f4f6;color:#4b5563}
 </style>
 <body class="ds" data-mode="addr"><script src="/mypage-btn.js?v=3" defer></script><main class="layout"><div class="left"><a href="/">월세각 홈</a><h1 style="display:flex;align-items:center;gap:10px">청년 첫 독립 도우미 <span id="tourSlot"></span></h1><p>살고 싶은 지역의 공공임대 공고와 실제 월세 계약을 내 예산으로 비교하세요. <a href="/youth/support/"><i class="ic ic-bulb" aria-hidden="true"></i> 청년 주거 지원 한눈에 보기</a></p>
 <div class="seg modes" role="group" aria-label="찾는 방법"><button type="button" data-m="addr" aria-pressed="true"><i class="ic ic-pin" aria-hidden="true"></i> 주소 선택</button><button type="button" data-m="search" aria-pressed="false"><i class="ic ic-search" aria-hidden="true"></i> 검색</button></div>
@@ -16,7 +19,19 @@ let regions=[],generation=0;
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error();return r.json()}
 function districts(){if($('province').value==='전국'){$('district').replaceChildren(new Option('전체',''));$('district').disabled=true;return}$('district').disabled=false;const list=regions.filter(r=>r.name.split(' ')[0]===$('province').value);$('district').replaceChildren(...list.map(r=>new Option(r.name.split(' ').slice(1).join(' ')||r.name,r.code)))}
 function item(tag,label){const el=document.createElement(tag);el.textContent=label;return el}
-let pool=null,shown=12,noticeGen=0,mode='addr';
+let pool=null,shown=12,noticeGen=0,mode='addr',who='y';
+// 공고 대상 나누기 (LH 목록에는 고령자·철거민·어린이집 운영자 모집 등도 함께 올라온다)
+function target(t){
+ if(/운영예정자|어린이집|상가|점포/.test(t))return{k:'x',label:'입주자 모집 아님'};
+ if(/고령자|실버/.test(t))return{k:'o',label:'고령자'};
+ if(/철거민|이주민|당해 사업지구/.test(t))return{k:'o',label:'철거민 등 특별공급'};
+ if(/영구임대/.test(t))return{k:'o',label:'수급자·저소득'};
+ if(/신혼|신생아|신혼희망타운/.test(t)&&!/청년/.test(t))return{k:'n',label:'신혼·신생아'};
+ if(/청년|대학생|기숙사|창업지원|일자리연계/.test(t))return{k:'y',label:'청년'};
+ if(/행복주택/.test(t))return{k:'y',label:'청년 신청 가능'};
+ return{k:'g',label:'누구나 · 소득·무주택 기준'};
+}
+const WHO={y:['y','g'],n:['n'],all:['y','g','n','o']};
 async function loadPool(){
  if(pool)return pool;
  try{pool={list:await json('/api/youth-notices?region=11'),cached:false}}catch{pool={list:SNAPSHOT,cached:true}}
@@ -28,6 +43,7 @@ function noticeCard(n,d){
  if(Number.isFinite(dd)){const d=item('span',dd<=0?'오늘 마감':'마감 D-'+dd);d.className='dday'+(dd<=3?' soon':'');top.append(d)}
  const kind=(n.title.match(/행복주택|국민임대|영구임대|매입임대|전세임대|든든전세|신혼희망타운|통합공공임대|공공임대|고령자복지주택|창업지원주택|청년주택|기숙사/)||[])[0];
  if(kind){const k=item('span',kind);k.className='kind';top.append(k)}
+ {const tg=target(n.title),w=item('span',tg.label);w.className='who who-'+tg.k;top.append(w)}
  const rg=item('span',n.region);rg.className='rg';top.append(rg);
  card.append(top,title,item('p',n.status+' · 게시 '+n.posted+' · 마감 '+n.end));
  const summary=item('a','공고 요약·지도 보기'); summary.href=summaryUrl(n);summary.onclick=()=>rememberNotice(n); const original=item('a','LH 원문 바로가기');original.href=n.url;card.append(summary,' · ',original);card.dataset.nid=noticeId(n);
@@ -57,7 +73,13 @@ async function renderNotices(){
  const [p,directory]=await Promise.all([loadPool(),youthDirectory]);if(my!==noticeGen)return;
  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).replaceAll('-','.');
  const byId=new Map(directory.map(d=>[noticeId(d),d]));
- let active=p.list.filter(n=>(nation||n.region===province||n.region==='전국') && /^\d{4}\.\d{2}\.\d{2}$/.test(n.end)&&n.end>=today&&!/마감|종료/.test(n.status));
+ let active=p.list.filter(n=>(nation||n.region===province||n.region==='전국') && /^\d{4}\.\d{2}\.\d{2}$/.test(n.end)&&n.end>=today&&!/마감|종료/.test(n.status)&&target(n.title).k!=='x');
+ // 같은 공고의 정정공고가 함께 있으면 정정공고만 남기고, 똑같은 공고는 하나만
+ {const base=t=>t.replace(/\[정정공고\]/g,'').replace(/\s+/g,' ').trim(),fixed=new Set(active.filter(n=>/정정공고/.test(n.title)).map(n=>base(n.title)));active=active.filter((n,i,a)=>{if(!/정정공고/.test(n.title)&&fixed.has(base(n.title)))return false;return a.findIndex(m=>m.title===n.title&&m.region===n.region)===i})}
+ const cnt={y:0,n:0,all:0};for(const n of active){const k=target(n.title).k;cnt.all++;if(WHO.y.includes(k))cnt.y++;if(k==='n')cnt.n++}
+ active=active.filter(n=>WHO[who].includes(target(n.title).k));
+ {let bar=$('whoBar');if(!bar){bar=item('div','');bar.id='whoBar';bar.className='whoBar';$('notices').before(bar)}
+  bar.replaceChildren(...[['y','청년이 신청할 수 있는 공고'],['n','신혼·신생아'],['all','고령자 등 전체']].map(([k,l])=>{const b=item('button',l+' '+cnt[k]);b.type='button';b.setAttribute('aria-pressed',String(who===k));b.onclick=()=>{who=k;shown=12;renderNotices()};return b}))}
  const words=q.split(/\s+/).filter(Boolean);
  if(words.length)active=active.filter(n=>{const d=byId.get(noticeId(n))||n;const t=[n.title,n.region,...(d.sites||[]).flatMap(x=>[x.name,x.address])].join(' ').toLowerCase();return words.every(w=>t.includes(w))});
  const KW={서울특별시:['서울'],경기도:['경기'],인천광역시:['인천'],부산광역시:['부산'],대구광역시:['대구'],대전광역시:['대전'],울산광역시:['울산'],세종특별자치시:['세종'],강원특별자치도:['강원'],충청북도:['충북','충청북'],충청남도:['충남','충청남'],전북특별자치도:['전북','전라북'],전남광주통합특별시:['전남','광주','전라남'],경상북도:['경북','경상북'],경상남도:['경남','경상남'],제주특별자치도:['제주']};
