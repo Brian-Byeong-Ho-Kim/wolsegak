@@ -139,6 +139,9 @@ footer #logoutBtn{margin:10px 0 0;cursor:pointer;padding:3px 6px;font-size:11px;
 .favs .chip{padding:7px 12px;font-size:14px;background:var(--soft);border-color:transparent}
 #favBtn{margin-top:8px;padding:7px 12px;font-size:14px}
 .card,.verdict,#result,#ckCard{scroll-margin-top:76px}
+.cf #ckCard{display:none}
+.askHome{padding:0;overflow:hidden}
+.askHome[hidden]{display:none}
 header{position:relative}
 .toplink{margin-left:auto;font-size:13px;font-weight:600;text-decoration:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--ink);white-space:nowrap}
 .vtabs{margin:12px 0 4px;background:#fff;border:1.5px solid var(--line);position:sticky;top:0;z-index:20}
@@ -279,6 +282,12 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
   </div>
   <a class="myTip" id="myTip" href="/me/" hidden></a>
   <div id="vCheckTop">
+  <section class="card askHome" id="askHome" aria-label="질문에 답하며 비교하기" hidden></section>
+  <script>
+  // 첫 화면은 대화형. 링크·공유 결과로 들어왔거나, 「직접 입력」을 고른 적이 있으면 기존 화면을 보여 준다.
+  window.__chatFirst = (function () { try { if (localStorage.getItem('wsg-home') === 'classic') return false; } catch (e) {} return !/=/.test(location.search.replace(/[?&](from|source|t|ref|login|next|utm_[a-z]+)=[^&]*/g, '')); })();
+  if (window.__chatFirst) document.documentElement.classList.add('cf');
+  </script>
   <section class="card" id="ckCard">
     <h2><i class="ic ic-home" aria-hidden="true"></i> 어떤 방이에요?</h2>
     <div class="linkHero" id="pasteBox">
@@ -2256,7 +2265,10 @@ if (isWide()) showMap();
 
 // ===== 사용법 안내 (처음 한 번 · 상단 「?」로 다시 보기) =====
 if (window.WsgTour) {
-  WsgTour.define('check', [
+  WsgTour.define('check', window.__chatFirst ? [
+    { el: '#askHome', title: '1. 질문에 답하면 돼요', text: '어느 동네인지, 보증금과 월세가 얼마인지 순서대로 물어봐요. 버튼을 누르거나 직접 적으면 돼요.' },
+    { el: '#askAlt', title: '2. 링크나 캡처가 있으면', text: '직방·다방·피터팬 링크나 네이버 부동산 캡처가 있으면 여기서 바로 판정받을 수 있어요.' }
+  ] : [
     { el: '#pasteBox', title: '1. 매물 링크나 캡처를 넣어요', text: '직방·다방·피터팬 링크나 앱의 공유 문구를 붙여 넣고 「이 매물 판정받기」를 누르세요. 네이버 부동산은 캡처를 올려 주세요.' },
     { el: '#askBtn', title: '2. 빠진 건 물어볼게요', text: '링크에 동네나 금액이 없으면 그것만 대화로 물어봐요. 링크가 아예 없으면 여기서 질문에 답하며 비교할 수 있어요.' },
     { el: '#manualBox', title: '3. 직접 입력도 돼요', text: '보증금·월세·크기를 직접 넣고, 아래에서 학교나 동네를 고른 뒤 비교하기를 눌러도 같은 판정을 받아요.' }
@@ -2274,7 +2286,7 @@ if (window.WsgTour) {
 <script src="/cctv.js?v=4"></script>
 <script src="/pinpoint.js?v=5" defer></script><script src="/safe.js?v=2" defer></script>
 <script src="/nearby.js?v=20"></script>
-<script src="/ask.js?v=3"></script>
+<script src="/ask.js?v=4"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>
