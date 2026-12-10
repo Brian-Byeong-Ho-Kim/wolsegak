@@ -188,3 +188,10 @@ body.mapfs{overflow:hidden}
 .kdong.t3{border-color:#0f766e;background:#f0fdfa}.kdong.t3 b{color:#0f766e}.kdong span{display:block;font-weight:500;font-size:11px;opacity:.8}
 #umapWrap.sm #umap{position:relative;background:#eceff1 repeating-linear-gradient(0deg,transparent 0 47px,rgba(0,0,0,.035) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(0,0,0,.035) 47px 48px)}
 #umapWrap.sm:not(.ready) #umap::after{content:'지도 불러오는 중…';position:absolute;inset:0;display:grid;place-items:center;color:#57534e;font:600 14px/1.4 "Pretendard Variable",sans-serif;z-index:5;pointer-events:none}
+/* 좁은 화면: 집 종류 줄이 오른쪽 버튼과 겹치지 않게 오른쪽 버튼을 한 칸씩 아래로 */
+@media (max-width:480px){
+  #umapWrap.sm:not(.fs) #mapDeals{top:94px}
+  #umapWrap.sm:not(.fs) #mapLoc{top:136px}
+  #umapWrap.sm:not(.fs) .cctvBtn{top:178px;right:10px;left:auto}
+  #umapWrap.sm:not(.fs) #dealMsg{max-width:calc(100% - 140px)}
+}
