@@ -55,9 +55,8 @@
     // 안내 문구(#umapHint)와 겹치지 않게: 버튼 줄은 항상 '지도 아래끝'과 '안내 문구 위'에 맞춘다 (모바일·전체화면 모두)
     const placeBar = () => {
       const m = wrap.querySelector('#umap'), h = wrap.querySelector('#umapHint'); if (!m) return;
-      const fs = wrap.classList.contains('fs');
-      let b = Math.max(0, wrap.clientHeight - (m.offsetTop + m.offsetHeight)) + 26;   // 지도 아래 카카오 로고 줄 위
-      if (fs && h && h.offsetParent) b = Math.max(b, h.offsetHeight + 18);
+            let b = Math.max(0, wrap.clientHeight - (m.offsetTop + m.offsetHeight)) + 26;   // 지도 아래 카카오 로고 줄 위
+      if (h && h.offsetParent && getComputedStyle(h).position === 'absolute') b = Math.max(b, wrap.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 8);   // 안내 문구가 지도 위에 떠 있으면 그 위로
       bar.style.bottom = b + 'px';
     };
     placeBar();
