@@ -183,3 +183,8 @@ body.mapfs{overflow:hidden}
 /* CCTV 버튼은 오른쪽 열 「내 위치」 아래 (왼쪽 실거래 안내문과 겹치지 않게) */
 @media (min-width:1024px){#umapWrap.sm:not(.fs) .cctvBtn{top:92px;right:12px;left:auto}#umapWrap.sm:not(.fs) .cctvMsg{top:132px;right:12px;left:auto}}
 .peak{margin:8px 0 0;font-size:14px;color:var(--ink)}.peak b.hi{color:#b91c1c}.peak b.lo{color:#1d4ed8}.peak small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+
+.hero .basis{margin-top:10px;font-size:12px;line-height:1.5;opacity:.72}
+.kdong.t3{border-color:#0f766e;background:#f0fdfa}.kdong.t3 b{color:#0f766e}.kdong span{display:block;font-weight:500;font-size:11px;opacity:.8}
+#umapWrap.sm #umap{position:relative;background:#eceff1 repeating-linear-gradient(0deg,transparent 0 47px,rgba(0,0,0,.035) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(0,0,0,.035) 47px 48px)}
+#umapWrap.sm:not(.ready) #umap::after{content:'지도 불러오는 중…';position:absolute;inset:0;display:grid;place-items:center;color:#57534e;font:600 14px/1.4 "Pretendard Variable",sans-serif;z-index:5;pointer-events:none}

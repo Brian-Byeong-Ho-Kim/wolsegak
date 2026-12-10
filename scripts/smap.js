@@ -27,6 +27,7 @@
   }
   const spos = LL(lat, lng);
   const map = new kakao.maps.Map(document.getElementById('umap'), { center: spos, level: 4 });
+  { const ready = () => wrap.classList.add('ready'); kakao.maps.event.addListener(map, 'tilesloaded', ready); setTimeout(ready, 8000); }   // 타일이 그려지면 '불러오는 중' 표시를 걷는다
   window.WsgCctv && WsgCctv.attach(map, wrap);
   window.WsgZoom && WsgZoom.attach(map, wrap);
   window.WsgNearby && WsgNearby.useMap && WsgNearby.useMap(map, wrap);
@@ -51,6 +52,17 @@
     const panel = document.createElement('div'); panel.className = 'rvpanel hide';
     panel.innerHTML = '<div class="rvgrip" title="위아래로 끌어서 로드뷰 크기 조절"></div><button type="button" class="rvx">✕ 닫기</button><div class="rvbox"></div>';
     wrap.appendChild(bar); wrap.appendChild(panel);
+    // 안내 문구(#umapHint)와 겹치지 않게: 버튼 줄은 항상 '지도 아래끝'과 '안내 문구 위'에 맞춘다 (모바일·전체화면 모두)
+    const placeBar = () => {
+      const m = wrap.querySelector('#umap'), h = wrap.querySelector('#umapHint'); if (!m) return;
+      const fs = wrap.classList.contains('fs');
+      let b = Math.max(0, wrap.clientHeight - (m.offsetTop + m.offsetHeight)) + 26;   // 지도 아래 카카오 로고 줄 위
+      if (fs && h && h.offsetParent) b = Math.max(b, h.offsetHeight + 18);
+      bar.style.bottom = b + 'px';
+    };
+    placeBar();
+    try { const ro = new ResizeObserver(placeBar); ro.observe(wrap); new MutationObserver(placeBar).observe(wrap, { attributes: true, attributeFilter: ['class'] }); const hh = wrap.querySelector('#umapHint'); if (hh) ro.observe(hh); } catch (e) {}
+    addEventListener('resize', placeBar);
 
     // 로드뷰 창 높이 조절 (위쪽 손잡이를 위아래로 끌기)
     const grip = panel.querySelector('.rvgrip'), RK = 'wsg-rvh';
@@ -119,7 +131,7 @@
   const bDeals = mk('button', 'mapDeals', '📍 실거래 끄기', { type: 'button', 'aria-pressed': 'true', 'aria-label': '실거래 핀 보기' });
   const bLoc = mk('button', 'mapLoc', '📍 내 위치', { type: 'button', 'aria-label': '내 위치 찾기' });
   const kinds = mk('div', 'dealKinds', '<button type="button" data-k="w" aria-pressed="true" title="보증금 5천만원 이하 월세">월세</button><button type="button" data-k="b" aria-pressed="false" title="보증금 5천만원 초과 월세(반전세)">반전세</button><button type="button" data-k="j" aria-pressed="false" title="월세 없는 전세">전세</button>', { role: 'group', 'aria-label': '거래 종류' });
-  const typesEl = mk('div', 'dealTypes', '<button type="button" data-t="0" aria-pressed="true" title="단독·다가구 실거래">원/투룸</button><button type="button" data-t="1" aria-pressed="true">연립-다세대</button><button type="button" data-t="2" aria-pressed="false">오피스텔</button><button type="button" data-t="3" aria-pressed="false">아파트</button>', { role: 'group', 'aria-label': '집 종류' });
+  const typesEl = mk('div', 'dealTypes', '<button type="button" data-t="0" aria-pressed="true" title="단독·다가구 실거래">단독·다가구</button><button type="button" data-t="1" aria-pressed="true">연립-다세대</button><button type="button" data-t="2" aria-pressed="false">오피스텔</button><button type="button" data-t="3" aria-pressed="false">아파트</button>', { role: 'group', 'aria-label': '집 종류' });
   const msgEl = mk('div', 'dealMsg', '', {}); msgEl.classList.add('hide');
   const dealMsg = t => { msgEl.textContent = t || ''; msgEl.classList.toggle('hide', !t); };
 
@@ -129,7 +141,7 @@
   const eok = m => m >= 10000 ? Math.floor(m / 10000) + '억' + (m % 10000 ? ' ' + (m % 10000).toLocaleString() : '') : m.toLocaleString() + '만';
   const dd = v => { v = String(v).padStart(6, '0'); return v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4); };
   const fl = f => f == null ? '-' : f < 0 ? '지하' : f;
-  const TN = ['원/투룸', '연립-다세대', '오피스텔', '아파트'];
+  const TN = ['단독·다가구', '연립-다세대', '오피스텔', '아파트'];
     const escH = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let B = null; try { const b = JSON.parse(localStorage.getItem('wsg:budget') || 'null'); if (b && b.rent > 0) B = b; } catch (e) {}
 
@@ -249,7 +261,7 @@
     }
     for (const v of dealShown.values()) if (!v.dg) style(v.el, v.g.deals[0]);
     const todo = list.filter(g => !dealShown.has(g.key));
-    if (!list.length && !dgCount) { dealMsg('이 화면에는 조건에 맞는 최근 실거래(주소 있는 것)가 없어요. 단독·다가구 실거래는 동네 단위로 표시돼요.'); window.WsgPin && WsgPin.done(); return; }
+    if (!list.length && !dgCount) { dealMsg('이 화면에는 ' + [...dealKinds].map(k => ({ w: '월세', b: '반전세', j: '전세' })[k]).join('·') + ' 최근 실거래(주소 있는 것)가 없어요. 지도를 옮기거나 다른 종류를 눌러 보세요. 단독·다가구 실거래는 동네 단위로 표시돼요.'); window.WsgPin && WsgPin.done(); return; }
     dealMsg(todo.length ? '실거래 불러오는 중…' : '');
     await pool(todo, async g => {
       if (gen !== dealGen) return;
@@ -262,7 +274,8 @@
       dealShown.set(g.key, { ov: new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, map }), el, g, pos: c });
     }, 6);
     if (gen !== dealGen) return;
-    dealMsg(dealShown.size ? '이 화면의 최근 12개월 실거래(전용 60㎡ 이하) ' + total.toLocaleString() + '건 중 ' + dealShown.size + '곳. 지도를 옮기면 새로 보여 드려요.' : '주소를 지도에서 찾지 못했어요.');
+    const kn = [...dealKinds].map(k => ({ w: '월세', b: '반전세', j: '전세' })[k]).join('·');
+    dealMsg(dealShown.size ? '이 화면 ' + kn + ' 실거래(최근 12개월, 전용 60㎡ 이하) ' + total.toLocaleString() + '건 · 지도에 ' + dealShown.size + '곳 표시. 지도를 옮기면 새로 보여 드려요.' : '주소를 지도에서 찾지 못했어요.');
     window.WsgPin && WsgPin.done();
   }
   kakao.maps.event.addListener(map, 'idle', refreshDeals);
@@ -280,7 +293,15 @@
     window.WsgPin && WsgPin.at(e.latLng.getLat(), e.latLng.getLng());
   });
   window.WsgPin && WsgPin.attach({ map, geocoder, deals: () => dealShown, showDealPop, refresh: refreshDeals });
-  kinds.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k; if (dealKinds.has(k)) { if (dealKinds.size === 1) return; dealKinds.delete(k); } else dealKinds.add(k); b.setAttribute('aria-pressed', dealKinds.has(k)); drawDeals(); });
+  // 거래 종류는 하나만 고르는 방식(누른 것만 켜짐). 누르는 즉시 선택 표시와 안내 문구를 바꿔서 적용됐는지 바로 알 수 있게 한다.
+  const KN = { w: '월세', b: '반전세', j: '전세' };
+  kinds.addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k;
+    dealKinds.clear(); dealKinds.add(k);
+    kinds.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k));
+    if (dealPop) { dealPop.setMap(null); dealPop = null; }
+    dealMsg(KN[k] + ' 실거래로 바꾸는 중…'); drawDeals();
+  });
   typesEl.addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; const t = +b.dataset.t; if (pinTypes.has(t)) { if (pinTypes.size === 1) return; pinTypes.delete(t); } else pinTypes.add(t); b.setAttribute('aria-pressed', pinTypes.has(t)); drawDeals(); });
   bDeals.onclick = () => {
     dealOn = !dealOn; kinds.classList.toggle('hide', !dealOn); typesEl.classList.toggle('hide', !dealOn);

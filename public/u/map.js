@@ -126,7 +126,7 @@
   const dd = v => { v = String(v).padStart(6, '0'); return v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4); };
   const eok = m => m >= 10000 ? Math.floor(m / 10000) + '억' + (m % 10000 ? ' ' + (m % 10000).toLocaleString() : '') : m.toLocaleString() + '만';
   const fl = f => f == null ? '-' : f < 0 ? '지하' : f;
-  const TN = ['원룸', '빌라', '오피스텔', '아파트', '투룸'];
+  const TN = ['단독·다가구', '빌라', '오피스텔', '아파트', '단독·다가구'];   // 건물 종류 (방 크기는 면적으로 따로 표시)
   const catOf = r => r[0] === 0 ? (r[2] <= 23 ? 0 : 4) : r[0];
   const escH = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nB62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -166,19 +166,26 @@
     try {
       const sgd = await (await fetch('/data/sgg/' + code + '.json')).json();
       if (gen !== dealGen) return;
-      const nn = new Set(near.map(x => d.dongs[x.i])), by = { 0: [], 4: [], 1: [], 2: [], 3: [] };
-      for (const r of sgd.rows) { if (r[2] > 60 || !nn.has(sgd.dongs[r[1]])) continue; by[catOf(r)].push(r); }
+      // 학교 페이지·판정과 같은 기준: 원룸형 = 아파트 제외 전용 23㎡ 이하, 신규 계약(갱신 제외). 범위만 '학교 가까운 동'으로 좁힌다.
+      const nn = new Set(near.map(x => d.dongs[x.i]));
+      const CATS = [
+        { k: 't0', l: '원룸형', sub: '~23㎡(7평) · 보증금 2천↓', f: r => r[0] !== 3 && r[2] <= 23, dep: 2000 },
+        { k: 't4', l: '투룸형', sub: '23~60㎡ · 보증금 5천↓', f: r => r[0] !== 3 && r[2] > 23 && r[2] <= 60, dep: 5000 },
+        { k: 't3', l: '아파트', sub: '60㎡ 이하', f: r => r[0] === 3 && r[2] <= 60, dep: Infinity }
+      ];
       const qv = (arr, f) => { const x = arr.slice().sort((p, q) => p - q); return x[Math.min(x.length - 1, Math.floor(x.length * f))]; };
+      const md = arr => { const x = arr.slice().sort((p, q) => p - q), i = (x.length - 1) / 2; return Math.round((x[Math.floor(i)] + x[Math.ceil(i)]) / 2); };
       const wrapDiv = document.createElement('div'); wrapDiv.className = 'schinfo';
-      for (const t of [0, 4, 1, 2, 3]) {
-        const rs = by[t]; if (!rs.length) continue;
-        const rr = rs.filter(r => r[4] > 0), box = document.createElement('div'); box.className = 'kdong big t' + t;
-        let h = '<b>' + TN[t] + '</b> ' + rs.length.toLocaleString() + '건';
-        if (rr.length >= 3) h += '<div>월세 ' + qv(rr.map(r => r[4]), .5) + '만</div><span>보증금 ' + eok(qv(rr.map(r => r[3]), .5)) + '</span><span>월세 ' + qv(rr.map(r => r[4]), .25) + '~' + qv(rr.map(r => r[4]), .75) + '만</span>';
-        else if (rr.length) h += '<div>월세 ' + qv(rr.map(r => r[4]), .5) + '만</div>';
-        const jj = rs.filter(r => r[4] <= 0);
-        if (jj.length >= 3) h += '<span>전세 ' + eok(qv(jj.map(r => r[3]), .5)) + ' (' + jj.length + '건)</span>';
-        box.innerHTML = h + '<small>가까운 동 중간값</small>';
+      const rows = sgd.rows.filter(r => r[8] !== 2 && nn.has(sgd.dongs[r[1]]));
+      for (const c of CATS) {
+        const rs = rows.filter(c.f); if (!rs.length) continue;
+        const rr = rs.filter(r => r[4] > 0 && r[3] <= c.dep).map(r => r[4]), jj = rs.filter(r => r[4] <= 0).map(r => r[3]);
+        const box = document.createElement('div'); box.className = 'kdong big ' + c.k;
+        let h = '<b>' + c.l + '</b>';
+        if (rr.length >= 3) h += '<div>월세 ' + md(rr) + '만</div><span>절반이 ' + qv(rr, .25) + '~' + qv(rr, .75) + '만 · ' + rr.length.toLocaleString() + '건</span>';
+        else if (rr.length) h += '<div>월세 ' + md(rr) + '만</div><span>' + rr.length + '건</span>';
+        if (jj.length >= 3) h += '<span>전세 ' + eok(md(jj)) + ' (' + jj.length + '건)</span>';
+        box.innerHTML = h + '<small>' + c.sub + ' · 가까운 동</small>';
         wrapDiv.appendChild(box);
       }
       if (wrapDiv.children.length) dealOv.push(new kakao.maps.CustomOverlay({ position: o.pos, content: wrapDiv, xAnchor: .5, yAnchor: 0, zIndex: 25, map }));

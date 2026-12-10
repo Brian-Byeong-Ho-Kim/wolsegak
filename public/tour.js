@@ -17,6 +17,7 @@
     '#wtour .skip{background:transparent;color:var(--sub,#6d635c);padding:8px 4px}',
     '#wtour .more{font-size:13px;color:var(--brand-ink,#c2410c)}',
     '.tourBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line,#efe3da);background:#fff;color:var(--sub,#6d635c);font:700 15px/1 var(--font,system-ui,sans-serif);cursor:pointer;vertical-align:middle;flex:none}',
+    '#wnudge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:3900;display:flex;align-items:center;gap:8px;background:#1f1a17;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font:600 14px/1.2 var(--font,system-ui),sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);transition:opacity .4s}#wnudge.out{opacity:0}@media(min-width:1024px){#wnudge{left:24px;transform:none}}#wnudge button{border:0;border-radius:999px;font:inherit;cursor:pointer}#wnudge .go{background:#ff6b3d;color:#fff;padding:7px 14px}#wnudge .no{background:transparent;color:#d6d3d1;padding:6px 8px}',
     '.tourBtn:hover{border-color:var(--brand,#ff6b3d);color:var(--brand,#ff6b3d)}'
   ].join('');
   document.head.appendChild(css);
@@ -27,7 +28,7 @@
 
   function close() {
     if (!cur) return;
-    mark(cur.key);
+    mark(cur.key); mark('any');
     var w = document.getElementById('wtour'); if (w) w.remove();
     removeEventListener('resize', place); removeEventListener('scroll', place, true);
     cur = null;
@@ -79,7 +80,20 @@
   window.WsgTour = {
     define: function (k, steps, anchor) { tours[k] = { steps: steps, anchor: anchor || k }; },
     start: start,
-    auto: function (k, delay) { if (!seen(k) && tours[k]) setTimeout(function () { if (!cur && !seen(k)) start(k); }, delay || 600); },
+    // 처음 방문: 화면을 덮지 않고, 아래에 작은 「사용법 보기」 알림만 한 번 띄운다. 한 번 닫거나 보면 사이트 전체에서 다시 안 뜬다(탭 바꿔도).
+    auto: function (k, delay) {
+      if (seen('any') || !tours[k]) return;
+      setTimeout(function () {
+        if (cur || seen('any') || document.getElementById('wnudge')) return;
+        var n = document.createElement('div'); n.id = 'wnudge'; n.setAttribute('role', 'status');
+        n.innerHTML = '<span>처음이세요? 30초 사용법</span><button type="button" class="go">보기</button><button type="button" class="no" aria-label="닫기">✕</button>';
+        var done = function () { mark('any'); n.remove(); };
+        n.querySelector('.go').onclick = function () { done(); start(k); };
+        n.querySelector('.no').onclick = done;
+        document.body.appendChild(n);
+        setTimeout(function () { if (n.isConnected) { n.classList.add('out'); setTimeout(function () { n.remove(); }, 400); } }, 12000);
+      }, delay || 1500);
+    },
     // 「?」 버튼: 누르면 지금 화면 안내를 다시 보여 준다
     button: function (getKey, label) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tourBtn'; b.textContent = '?';

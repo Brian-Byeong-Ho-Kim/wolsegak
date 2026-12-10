@@ -96,7 +96,7 @@ const head = ({ title, desc, path, extra = '' }) => `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
+<link rel="preconnect" href="https://dapi.kakao.com"><link rel="preconnect" href="https://t1.daumcdn.net"><link rel="dns-prefetch" href="https://map.daumcdn.net"><link rel="preload" as="script" href="https://dapi.kakao.com/v2/maps/sdk.js?appkey=6c67906fb926c31e6e09524a74d819c6&autoload=false&libraries=services"><link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/u/u.css?v=${ASSET_V.css}">
 <script src="/visit.js" defer></script>
 ${extra}
 <script src="/mypage-btn.js?v=3" defer></script></head>
@@ -213,10 +213,11 @@ b.onclick=function(){
 </script>
 ${enough ? `
 <section class="hero">
-  <div class="lab">원룸형 중간 월세 <small>(전용 23㎡ 이하, 보증금 2천만원 이하)</small></div>
+  <div class="lab">${esc(place)} 원룸 중간 월세</div>
   <div class="big">${fmt(s.m)}<small>만원</small></div>
   <div class="desc">절반이 <b>${fmt(s.p25)}~${fmt(s.p75)}만원</b> 사이 · 중간 보증금 ${won(s.dep)} · 거래 ${s.n.toLocaleString()}건${s.rank ? ` · 전국 ${ranked.length}개 시군구 중 <b>${s.rank}번째로 비쌈</b>` : ''}</div>
   ${s.yoy ? `<div class="yoy">${s.yoy.now > s.yoy.last ? '▲' : s.yoy.now < s.yoy.last ? '▼' : '='} ${esc(yoyText(s.yoy))} <small>(작년 ${fmt(s.yoy.last)} → 올해 ${fmt(s.yoy.now)}만원)</small></div>` : ''}
+  <div class="basis">기준: 원룸형 = 아파트를 뺀 전용 23㎡(7평) 이하 · 보증금 2천만원 이하 · 신규 계약(갱신 제외) · 최근 12개월 · ${esc(place)} 전체. 판정 화면의 '원룸 중간'도 같은 기준이에요.</div>
 </section>
 <a class="cta" href="/#${esc(hash)}"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(place)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
@@ -283,7 +284,7 @@ const listHtml = head({
 <div id="umapWrap"><div id="umap" role="application" aria-label="전국 대학 지도"></div>
 <div class="legend ulegend"><span><i style="background:#16a34a"></i>35만 미만</span><span><i style="background:#2563eb"></i>35~45만</span><span><i style="background:#d97706"></i>45~55만</span><span><i style="background:#dc2626"></i>55만 이상</span><span><i style="background:#78716c"></i>거래 적음</span></div>
 <p class="hint" id="umapHint">지도의 동그라미를 누르면 학교 정보가 뜨고, 아래 목록에 마우스를 올리면 지도가 그 학교로 이동해요. 동그라미 색은 원룸 중간 월세예요.</p></div>
-${sidoOrder.map(k => `<section class="card sido"><h2>${esc(k)} <small>${bySido.get(k).length}곳</small></h2><div class="links">${bySido.get(k).map(p => `<a href="${p.path}" data-n="${esc([p.full, ...(p.u.a || [])].join(' '))}" data-k="${esc(p.u.name + '|' + p.u.campus)}" data-s="${esc(p.u.sgg)}" data-addr="${esc(p.u.addr)}"${p.s.n >= 15 ? ` data-m="${Math.round(p.s.m)}"` : ''}>${esc(p.full)}${p.s.n >= 15 ? ` <small>${fmt(p.s.m)}만</small>` : ''}</a>`).join('')}</div></section>`).join('')}
+${sidoOrder.map(k => `<section class="card sido"><h2>${esc(k)}${/전남광주/.test(k) ? ' <small style="font-weight:500">(옛 광주·전남)</small>' : ''} <small>${bySido.get(k).length}곳</small></h2><div class="links">${bySido.get(k).map(p => `<a href="${p.path}" data-n="${esc([p.full, ...(p.u.a || [])].join(' '))}" data-k="${esc(p.u.name + '|' + p.u.campus)}" data-s="${esc(p.u.sgg)}" data-addr="${esc(p.u.addr)}"${p.s.n >= 15 ? ` data-m="${Math.round(p.s.m)}"` : ''}>${esc(p.full)}${p.s.n >= 15 ? ` <small>${fmt(p.s.m)}만</small>` : ''}</a>`).join('')}</div></section>`).join('')}
 <div class="two">
 <section class="card"><h2><i class="ic ic-money" aria-hidden="true"></i> 원룸 월세 비싼 곳 TOP 10</h2><table>${top.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
 <section class="card"><h2><i class="ic ic-coin" aria-hidden="true"></i> 원룸 월세 싼 곳 TOP 10</h2><table>${low.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>

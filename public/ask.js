@@ -11,7 +11,7 @@
 #askSheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line)}
 #askSheet header b{flex:1;font-size:16px}
 #askSheet header button{border:0;background:var(--soft);border-radius:999px;width:34px;height:34px;font-size:18px;cursor:pointer;color:var(--sub)}
-#askLog{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#askLog{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 22px;display:flex;flex-direction:column;gap:10px}
 .am{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-line;word-break:keep-all}
 .am.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
 .am.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
@@ -61,6 +61,9 @@
   } else document.body.appendChild(sheet);
 
   const Q = s => document.querySelector(s), log = Q('#askLog'), chipsEl = Q('#askChips'), input = Q('#askIn');
+  // 빠른 답변 버튼이 생기거나 바뀌면 대화창 높이가 줄어 마지막 말풍선이 가려진다 → 그때마다 맨 아래로 붙인다
+  const stick = () => requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  try { new MutationObserver(stick).observe(chipsEl, { childList: true }); if (window.ResizeObserver) new ResizeObserver(stick).observe(log); } catch (e) {}
   let step = null, gen = 0;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const nrm = s => s.replace(/[\s()]/g, '').replace(/대학교|대학/g, '대').toLowerCase();
@@ -201,7 +204,7 @@
       return;
     }
     const V = Q('#verdict'), badge = Q('#verdict .vbadge'), desc = (Q('#verdict .desc') || {}).textContent || '';
-    const tiles = [...document.querySelectorAll('#sumTiles .stat')].map(s => (s.querySelector('span') || {}).textContent + ': ' + (s.querySelector('b') || {}).textContent);
+    const tiles = [...document.querySelectorAll('#sumTiles .stat')].map(s => { const e = s.querySelector('em'); return (s.querySelector('span') || {}).textContent + ': ' + (s.querySelector('b') || {}).textContent + (e ? ' (' + e.textContent + ')' : ''); });
     const d = document.createElement('div'); d.className = 'am res';
     const color = getComputedStyle(V).getPropertyValue('--vc') || '#78716c';
     d.innerHTML = '<span class="vb"></span><b class="big"></b><div class="dx"></div><div class="tl" style="margin-top:6px;opacity:.85;font-size:14px"></div><div class="acts"><button type="button" class="p">결과 자세히 보기</button><button type="button" class="s">다른 방 물어보기</button></div>';

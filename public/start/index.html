@@ -24,7 +24,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
 .top b{font-size:18px}.top small{display:block;color:var(--sub);font-size:12px;margin-top:1px}
 .top .sp{flex:1}
 .top a{font-size:13px;font-weight:700;text-decoration:none;color:var(--brand-ink);background:var(--soft);border-radius:999px;padding:7px 12px;white-space:nowrap}
-#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+#log{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 22px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .am{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-line;word-break:keep-all}
 .am.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
 .am.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
@@ -39,6 +39,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
 #form button{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;border-radius:12px;padding:0 16px;cursor:pointer}
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.top .hr a.pcv,.hr a.pcv{font-size:11px;font-weight:500;color:var(--sub);background:none;border:0;padding:0;box-shadow:none;text-decoration:underline;min-height:0}
 .foot{padding:0 16px 6px;font-size:11.5px;color:var(--sub);text-align:center}
+.valhero{margin:0;padding:12px 14px;border-radius:14px;background:#fff4ec;border:1.5px solid #ffd3bd}.valhero b{display:block;font-size:17px;line-height:1.35;color:#1f1a17;letter-spacing:-.2px}.valhero p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#57534e}.valhero em{font-style:normal;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;color:#fff;white-space:nowrap}.valhero .g{background:#16a34a}.valhero .o{background:#2563eb}.valhero .r{background:#dc2626}
 </style></head>
 <body class="ds">
 <header class="top">
@@ -47,6 +48,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   <span class="sp"></span>
   <div class="hr"><a href="/?from=start">링크로 판정 · 지도</a><a class="pcv" href="/?view=pc">PC 버전 보기</a></div>
 </header>
+<div style="padding:10px 16px 0"><section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>학교·동네와 보증금·월세만 넣으면, 국토교통부에 신고된 최근 12개월 실제 계약과 비교해 <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em>으로 바로 판정해요.</p></section></div>
 <main id="log" aria-live="polite"></main>
 <div id="chips"></div>
 <form id="form" autocomplete="off"><input id="in" enterkeyhint="send" placeholder="" aria-label="답 입력"><button type="submit">보내기</button></form>
@@ -55,13 +57,15 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var log = $('#log'), chipsEl = $('#chips'), input = $('#in'), form = $('#form');
+  var stick = function () { requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; }); };
+  try { new MutationObserver(stick).observe(chipsEl, { childList: true }); if (window.ResizeObserver) new ResizeObserver(stick).observe(log); } catch (e) {}
   var INDEX = null, step = null, gen = 0, quiet = true;
   var A = { u: '', s: '', d: '', m: 'wolse', dep: 0, rent: 0, a: 0 };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var nrm = function (s) { return String(s).replace(/[\s()]/g, '').replace(/대학교|대학/g, '대').toLowerCase(); };
   var shortSgg = function (n) { return n.replace(/^(\S+?)(특별시|광역시|특별자치시|특별자치도|도)\s*/, '$1 '); };
 
-  function say(text, who) { var d = document.createElement('div'); d.className = 'am ' + (who || 'bot'); d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function say(text, who) { if (who === 'me') { var vh = document.querySelector('.valhero'); if (vh) vh.parentNode.remove(); } var d = document.createElement('div'); d.className = 'am ' + (who || 'bot'); d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   async function bot(text) { var g = gen; await wait(250); if (g !== gen) return; return say(text, 'bot'); }
   function chips(list) {
     chipsEl.innerHTML = '';
@@ -94,7 +98,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   // ===== 질문 =====
   async function start() {
     step = 'where';
-    await bot('안녕하세요! 몇 가지만 물어보고, 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.');
+    await bot('안녕하세요! 3가지만 물어볼게요. 답하면 같은 동네 실제 계약과 비교해 바로 판정해 드려요.');
     await askWhere();
   }
   async function askWhere() {
