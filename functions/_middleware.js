@@ -36,7 +36,7 @@ export async function onRequest(ctx) {
     const pc = url.searchParams.get('view') === 'pc';
     return new Response(null, { status: 302, headers: {
       location: '/',
-      'set-cookie': pc ? 'wsg_view=pc; Path=/; Max-Age=31536000; SameSite=Lax; Secure' : 'wsg_view=; Path=/; Max-Age=0; SameSite=Lax; Secure',
+      'set-cookie': pc ? 'wsg_view=pc; Path=/; Max-Age=1800; SameSite=Lax; Secure' : 'wsg_view=; Path=/; Max-Age=0; SameSite=Lax; Secure',
       'cache-control': 'no-store',
     } });
   }
