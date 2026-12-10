@@ -77,11 +77,18 @@ li:last-child{border-bottom:0}
   var s, idx;
   try {
     var r = await Promise.all([
-      fetch('/api/visits', { cache: 'no-store' }).then(function (x) { if (!x.ok) throw 0; return x.json(); }),
+      fetch('/api/visits', { cache: 'no-store', credentials: 'same-origin' }).then(async function (x) { if (!x.ok) { var j = await x.json().catch(function () { return {}; }); throw { code: j.code || '', you: j.you }; } return x.json(); }),
       fetch('/data/index.json').then(function (x) { return x.json(); }).catch(function () { return { sgg: [] }; }),
     ]);
     s = r[0]; idx = r[1];
-  } catch (e) { $('msg').textContent = '통계를 불러오지 못했어요. Cloudflare Pages에 D1 데이터베이스(변수 이름 STATS_DB)를 연결해야 해요.'; return; }
+  } catch (e) {
+    var m = $('msg'), code = e && e.code; if ($('skipCard')) $('skipCard').hidden = true;
+    if (code === 'login') m.innerHTML = '방문 통계는 관리자만 볼 수 있어요. 관리자 계정으로 로그인해 주세요.<br><br><a href="/api/auth/kakao?next=%2Fstats%2F">카카오로 로그인</a> · <a href="/?login=1&next=%2Fstats%2F">이메일로 로그인</a>';
+    else if (code === 'forbidden') m.textContent = '방문 통계는 관리자만 볼 수 있어요. 지금 로그인한 계정(' + (e.you || '이메일 없음') + ')은 관리자로 등록돼 있지 않아요.';
+    else if (code === 'no_admin') m.textContent = '관리자 이메일(ADMIN_EMAILS)이 설정되지 않았어요.';
+    else m.textContent = '통계를 불러오지 못했어요.';
+    return;
+  }
   $('msg').hidden = true; $('body').hidden = false;
   $('kpis').innerHTML = [['오늘', s.today], ['어제', s.yesterday], ['최근 7일', s.d7], ['최근 30일', s.d30], ['전체', s.all]].map(function (c) {
     return '<div class="kpi"><span>' + c[0] + '</span><b>' + fmt(c[1].views) + '</b><em>방문자 ' + fmt(c[1].uniques) + '</em></div>';

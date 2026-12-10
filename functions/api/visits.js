@@ -1,3 +1,4 @@
+import { requireAdmin } from '../../lib/auth.js';
 // 방문 통계 API (Cloudflare Pages Functions + D1)
 // 필요한 설정: Pages 프로젝트 → Settings → Bindings → D1 database, 변수 이름 STATS_DB
 // 개인 정보는 저장하지 않는다: 날짜(한국 시간)·조회수·방문자 수·검증 횟수(지역 코드와 월세/전세)만 센다.
@@ -52,9 +53,10 @@ export async function onRequestPost({ request, env }) {
   return new Response(null, { status: 204 });
 }
 
-export async function onRequestGet({ env }) {
-  const d = await db(env);
-  if (!d) return json({ error: 'not configured' }, 503);
+// 통계 보기(GET)는 관리자만. 방문 기록(POST)은 그대로 누구나.
+export async function onRequestGet({ request, env }) {
+  const { d, err } = await requireAdmin(request, env);
+  if (err) return err;
   const sum = async (from, to) => {
     const r = await d.prepare("SELECT COALESCE(SUM(views),0) v, COALESCE(SUM(uniques),0) u FROM wsg_visits WHERE path = '*' AND day >= ? AND day <= ?").bind(from, to).first();
     return { views: r.v, uniques: r.u };
