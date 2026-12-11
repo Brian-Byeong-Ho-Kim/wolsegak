@@ -255,7 +255,9 @@ function render() {
   if (near >= 0 && far > near) {
     var diff = ok[near] - ok[far];
     sv.classList.remove('hide'); sv.classList.toggle('flat', !(diff > 0));
-    if (V.unit === 'rent') sv.innerHTML = diff >= 1 ? '역에서 <b>' + RW[far].replace('걸어서 ', '') + '</b> 거리로 가면 ' + RN[near] + '보다 <b>월 ' + Math.round(diff) + '만원</b>, 1년이면 <b>약 ' + Math.round(diff * 12) + '만원</b> 싸요.' : '이 역은 역에서 가깝든 멀든 ' + V.name + ' 중간값 차이가 거의 없어요. 멀리 가도 크게 싸지지 않아요.';
+    if (V.unit === 'rent') sv.innerHTML = diff >= 1.5 ? '역에서 <b>' + RW[far].replace('걸어서 ', '') + '</b> 거리로 가면 ' + RN[near] + '보다 <b>월 ' + Math.round(diff) + '만원</b>, 1년이면 <b>약 ' + Math.round(diff * 12) + '만원</b> 싸요.'
+      : diff <= -1.5 ? '이 역은 오히려 역에서 먼 쪽(' + RN[far] + ')이 ' + RN[near] + '보다 <b>월 ' + Math.round(-diff) + '만원</b> 비싸요. 역에서 멀다고 싸지지 않는 곳이에요.'
+      : '이 역은 역에서 가깝든 멀든 ' + V.name + ' 중간값 차이가 거의 없어요. 멀리 가도 크게 싸지지 않아요.';
     else sv.innerHTML = diff >= 500 ? '역에서 <b>' + RW[far].replace('걸어서 ', '') + '</b> 거리로 가면 ' + RN[near] + '보다 전세금이 <b>약 ' + eok(diff) + '원</b> 낮아요.' : '이 역은 거리에 따른 ' + V.name + ' 차이가 크지 않아요.';
   } else { sv.classList.add('hide'); }
   $('#basis').innerHTML = '기준: ' + V.basis + ', 신규 계약(갱신 제외), 최근 12개월 국토교통부 신고분. 거리는 역 출입구가 아니라 역 위치에서 잰 <b>직선거리</b>이고, 걸리는 시간은 대략이에요. 위치를 알 수 있는 <b>연립·다세대·오피스텔</b> 거래만 거리별로 나눴어요(단독·다가구는 아래 동네별 표). 지도에 찍은 건물 위치는 볼 때만 찾고 저장하지 않아요.';

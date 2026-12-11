@@ -104,8 +104,8 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   async function askWhere() {
     step = 'where';
     await bot('어느 학교나 동네 근처예요?');
-    chips([{ label: '매물 링크가 있어요 →', href: '/?from=start', alt: true }]);
-    ask('학교 이름 또는 동네 (예: 성균관대, 신림동)');
+    chips([{ label: '매물 링크가 있어요 →', href: '/?from=start', alt: true }, { label: '🚇 역 주변 시세 보기 →', href: '/station/', alt: true }]);
+    ask('학교, 동네 또는 역 (예: 성균관대, 신림동, 신림역)');
   }
   function pick(u, code, dong) {
     A.u = u || ''; A.s = code; A.d = dong || '';
@@ -116,6 +116,13 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   async function where(text) {
     if (!INDEX) { await bot('데이터를 불러오는 중이에요. 잠시 뒤 다시 적어 주세요.'); return; }
     var v = nrm(text);
+    // 역 이름이면: 역 주변 거리별 시세로 안내하고, 판정은 동 이름으로 이어 간다
+    if (/역$/.test(text.trim()) && text.trim().length >= 2) {
+      var st = text.trim();
+      await bot(st + ' 주변은 역에서 걸어서 5분·10분·15분 거리별 시세로 볼 수 있어요. 이 방이 적정한지 판정하려면 동 이름(예: 신림동)을 적어 주세요.');
+      chips([{ label: '🚇 ' + st + ' 주변 시세 보기 →', href: '/station/?q=' + encodeURIComponent(st) }]);
+      return;
+    }
     var hit = function (u) { return nrm(u.name).indexOf(v) >= 0 || (u.a || []).some(function (a) { return nrm(a).indexOf(v) >= 0; }); };
     var exact = function (u) { return nrm(u.name) === v || nrm(u.name).indexOf(v) === 0 || (u.a || []).some(function (a) { return nrm(a) === v; }); };
     var list = v.length >= 2 ? INDEX.univ.filter(hit).sort(function (x, y) { return exact(y) - exact(x); }) : [];
@@ -140,7 +147,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
       chips(cand.map(function (g) { return { label: shortSgg(g.name) + (dongTok ? ' ' + dongTok : ''), run: function () { pick('', g.code, dongTok); } }; }));
       return;
     }
-    await bot('그곳을 찾지 못했어요. "성균관대"처럼 학교 이름이나 "관악구 신림동"처럼 구·동 이름으로 다시 적어 주세요.');
+    await bot('그곳을 찾지 못했어요. "성균관대"처럼 학교 이름이나 "관악구 신림동"처럼 구·동 이름으로 다시 적어 주세요. 역 주변 시세는 "신림역"처럼 역 이름을 적으면 돼요.');
   }
   async function askDep() {
     step = 'dep';
