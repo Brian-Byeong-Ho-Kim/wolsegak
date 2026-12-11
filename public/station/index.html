@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역 주변 월세 시세 — 역에서 몇 분 더 걸으면 얼마나 싸질까 | 월세각</title>
+<meta name="description" content="지하철역을 고르면 역에서 걸어서 5분·10분·15분 거리의 원룸·투룸 월세와 전세 실거래 중간값을 비교해 드려요. 국토교통부 전월세 실거래 기준.">
+<link rel="canonical" href="https://wolsegak.com/station/">
+<meta property="og:title" content="역 주변 월세 시세 | 월세각">
+<meta property="og:description" content="역에서 5분·10분·15분, 걸어가는 거리별로 월세가 얼마나 다른지 실거래로 확인하세요.">
+<meta property="og:image" content="https://wolsegak.com/og/default.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://dapi.kakao.com"><link rel="preconnect" href="https://t1.daumcdn.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/ds.css?v=2">
+<style>
+:root{--bg:#fff8f3;--card:#fff;--ink:#1f1a17;--sub:#6d635c;--line:#efe3da;--soft:#fff1e8;--brand:#ff6b3d;--brand-ink:#c2410c;--r:18px;--r1:#e11d48;--r2:#f59e0b;--r3:#2563eb}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body{line-height:1.55}
+a{color:var(--brand-ink)}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px 80px}
+header{padding:24px 0 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);display:grid;place-items:center;flex:none}
+.brand{flex:1;min-width:120px}.brand p{margin:0;color:var(--sub);font-size:14px}
+header h1{font-size:24px;margin:0;letter-spacing:-.02em}
+.topr{display:flex;gap:6px;align-items:center;margin-left:auto}
+header a.nav{font-size:13px;font-weight:600;text-decoration:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--ink);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0}
+.card h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
+.lead{margin:6px 0 0;color:var(--sub);font-size:15px}
+.srch{display:flex;gap:8px}
+input{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none;min-width:0;width:100%}
+input:focus{border-color:var(--brand)}
+.btn{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.ex{margin:10px 0 0;font-size:13px;color:var(--sub)}.ex button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;margin:2px 2px 0 0;cursor:pointer;color:var(--ink)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.picks button{font:inherit;font-size:14px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;cursor:pointer}.picks button small{display:block;color:var(--sub);font-size:12px}
+.msg{margin:10px 0 0;font-size:14px;color:var(--sub)}
+.hide{display:none!important}
+.st-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.st-h h2{font-size:21px;margin:0}.st-h span{color:var(--sub);font-size:13px}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.views button{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}.views button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ring{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff;position:relative}
+.ring:before{content:"";position:absolute;left:12px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ring .t{font-size:13px;color:var(--sub);padding-left:16px;display:block;line-height:1.35}.ring b{display:block;font-size:24px;letter-spacing:-.02em;margin-top:6px}.ring em{font-style:normal;font-size:12px;color:var(--sub)}
+.ring.r1{--c:var(--r1)}.ring.r2{--c:var(--r2)}.ring.r3{--c:var(--r3)}
+.save{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:15px}.save.flat{background:var(--soft);border-color:#ffd3bd}
+#smapWrap{position:relative;margin-top:14px}
+#smap{width:100%;height:380px;border-radius:14px;overflow:hidden;background:#eceff1}
+.prog{position:absolute;left:10px;top:10px;z-index:5;background:rgba(31,26,23,.85);color:#fff;font-size:13px;padding:6px 10px;border-radius:10px;pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.bdot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer}
+.stmk{background:#1f1a17;color:#fff;font-weight:700;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)}
+.bpop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 10px 24px -10px rgba(0,0,0,.35);max-width:260px;position:relative}
+.bpop b{display:block;font-size:14px}.bpop .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:16px;cursor:pointer;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--sub);font-weight:600}
+.basis{font-size:12.5px;color:var(--sub);line-height:1.6;margin:12px 0 0}
+footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
+@media (max-width:560px){.rings{gap:6px}.ring{padding:10px 8px}.ring b{font-size:19px}.ring .t{font-size:11.5px;padding-left:14px}.ring:before{left:8px;width:8px;height:8px}#smap{height:320px}header h1{font-size:21px}}
+</style>
+<script src="/mypage-btn.js?v=3" defer></script><script src="/visit.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="/" aria-label="홈으로"><svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="brand"><h1>역 주변 시세</h1><p>역에서 몇 분 더 걸으면 얼마나 싸질까</p></div>
+  <nav class="topr" aria-label="페이지 이동"><a class="nav" href="/u/">학교별</a><a class="nav" href="/">홈</a></nav>
+</header>
+
+<section class="card">
+  <form class="srch" id="f"><input id="q" placeholder="역 이름 (예: 신림역)" autocomplete="off" enterkeyhint="search" aria-label="역 이름"><button class="btn" type="submit">시세 보기</button></form>
+  <p class="ex">예시 <button type="button" data-q="신림역">신림역</button><button type="button" data-q="강남역">강남역</button><button type="button" data-q="회기역">회기역</button><button type="button" data-q="서울대입구역">서울대입구역</button><button type="button" data-q="수원역">수원역</button></p>
+  <div class="picks hide" id="picks"></div>
+  <p class="msg" id="msg">역을 고르면 역에서 걸어서 5분·10분·15분 거리의 실거래 월세를 비교해 드려요.</p>
+</section>
+
+<section class="card hide" id="res">
+  <div class="st-h"><h2 id="stName"></h2><span id="stLines"></span></div>
+  <div class="views" id="views" role="group" aria-label="볼 집 크기">
+    <button type="button" data-v="one" aria-pressed="true">원룸형 월세</button>
+    <button type="button" data-v="two" aria-pressed="false">투룸형 월세</button>
+    <button type="button" data-v="jeon" aria-pressed="false">소형 전세</button>
+  </div>
+  <div class="rings" id="rings"></div>
+  <div class="save hide" id="save"></div>
+  <div id="smapWrap"><div id="smap"></div><div class="prog" id="prog">지도 불러오는 중…</div></div>
+  <div class="legend"><span><i style="background:var(--r1)"></i>직선 300m 안</span><span><i style="background:var(--r2)"></i>300~650m</span><span><i style="background:var(--r3)"></i>650m~1km</span><span>점을 누르면 그 건물의 거래가 보여요</span></div>
+  <p class="basis" id="basis"></p>
+</section>
+
+<section class="card hide" id="dongCard">
+  <h2>역 주변 동네별 시세 <small style="font-weight:500;color:var(--sub);font-size:13px">단독·다가구 포함</small></h2>
+  <p class="lead" style="font-size:13.5px;margin:0">단독·다가구는 주소가 공개되지 않아 건물 위치를 알 수 없어요. 그래서 역 1km 안에 걸친 동네(법정동) 전체의 거래로 따로 보여 드려요.</p>
+  <table><thead><tr><th>동네</th><th>역에서</th><th id="dongCol">원룸형 월세 중간</th><th>거래</th></tr></thead><tbody id="dongs"></tbody></table>
+</section>
+
+<footer><a href="/">이 방 월세 판정하기</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+var KEY = '6c67906fb926c31e6e09524a74d819c6';
+var $ = function (s) { return document.querySelector(s); };
+var R = [300, 650, 1000];                       // 직선거리 경계(m): 걸어서 약 5분·10분·15분
+var RN = ['직선 300m 안', '300~650m', '650m~1km'], RW = ['걸어서 약 5분', '약 5~10분', '약 10~15분'];
+var RC = ['#e11d48', '#f59e0b', '#2563eb'];
+// 보기별 기준 (학교 페이지와 같은 원룸형 정의: 아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약)
+var VIEW = {
+  one:  { name: '원룸형 월세', col: '원룸형 월세 중간', f: function (r) { return r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !== 2; }, val: function (r) { return r[4]; }, unit: 'rent', basis: '원룸형 = 아파트를 뺀 전용 23㎡(7평) 이하, 보증금 2천만원 이하 월세' },
+  two:  { name: '투룸형 월세', col: '투룸형 월세 중간', f: function (r) { return r[0] !== 3 && r[2] > 23 && r[2] <= 60 && r[4] > 0 && r[3] <= 5000 && r[8] !== 2; }, val: function (r) { return r[4]; }, unit: 'rent', basis: '투룸형 = 아파트를 뺀 전용 23~60㎡, 보증금 5천만원 이하 월세' },
+  jeon: { name: '소형 전세', col: '소형 전세 중간', f: function (r) { return r[0] !== 3 && r[2] <= 40 && r[4] === 0 && r[8] !== 2; }, val: function (r) { return r[3]; }, unit: 'dep', basis: '소형 전세 = 아파트를 뺀 전용 40㎡ 이하 전세' }
+};
+var view = 'one', st = null, gen = 0;
+var map = null, places, geocoder, overlays = [], circles = [], pop = null, stMk = null;
+var B = [];          // 위치를 찾은 건물: {lat,lng,dist,ring,rows,label}
+var DONG = [];       // 1km 안에 걸친 동네: {sgg,code,name,minD,rows}
+
+function med(a) { if (!a.length) return null; var x = a.slice().sort(function (p, q) { return p - q; }), i = (x.length - 1) / 2; return (x[Math.floor(i)] + x[Math.ceil(i)]) / 2; }
+function eok(m) { m = Math.round(m); return m >= 10000 ? (Math.floor(m / 10000) + '억' + (m % 10000 ? ' ' + (m % 10000).toLocaleString() + '만' : '')) : m.toLocaleString() + '만'; }
+function fmtV(v) { return VIEW[view].unit === 'dep' ? eok(v) + '원' : Math.round(v) + '만원'; }
+function dist(a, b) { var R0 = 6371000, t = Math.PI / 180, dLa = (b.lat - a.lat) * t, dLo = (b.lng - a.lng) * t; var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R0 * Math.asin(Math.sqrt(h)); }
+function ringOf(d) { return d <= R[0] ? 0 : d <= R[1] ? 1 : d <= R[2] ? 2 : -1; }
+function msg(t) { $('#msg').textContent = t; }
+function prog(t) { var p = $('#prog'); if (t) { p.textContent = t; p.classList.remove('hide'); } else p.classList.add('hide'); }
+async function pool(items, fn, n) { var i = 0; async function w() { while (i < items.length) { var k = i++; await fn(items[k], k); } } await Promise.all(Array.from({ length: n }, w)); }
+
+function loadKakao() {
+  return new Promise(function (res, rej) {
+    if (window.kakao && kakao.maps && kakao.maps.Map) return res();
+    var sc = document.createElement('script');
+    sc.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KEY + '&autoload=false&libraries=services';
+    sc.onload = function () { kakao.maps.load(res); }; sc.onerror = rej; document.head.appendChild(sc);
+  });
+}
+var cache = {};
+function getJSON(u) { if (!cache[u]) cache[u] = fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); return cache[u]; }
+function region(lat, lng) { return new Promise(function (res) { geocoder.coord2RegionCode(lng, lat, function (r, s) { res(s === kakao.maps.services.Status.OK ? (r.find(function (x) { return x.region_type === 'B'; }) || null) : null); }); }); }
+function addr(q) { return new Promise(function (res) { geocoder.addressSearch(q, function (r, s) { res(s === kakao.maps.services.Status.OK && r[0] ? { lat: +r[0].y, lng: +r[0].x } : null); }); }); }
+function kw(q, opt) { return new Promise(function (res) { places.keywordSearch(q, function (r, s) { res(s === kakao.maps.services.Status.OK ? r : []); }, opt || {}); }); }
+
+// ── 1) 역 찾기: 카카오 장소 검색(지하철역 분류). 같은 이름·가까운 곳은 한 역으로 묶는다(노선만 다름).
+async function search(q) {
+  q = (q || '').trim(); if (!q) return;
+  if (!/역$/.test(q)) q += '역';
+  $('#q').value = q; msg('역을 찾는 중…'); $('#picks').classList.add('hide');
+  try { await loadKakao(); } catch (e) { msg('지도를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+  places = places || new kakao.maps.services.Places(); geocoder = geocoder || new kakao.maps.services.Geocoder();
+  var r = await kw(q, { category_group_code: 'SW8', size: 15 });
+  var base = q.replace(/역$/, '');
+  var groups = [];
+  r.forEach(function (p) {
+    var nm = p.place_name.split(' ')[0], line = p.place_name.slice(nm.length).trim(), pos = { lat: +p.y, lng: +p.x };
+    var g = groups.find(function (x) { return x.name === nm && dist(x.pos, pos) < 600; });
+    if (g) { if (line && g.lines.indexOf(line) < 0) g.lines.push(line); }
+    else groups.push({ name: nm, lines: line ? [line] : [], pos: pos, addr: (p.road_address_name || p.address_name || '').split(' ').slice(0, 2).join(' ') });
+  });
+  if (!groups.length) { msg('「' + q + '」을(를) 찾지 못했어요. 역 이름을 다시 확인해 주세요.'); return; }
+  var exact = groups.filter(function (g) { return g.name.replace(/역$/, '') === base; });
+  if (exact.length === 1) return pick(exact[0]);
+  var list = exact.length ? exact : groups;
+  if (list.length === 1) return pick(list[0]);
+  var box = $('#picks'); box.innerHTML = '';
+  list.slice(0, 8).forEach(function (g) {
+    var b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = g.name; b.querySelector('small').textContent = g.addr + (g.lines.length ? ' · ' + g.lines.join(', ') : '');
+    b.onclick = function () { pick(g); }; box.appendChild(b);
+  });
+  box.classList.remove('hide'); msg('어느 역인지 골라 주세요.');
+}
+
+// ── 2) 역을 골랐을 때: 1km 안을 촘촘히 찍어 걸친 동네를 알아내고, 그 동네의 실거래를 불러와 건물 위치를 찾는다.
+async function pick(g) {
+  var my = ++gen; st = g; B = []; DONG = [];
+  $('#picks').classList.add('hide'); $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide');
+  $('#stName').textContent = g.name; $('#stLines').textContent = [g.addr].concat(g.lines.length ? [g.lines.join(' · ')] : []).join(' · ');
+  try { history.replaceState(null, '', '/station/?q=' + encodeURIComponent(g.name)); } catch (e) {}
+  document.title = g.name + ' 주변 월세 시세 | 월세각';
+  msg(g.name + ' 주변 실거래를 모으는 중이에요.');
+  drawMap(g); render();
+  prog('주변 동네 확인 중…');
+  // 150m 간격으로 1km 원 안을 찍어 법정동을 확인 (결과는 저장하지 않음)
+  var pts = [], step = 150, dLat = step / 111320, dLng = step / (111320 * Math.cos(g.pos.lat * Math.PI / 180));
+  for (var i = -7; i <= 7; i++) for (var j = -7; j <= 7; j++) { var p = { lat: g.pos.lat + i * dLat, lng: g.pos.lng + j * dLng }; var d = dist(g.pos, p); if (d <= R[2] + 60) pts.push({ p: p, d: d }); }
+  var dm = {};
+  await pool(pts, async function (x) {
+    var rg = await region(x.p.lat, x.p.lng); if (!rg || my !== gen) return;
+    var k = rg.code.slice(0, 5) + '|' + rg.region_3depth_name + (rg.region_4depth_name ? ' ' + rg.region_4depth_name : '');
+    var o = dm[k] || (dm[k] = { sgg: rg.code.slice(0, 5), name: rg.region_3depth_name, name4: rg.region_4depth_name || '', minD: 1e9, n: 0 });
+    o.minD = Math.min(o.minD, x.d); o.n++;
+  }, 10);
+  if (my !== gen) return;
+  var dongs = Object.keys(dm).map(function (k) { return dm[k]; }).sort(function (a, b) { return a.minD - b.minD; });
+  var codes = Array.from(new Set(dongs.map(function (d) { return d.sgg; })));
+  prog('실거래 불러오는 중…');
+  var sg = {}, ad = {};
+  await Promise.all(codes.map(async function (c) { sg[c] = await getJSON('/data/sgg/' + c + '.json'); ad[c] = await getJSON('/data/addr/' + c + '.json'); }));
+  if (my !== gen) return;
+  // 동네별 거래(단독·다가구 포함): 시군구 자료에서 동 이름으로 찾는다
+  var findIdx = function (arr, d) { if (!arr) return -1; var a = arr.indexOf(d.name); if (a < 0 && d.name4) a = arr.indexOf(d.name + ' ' + d.name4); if (a < 0 && d.name4) a = arr.indexOf(d.name4); return a; };
+  dongs.forEach(function (d) {
+    var s = sg[d.sgg]; var i = findIdx(s && s.dongs, d);
+    d.rows = i < 0 ? [] : s.rows.filter(function (r) { return r[1] === i; });
+    d.label = d.name4 ? d.name + ' ' + d.name4 : d.name;
+    d.sggName = s ? s.name.split(' ').slice(-1)[0] : '';
+  });
+  DONG = dongs.filter(function (d) { return d.rows.length; });
+  // 위치를 찾을 건물: 주소가 공개되는 연립·다세대·오피스텔(아파트 제외), 전용 60㎡ 이하. 가까운 동네부터.
+  var blds = [], seen = {};
+  dongs.forEach(function (d) {
+    var a = ad[d.sgg]; var i = findIdx(a && a.dongs, d); if (i < 0) return;
+    a.rows.forEach(function (r) {
+      if (r[1] !== i || r[0] === 3 || r[2] > 60 || !r[9]) return;
+      var k = d.sgg + '|' + i + '|' + r[9];
+      if (!seen[k]) { seen[k] = { q: a.name + ' ' + d.label + ' ' + r[9], nm: a.names[r[10]] || '', rows: [], dongLabel: d.label, order: d.minD }; blds.push(seen[k]); }
+      seen[k].rows.push(r);
+    });
+  });
+  blds.sort(function (a, b) { return a.order - b.order; });
+  if (blds.length > 1800) blds = blds.slice(0, 1800);
+  $('#dongCard').classList.remove('hide'); renderDongs();
+  var done = 0, last = 0;
+  prog('건물 위치 찾는 중 0/' + blds.length);
+  await pool(blds, async function (b) {
+    if (my !== gen) return;
+    var c = await addr(b.q);
+    if (!c && b.nm && !/^\(/.test(b.nm)) { var k = await kw(b.dongLabel + ' ' + b.nm); if (k[0]) c = { lat: +k[0].y, lng: +k[0].x }; }
+    done++;
+    if (c && my === gen) { var d = dist(g.pos, c), rg = ringOf(d); if (rg >= 0) { b.lat = c.lat; b.lng = c.lng; b.dist = d; b.ring = rg; B.push(b); addDot(b); } }
+    if (my === gen && (done - last >= 40 || done === blds.length)) { last = done; prog('건물 위치 찾는 중 ' + done + '/' + blds.length); render(); }
+  }, 10);
+  if (my !== gen) return;
+  prog(''); render();
+  msg(g.name + ' 주변 실거래를 비교했어요. 위 버튼으로 집 크기를 바꿔 보세요.');
+}
+
+// ── 3) 화면 그리기
+function stats() {
+  var f = VIEW[view].f, v = VIEW[view].val, rs = [[], [], []];
+  B.forEach(function (b) { b.rows.forEach(function (r) { if (f(r)) rs[b.ring].push(v(r)); }); });
+  return rs;
+}
+function render() {
+  if (!st) return;
+  var rs = stats(), V = VIEW[view];
+  $('#rings').innerHTML = rs.map(function (a, i) {
+    var m = a.length >= 5 ? fmtV(med(a)) : (a.length ? '거래 적음' : '–');
+    return '<div class="ring r' + (i + 1) + '"><span class="t">' + RN[i] + '<br>' + RW[i] + '</span><b>' + m + '</b><em>' + a.length.toLocaleString() + '건</em></div>';
+  }).join('');
+  // 가까운 곳 vs 먼 곳 차이
+  var ok = rs.map(function (a) { return a.length >= 5 ? med(a) : null; });
+  var near = ok[0] != null ? 0 : ok[1] != null ? 1 : -1, far = ok[2] != null ? 2 : ok[1] != null ? 1 : -1, sv = $('#save');
+  if (near >= 0 && far > near) {
+    var diff = ok[near] - ok[far];
+    sv.classList.remove('hide'); sv.classList.toggle('flat', !(diff > 0));
+    if (V.unit === 'rent') sv.innerHTML = diff >= 1 ? '역에서 <b>' + RW[far].replace('걸어서 ', '') + '</b> 거리로 가면 ' + RN[near] + '보다 <b>월 ' + Math.round(diff) + '만원</b>, 1년이면 <b>약 ' + Math.round(diff * 12) + '만원</b> 싸요.' : '이 역은 역에서 가깝든 멀든 ' + V.name + ' 중간값 차이가 거의 없어요. 멀리 가도 크게 싸지지 않아요.';
+    else sv.innerHTML = diff >= 500 ? '역에서 <b>' + RW[far].replace('걸어서 ', '') + '</b> 거리로 가면 ' + RN[near] + '보다 전세금이 <b>약 ' + eok(diff) + '원</b> 낮아요.' : '이 역은 거리에 따른 ' + V.name + ' 차이가 크지 않아요.';
+  } else { sv.classList.add('hide'); }
+  $('#basis').innerHTML = '기준: ' + V.basis + ', 신규 계약(갱신 제외), 최근 12개월 국토교통부 신고분. 거리는 역 출입구가 아니라 역 위치에서 잰 <b>직선거리</b>이고, 걸리는 시간은 대략이에요. 위치를 알 수 있는 <b>연립·다세대·오피스텔</b> 거래만 거리별로 나눴어요(단독·다가구는 아래 동네별 표). 지도에 찍은 건물 위치는 볼 때만 찾고 저장하지 않아요.';
+  $('#dongCol').textContent = V.col; renderDongs();
+  overlays.forEach(function (o) { var b = o.__b, n = b.rows.filter(V.f).length; o.__el.style.opacity = n ? 1 : .25; });
+}
+function renderDongs() {
+  var V = VIEW[view];
+  $('#dongs').innerHTML = DONG.map(function (d) {
+    var a = d.rows.filter(V.f).map(V.val);
+    var m = a.length >= 5 ? fmtV(med(a)) : (a.length ? '거래 적음' : '–');
+    var w = d.minD < 80 ? '역 바로 앞' : '약 ' + (Math.round(d.minD / 50) * 50) + 'm';
+    return '<tr><td>' + d.label + ' <small style="color:var(--sub)">' + d.sggName + '</small></td><td>' + w + '</td><td><b>' + m + '</b></td><td>' + a.length.toLocaleString() + '건</td></tr>';
+  }).join('') || '<tr><td colspan="4">이 주변 동네의 거래 자료가 없어요.</td></tr>';
+}
+function drawMap(g) {
+  var LL = function (a, b) { return new kakao.maps.LatLng(a, b); };
+  if (!map) {
+    map = new kakao.maps.Map($('#smap'), { center: LL(g.pos.lat, g.pos.lng), level: 5 });
+    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    kakao.maps.event.addListener(map, 'click', function () { if (pop) { pop.setMap(null); pop = null; } });
+  }
+  overlays.forEach(function (o) { o.setMap(null); }); overlays = []; circles.forEach(function (c) { c.setMap(null); }); circles = [];
+  if (pop) { pop.setMap(null); pop = null; } if (stMk) stMk.setMap(null);
+  map.setCenter(LL(g.pos.lat, g.pos.lng)); map.setLevel(5);
+  R.slice().reverse().forEach(function (r, i) {
+    var c = new kakao.maps.Circle({ center: LL(g.pos.lat, g.pos.lng), radius: r, strokeWeight: 2, strokeColor: RC[2 - i], strokeOpacity: .8, strokeStyle: 'dash', fillColor: RC[2 - i], fillOpacity: .04 });
+    c.setMap(map); circles.push(c);
+  });
+  var el = document.createElement('div'); el.className = 'stmk'; el.textContent = '🚇 ' + g.name;
+  stMk = new kakao.maps.CustomOverlay({ position: LL(g.pos.lat, g.pos.lng), content: el, yAnchor: 1.4, zIndex: 6 }); stMk.setMap(map);
+}
+function addDot(b) {
+  var el = document.createElement('div'); el.className = 'bdot'; el.style.background = RC[b.ring]; el.title = b.dongLabel;
+  var o = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(b.lat, b.lng), content: el, zIndex: 3 });
+  o.__b = b; o.__el = el; o.setMap(map); overlays.push(o);
+  el.addEventListener('click', function (e) { e.stopPropagation(); showPop(b); });
+  var n = b.rows.filter(VIEW[view].f).length; el.style.opacity = n ? 1 : .25;
+}
+function showPop(b) {
+  if (pop) pop.setMap(null);
+  var KT = ['단독·다가구', '연립·다세대', '오피스텔', '아파트'];
+  var rows = b.rows.slice().sort(function (x, y) { return y[7] - x[7]; }).slice(0, 8);
+  var el = document.createElement('div'); el.className = 'bpop';
+  el.innerHTML = '<button class="x" aria-label="닫기">×</button><b></b><div style="color:var(--sub);font-size:12px;margin-bottom:4px">' + RN[b.ring] + ' · 역에서 직선 ' + Math.round(b.dist / 10) * 10 + 'm</div>' +
+    rows.map(function (r) { var d = String(r[7]); return '<div>' + KT[r[0]] + ' ' + r[2] + '㎡ · ' + (r[4] > 0 ? '월세 ' + eok(r[3]) + '/' + r[4] + '만' : '전세 ' + eok(r[3])) + (r[8] === 2 ? ' (갱신)' : '') + ' <span style="color:var(--sub)">' + '20' + d.slice(0, 2) + '.' + d.slice(2, 4) + '</span></div>'; }).join('') +
+    (b.rows.length > 8 ? '<div style="color:var(--sub)">외 ' + (b.rows.length - 8) + '건</div>' : '');
+  el.querySelector('b').textContent = (b.nm && !/^\(/.test(b.nm) ? b.nm + ' · ' : '') + b.dongLabel + ' ' + b.q.split(' ').pop();
+  el.querySelector('.x').onclick = function () { pop.setMap(null); pop = null; };
+  el.addEventListener('click', function (e) { e.stopPropagation(); });
+  pop = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(b.lat, b.lng), content: el, yAnchor: 1.12, zIndex: 9 }); pop.setMap(map);
+}
+
+$('#f').addEventListener('submit', function (e) { e.preventDefault(); search($('#q').value); });
+document.querySelectorAll('.ex button').forEach(function (b) { b.onclick = function () { search(b.dataset.q); }; });
+$('#views').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-v]'); if (!b) return; view = b.dataset.v;
+  this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+  render();
+});
+var q0 = new URLSearchParams(location.search).get('q');
+if (q0) search(q0);
+})();
+</script>
+</body>
+</html>
