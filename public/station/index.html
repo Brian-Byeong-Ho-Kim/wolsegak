@@ -214,18 +214,19 @@ async function pick(g) {
     a.rows.forEach(function (r) {
       if (r[1] !== i || r[0] === 3 || r[2] > 60 || !r[9]) return;
       var lot = String(r[9]).split('-')[0], k = d.sgg + '|' + i + '|' + lot;   // 같은 본번(예: 1422-5, 1422-7)은 붙어 있는 땅이라 한 번만 위치를 찾는다
-      if (!seen[k]) { seen[k] = { q: a.name + ' ' + d.label + ' ' + lot, lot: (/^산/.test(lot) ? '' : '') + lot, nm: a.names[r[10]] || '', rows: [], dongLabel: d.label, order: d.minD }; blds.push(seen[k]); }
+      if (!seen[k]) { seen[k] = { q: a.name + ' ' + d.label + ' ' + r[9], q2: a.name + ' ' + d.label + ' ' + lot, lot: lot, nm: a.names[r[10]] || '', rows: [], dongLabel: d.label, order: d.minD }; blds.push(seen[k]); }
       seen[k].rows.push(r);
     });
   });
   blds.sort(function (a, b) { return a.order - b.order; });
-  if (blds.length > 700) blds = blds.slice(0, 700);   // 카카오 조회량을 아끼기 위한 상한
+  if (blds.length > 900) blds = blds.slice(0, 900);   // 카카오 조회량을 아끼기 위한 상한
   $('#dongCard').classList.remove('hide'); renderDongs();
   var done = 0, last = 0;
   prog('건물 위치 찾는 중 0/' + blds.length);
   await pool(blds, async function (b) {
     if (my !== gen) return;
-    var c = await addr(b.q);
+    var c = await addr(b.q);              // 실제 지번(예: 1422-5)으로 찾고, 없으면 본번(1422)으로
+    if (!c && b.q2 !== b.q) c = await addr(b.q2);
     if (!c && b.nm && !/^\(/.test(b.nm)) { var k = await kw(b.dongLabel + ' ' + b.nm); if (k[0]) c = { lat: +k[0].y, lng: +k[0].x }; }
     done++;
     if (c && my === gen) { var d = dist(g.pos, c), rg = ringOf(d); if (rg >= 0) { b.lat = c.lat; b.lng = c.lng; b.dist = d; b.ring = rg; B.push(b); addDot(b); } }
@@ -250,7 +251,7 @@ function render() {
     return '<div class="ring r' + (i + 1) + '"><span class="t">' + RN[i] + '<br>' + RW[i] + '</span><b>' + m + '</b><em>' + a.length.toLocaleString() + '건</em></div>';
   }).join('');
   // 가까운 곳 vs 먼 곳 차이
-  var ok = rs.map(function (a) { return a.length >= 5 ? med(a) : null; });
+  var ok = rs.map(function (a) { return a.length >= 15 ? med(a) : null; });   // 비교 문장은 양쪽 모두 15건 이상일 때만
   var near = ok[0] != null ? 0 : ok[1] != null ? 1 : -1, far = ok[2] != null ? 2 : ok[1] != null ? 1 : -1, sv = $('#save');
   if (near >= 0 && far > near) {
     var diff = ok[near] - ok[far];
