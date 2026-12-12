@@ -379,6 +379,13 @@ function showPop(b) {
     var a = e.target.closest('a[href]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href'); }
   });
   pop = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(b.lat, b.lng), content: el, yAnchor: 1.08, zIndex: 9 }); pop.__b = b; pop.setMap(map);
+  // 팝업이 지도 밖으로 잘리면(위·좌우) 지도를 옮겨 팝업 전체가 보이게 → 버튼을 누를 수 있게
+  requestAnimationFrame(function () {
+    var m = $('#smap').getBoundingClientRect(), r = el.getBoundingClientRect(), dx = 0, dy = 0;
+    if (r.top < m.top + 8) dy = r.top - m.top - 8;
+    if (r.left < m.left + 8) dx = r.left - m.left - 8; else if (r.right > m.right - 8) dx = r.right - m.right + 8;
+    if (dx || dy) map.panBy(dx, dy);
+  });
 }
 
 // ── 이벤트
