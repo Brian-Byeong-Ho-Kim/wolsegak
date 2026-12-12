@@ -22,9 +22,10 @@ var VIEW = {
 var TYPES = { all: { name: '빌라·오피스텔', f: function () { return true; } }, villa: { name: '연립·다세대', f: function (r) { return r[0] === 1; } }, off: { name: '오피스텔', f: function (r) { return r[0] === 2; } } };
 var view = 'one', ttype = 'all', st = null, gen = 0, loading = false, period = '';
 var map = null, places, geocoder, overlays = [], circles = [], pop = null, stMk = null;
-var B = [], DONG = [], NEAR = [];
+var B = [], DONG = [], NEAR = [], AGG = null;   // AGG: 미리 집계한 거리 구간 통계(좌표 없음)
 var STATIONS = null;
 function geoIdx() { return getJSON('/data/geo/index.json').then(function (d) { return d && d.codes || null; }); }
+function aggFor(slug) { if (!slug) return Promise.resolve(null); return getJSON('/data/sagg/index.json').then(function (ix) { return ix && ix.slugs && ix.slugs.indexOf(slug) >= 0 ? getJSON('/data/sagg/' + encodeURIComponent(slug) + '.json') : null; }); }
 function prefetch(c) { if (!c) return; getJSON('/data/sgg/' + c + '.json'); getJSON('/data/addr/' + c + '.json'); geoIdx(); }
 
 // ── 작은 도구
@@ -124,7 +125,8 @@ function initK() { places = places || new kakao.maps.services.Places(); geocoder
 
 // ── 역을 골랐을 때
 async function pick(g) {
-  var my = ++gen; st = g; B = []; DONG = []; NEAR = []; loading = true;
+  var my = ++gen; st = g; B = []; DONG = []; NEAR = []; loading = true; AGG = null;
+  aggFor(g.slug).then(function (x) { if (my === gen && x) { AGG = x; period = x.period || period; render(); } });
   $('#picks').classList.add('hide'); showAC([]);
   $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide'); $('#judge').classList.add('hide');
   $('#stName').textContent = g.name; $('#stLines').textContent = [g.addr].concat(g.lines.length ? [g.lines.join(' · ')] : []).join(' · ');
@@ -199,9 +201,9 @@ async function pick(g) {
   prog('건물 위치 찾는 중 ' + done + '/' + total);
   await pool(first, step1, 20);
   if (my !== gen) return;
-  render(); prog('집계 중 ' + done + '/' + total + ' · 숫자가 바뀔 수 있어요');
+  render(); prog(AGG ? '지도 점 불러오는 중 ' + done + '/' + total : '집계 중 ' + done + '/' + total + ' · 숫자가 바뀔 수 있어요');
   var last = done;
-  await pool(rest, function (b) { return step1(b).then(function () { if (my === gen && done - last >= 60) { last = done; prog('집계 중 ' + done + '/' + total + ' · 숫자가 바뀔 수 있어요'); render(); } }); }, 10);
+  await pool(rest, function (b) { return step1(b).then(function () { if (my === gen && done - last >= 60) { last = done; prog(AGG ? '지도 점 불러오는 중 ' + done + '/' + total : '집계 중 ' + done + '/' + total + ' · 숫자가 바뀔 수 있어요'); render(); } }); }, 10);
   if (my !== gen) return;
   loading = false; prog(''); render();
   msg(g.name + ' 주변 집계를 마쳤어요. 위 버튼으로 집 크기·종류를 바꿔 볼 수 있어요.');
@@ -219,6 +221,7 @@ function rowsIn(i) { var V = VIEW[view], T = TYPES[ttype], out = []; B.forEach(f
 function render() {
   if (!st) return;
   var V = VIEW[view], rent = V.unit === 'rent';
+  if (AGG) return renderAgg();
   var rs = [0, 1, 2].map(rowsIn);
   $('#rings').innerHTML = rs.map(function (a, i) {
     var main, sub = '', cnt;
@@ -254,6 +257,35 @@ function render() {
     } else { sv.classList.add('hide'); }
   }
   $('#basis').innerHTML = '<b>기준</b> · ' + V.basis + ' · ' + TYPES[ttype].name + ' · 신규 계약(갱신 제외) · ' + (period || '최근 12개월') + ' 국토교통부 신고분 · 관리비 제외. 거리는 역 출입구가 아닌 역 중심에서 잰 <b>직선거리</b>라 실제 걷는 거리와 달라요. 위치를 알 수 있는 연립·다세대·오피스텔 거래만 거리별로 나눴어요(단독·다가구는 아래 동네별 표). 건물 위치는 볼 때만 찾고 저장하지 않아요.';
+  $('#dongCol').textContent = V.col; renderDongs(); renderJudge();
+  overlays.forEach(function (o) { var n = o.__b.rows.filter(function (r) { return V.f(r) && TYPES[ttype].f(r); }).length; o.__el.style.opacity = n ? 1 : .2; });
+  if (pop && pop.__b) showPop(pop.__b);
+}
+// 미리 집계된 역: 확정 숫자를 바로 보여 준다 (지도 점은 뒤에서 따로 불러옴)
+function renderAgg() {
+  var V = VIEW[view], rent = V.unit === 'rent', cells = AGG.r[view + '.' + ttype] || [[0], [0], [0]];
+  $('#rings').innerHTML = cells.map(function (c, i) {
+    var n = c[0], main, sub = '';
+    if (n >= 5) { main = rent ? c[1] + '만원' : eok(c[1]) + '원'; if (rent) sub = '<span class="adj">보증금 1,000만원 환산 ' + Math.round(c[2]) + '만원</span>'; }
+    else main = n ? '거래 적음' : '거래 없음';
+    return '<div class="ring r' + (i + 1) + '"><span class="t">' + RN[i] + '<br>' + RW[i] + '</span><b>' + main + '</b>' + sub + '<em>' + n.toLocaleString() + '건</em></div>';
+  }).join('');
+  var sv = $('#save'), ok = cells.map(function (c) { return c[0] >= 15 ? c : null; });
+  var near = ok[0] ? 0 : ok[1] ? 1 : -1, far = ok[2] ? 2 : ok[1] ? 1 : -1;
+  if (near >= 0 && far > near) {
+    sv.classList.remove('hide');
+    if (rent) {
+      var mN = ok[near][2], mF = ok[far][2], dd = Math.round(mN - mF), raw = Math.round(ok[near][1] - ok[far][1]);
+      sv.classList.toggle('flat', Math.abs(dd) < 2);
+      sv.innerHTML = '보증금을 1,000만원으로 맞춰 비교하면, ' + TYPES[ttype].name + ' ' + V.name + ' 계약 중앙값이 ' + RN[near] + '은 <b>' + Math.round(mN) + '만원</b>, ' + RN[far] + '는 <b>' + Math.round(mF) + '만원</b>이에요. ' +
+        (Math.abs(dd) < 2 ? '거리에 따른 차이가 거의 없어요.' : (dd > 0 ? '역에서 먼 구간이 <b>월 ' + dd + '만원</b> 낮아요.' : '역에서 먼 구간이 오히려 <b>월 ' + (-dd) + '만원</b> 높아요.')) +
+        ' <span class="note">(보증금을 맞추지 않은 계약 월세로는 ' + (raw >= 0 ? raw + '만원 차이' : '먼 쪽이 ' + (-raw) + '만원 높음') + '. 건물 연식·층·관리비는 반영 안 됨)</span>';
+    } else {
+      var jd = ok[near][1] - ok[far][1]; sv.classList.toggle('flat', Math.abs(jd) < 500);
+      sv.innerHTML = TYPES[ttype].name + ' 소형 전세 계약 중앙값이 ' + RN[near] + '은 <b>' + eok(ok[near][1]) + '원</b>, ' + RN[far] + '는 <b>' + eok(ok[far][1]) + '원</b>이에요.' + (Math.abs(jd) < 500 ? ' 거리에 따른 차이가 크지 않아요.' : '');
+    }
+  } else sv.classList.add('hide');
+  $('#basis').innerHTML = '<b>기준</b> · ' + V.basis + ' · ' + TYPES[ttype].name + ' · 신규 계약(갱신 제외) · ' + (AGG.period || period) + ' 국토교통부 신고분 · 관리비 제외. 거리는 역 중심에서 잰 <b>직선거리</b>(건물 위치: 행정안전부 주소정보, ' + AGG.made + ' 집계)라 실제 걷는 거리와 달라요. 연립·다세대·오피스텔 거래만 거리별로 나눴어요(단독·다가구는 아래 동네별 표).';
   $('#dongCol').textContent = V.col; renderDongs(); renderJudge();
   overlays.forEach(function (o) { var n = o.__b.rows.filter(function (r) { return V.f(r) && TYPES[ttype].f(r); }).length; o.__el.style.opacity = n ? 1 : .2; });
   if (pop && pop.__b) showPop(pop.__b);
