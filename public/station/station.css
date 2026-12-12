@@ -85,3 +85,9 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
 .brh{margin:12px 0 6px;font-size:13px;color:var(--sub)}
 #lineList .hint{font-size:13px;color:var(--sub);margin:10px 0 0}
 .regs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.regs button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}.regs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.stpage .st-h{display:none}
+.cap{margin:8px 0 0;font-size:12.5px;color:var(--sub)}
+.more{margin:12px 0 0;font-size:13.5px}.more summary{cursor:pointer;color:var(--brand-ink);font-weight:600}.more .views{margin-top:8px}
+.card.other h2{font-size:16px;margin:0 0 8px}
+@media (max-width:560px){.stpage header{padding-top:16px}.stpage .brand p{font-size:13px}.views button{padding:6px 11px;font-size:13.5px}.stpage #res{margin-top:8px}}

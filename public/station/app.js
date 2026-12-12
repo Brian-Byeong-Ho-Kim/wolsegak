@@ -125,6 +125,8 @@ function initK() { places = places || new kakao.maps.services.Places(); geocoder
 
 // ── 역을 골랐을 때
 async function pick(g) {
+  // 검색 페이지에서 고른 역은 그 역 페이지로 바로 이동 (결과가 첫 화면에 오도록)
+  if (!window.__ST && g.slug) { location.href = '/station/' + encodeURIComponent(g.slug) + '/'; return; }
   var my = ++gen; st = g; B = []; DONG = []; NEAR = []; loading = true; AGG = null;
   aggFor(g.slug).then(function (x) { if (my === gen && x) { AGG = x; period = x.period || period; render(); } });
   $('#picks').classList.add('hide'); showAC([]);
@@ -308,7 +310,7 @@ function judgeURL(o) {
   p.set('m', o.m || V.m); p.set('ar', o.ar || V.ar);
   if (o.dep != null) p.set('dep', o.dep); if (o.rent != null) p.set('rent', o.rent);
   if (o.a) p.set('a', o.a); if (o.t != null) p.set('t', o.t);
-  p.set('from', 'station');
+  p.set('from', 'station'); if (st) { p.set('stn', st.name); if (st.slug) p.set('sts', st.slug); }
   return '/?' + p.toString();
 }
 function renderJudge() {

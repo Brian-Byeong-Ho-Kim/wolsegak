@@ -239,6 +239,8 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 .valhero{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:#fff4ec;border:1.5px solid #ffd3bd}.valhero b{display:block;font-size:17px;line-height:1.35;color:#1f1a17;letter-spacing:-.2px}.valhero p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#57534e}.valhero em{font-style:normal;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;color:#fff;white-space:nowrap}.valhero .g{background:#16a34a}.valhero .o{background:#2563eb}.valhero .r{background:#dc2626}
 #map{position:relative;background:#eceff1}#mapWrap:not(.ready) #map::after{content:'지도 불러오는 중…';position:absolute;inset:0;display:grid;place-items:center;color:#57534e;font-weight:600;font-size:14px;z-index:5;pointer-events:none}
 .mobBar{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--brand,#ff6b3d);color:#fff;font-weight:700;font-size:14px;text-decoration:none}.mobBar[hidden]{display:none}
+.backSt{display:inline-block;margin:0 0 10px;font-size:14px;font-weight:700;color:var(--brand-ink,#c2410c);text-decoration:none}
+@media (max-width:560px){.toplink.stTop{display:none}}
 </style>
 <link rel="stylesheet" href="/map-controls.css?v=20261206bb">
 <script src="/map-controls.js?v=20261216" defer></script>
@@ -252,7 +254,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
     <div class="topr">
       <a href="/" class="toplink goHome"><i class="ic ic-home" aria-hidden="true"></i> 홈</a>
       <a href="/u/" class="toplink"><i class="ic ic-cap" aria-hidden="true"></i> 학교별</a>
-      <a href="/station/" class="toplink">🚇 역 주변</a>
+      <a href="/station/" class="toplink stTop">🚇 역 주변</a>
       <button type="button" class="toplink hide" id="loginBtn">로그인</button>
       <a href="/updates/" class="toplink updNew" hidden title="최근에 새로 생긴 기능 보기">새 소식<i aria-hidden="true"></i></a>
       <span id="tourSlot"></span>
@@ -1156,7 +1158,7 @@ async function run() {
   $('#result').classList.remove('hide');
   $('#calcCard').classList.toggle('hide', !wolse);
   writeHash();
-  if (!run.scrolled) { $('#result').scrollIntoView({ behavior: 'smooth', block: 'start' }); run.scrolled = true; }
+  if (!run.scrolled) { const go = () => $('#result').scrollIntoView({ behavior: window.__fromStation ? 'auto' : 'smooth', block: 'start' }); go(); if (window.__fromStation) setTimeout(go, 700); run.scrolled = true; }
 }
 
 function hist(vals, my, wolse) {
@@ -2125,7 +2127,14 @@ function readHash() {
   if (state.places.length) renderPlaces();
   if (state.univ) markUniv(state.univ);
   if (fromShare && state.places.length && $('#dep').value) {
-    if (p.get('from') !== 'start') $('#sharedNote').classList.remove('hide');
+    if (p.get('from') === 'station') {
+      // 역 주변 시세에서 넘어온 경우: 돌아가기 링크를 달고, 판정 결과로 바로 내려간다
+      const nm = (p.get('stn') || '').slice(0, 30), sl = p.get('sts') || '';
+      const bar = document.createElement('a'); bar.className = 'backSt'; bar.href = sl ? '/station/' + encodeURIComponent(sl) + '/' : '/station/';
+      bar.textContent = '← ' + (nm || '역') + ' 주변 시세로 돌아가기';
+      const vd = $('#verdict'); if (vd && vd.parentNode) vd.parentNode.insertBefore(bar, vd);
+      window.__fromStation = true;
+    } else if (p.get('from') !== 'start') $('#sharedNote').classList.remove('hide');
     $('#go').disabled = false;
     setTimeout(run, 0);
   }

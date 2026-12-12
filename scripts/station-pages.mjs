@@ -17,24 +17,25 @@ const ONE = r => r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !=
 const LOGO = '<svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function body({ h1, sub, intro = '', extra = '', preset = null, v, lines = false }) {
-  return `<body>
+  const search = (bottom) => `<section class="card${bottom ? ' other' : ''}">
+  ${bottom ? '<h2>다른 역 보기</h2>' : ''}<form class="srch srchw" id="f" role="search">
+    <div class="acw"><input id="q" placeholder="역 이름 (예: 신림, ㅅㄹ)" autocomplete="off" enterkeyhint="search" aria-label="역 이름" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac"><ul id="ac" class="ac hide" role="listbox"></ul></div>
+    <button class="btn" type="submit">시세 보기</button>
+  </form>
+  ${bottom ? '' : '<p class="ex">예시 <button type="button" data-q="신림역">신림역</button><button type="button" data-q="서울대입구역">서울대입구역</button><button type="button" data-q="회기역">회기역</button><button type="button" data-q="신촌역">신촌역</button><button type="button" data-q="강남역">강남역</button></p>'}
+  <div class="picks hide" id="picks"></div>
+  <p class="msg" id="msg">${bottom ? '<a href="/station/#lines">노선도에서 고르기 →</a>' : '역 이름 일부나 초성(예: ㅅㄹ)만 입력해도 후보가 떠요. 아래 노선도에서 골라도 돼요.'}</p>
+</section>
+`;
+  // 역별 페이지: 결과 → 판정 → 지도 → 동네 표 → 설명·다른 역 순서 (첫 화면에 숫자와 판정이 보이게)
+  return `<body${preset ? ' class="stpage"' : ''}>
 <div class="wrap">
 <header>
   <a class="logo" href="/" aria-label="홈으로">${LOGO}</a>
   <div class="brand"><p class="kick">역 주변 시세</p><h1>${esc(h1)}</h1><p>${esc(sub)}</p></div>
-  <nav class="topr" aria-label="페이지 이동"><a class="nav" href="/station/">역 찾기</a><a class="nav" href="/u/">학교별</a><a class="nav" href="/">홈</a></nav>
+  <nav class="topr" aria-label="페이지 이동"><a class="nav" href="/station/">역 찾기</a><a class="nav" href="/">홈</a></nav>
 </header>
-${intro}
-<section class="card">
-  <form class="srch srchw" id="f" role="search">
-    <div class="acw"><input id="q" placeholder="역 이름 (예: 신림, ㅅㄹ)" autocomplete="off" enterkeyhint="search" aria-label="역 이름" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac"><ul id="ac" class="ac hide" role="listbox"></ul></div>
-    <button class="btn" type="submit">시세 보기</button>
-  </form>
-  <p class="ex">예시 <button type="button" data-q="신림역">신림역</button><button type="button" data-q="서울대입구역">서울대입구역</button><button type="button" data-q="회기역">회기역</button><button type="button" data-q="신촌역">신촌역</button><button type="button" data-q="강남역">강남역</button></p>
-  <div class="picks hide" id="picks"></div>
-  <p class="msg" id="msg">역 이름 일부나 초성(예: ㅅㄹ)만 입력해도 후보가 떠요.</p>
-</section>
-
+${preset ? '' : search(false)}
 ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <h2>노선도에서 고르기</h2>
   <div class="tabs" id="cityTabs" role="group" aria-label="도시"></div>
@@ -50,21 +51,23 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
     <button type="button" data-v="two" aria-pressed="false">투룸형 월세</button>
     <button type="button" data-v="jeon" aria-pressed="false">소형 전세</button>
   </div>
-  <div class="views sm" id="ttypes" role="group" aria-label="집 종류">
-    <button type="button" data-t="all" aria-pressed="true">빌라·오피스텔 모두</button>
-    <button type="button" data-t="villa" aria-pressed="false">연립·다세대만</button>
-    <button type="button" data-t="off" aria-pressed="false">오피스텔만</button>
-  </div>
-  <p class="lead2">역 중심에서의 <b>직선거리</b>별 계약 중앙값이에요. 위치를 알 수 있는 연립·다세대·오피스텔 거래만 나눴고, 단독·다가구는 아래 동네별 표에 있어요.</p>
   <div class="rings" id="rings"></div>
+  <p class="cap">역에서 직선거리별 <b>빌라·오피스텔</b> 계약 중앙값 · 최근 12개월 신규 계약 · 관리비 제외</p>
   <div class="save hide" id="save"></div>
   <form class="judge hide" id="judge"><h3 id="jTitle">본 방 판정하기</h3>
     <div class="jrow"><label>보증금 <input id="jDep" inputmode="numeric" placeholder="예: 500"> 만원</label><label id="jRentWrap">월세 <input id="jRent" inputmode="numeric" placeholder="예: 55"> 만원</label><button class="btn" type="submit">판정하기</button></div>
     <p class="jh" id="jHint"></p><p class="jh err" id="jMsg"></p>
   </form>
+  <details class="more"><summary>집 종류 바꾸기 · 기준 자세히</summary>
+    <div class="views sm" id="ttypes" role="group" aria-label="집 종류">
+      <button type="button" data-t="all" aria-pressed="true">빌라·오피스텔 모두</button>
+      <button type="button" data-t="villa" aria-pressed="false">연립·다세대만</button>
+      <button type="button" data-t="off" aria-pressed="false">오피스텔만</button>
+    </div>
+    <p class="basis" id="basis"></p>
+  </details>
   <div id="smapWrap"><div id="smap"></div><div class="prog" id="prog">지도 불러오는 중…</div></div>
-  <div class="legend"><span><i style="background:var(--r1)"></i>300m 안</span><span><i style="background:var(--r2)"></i>300~650m</span><span><i style="background:var(--r3)"></i>650m~1km</span><span>점을 누르면 고른 조건의 거래와 「판정」 버튼이 보여요</span></div>
-  <p class="basis" id="basis"></p>
+  <div class="legend"><span><i style="background:var(--r1)"></i>300m 안</span><span><i style="background:var(--r2)"></i>300~650m</span><span><i style="background:var(--r3)"></i>650m~1km</span><span>점을 누르면 거래와 「판정」 버튼</span></div>
 </section>
 
 <section class="card hide" id="dongCard">
@@ -72,7 +75,7 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <p class="lead" style="font-size:13.5px;margin:0">단독·다가구는 주소가 공개되지 않아 건물 위치를 알 수 없어요. 그래서 역 1km 안에 걸친 동네(법정동) 전체 거래로 따로 보여 드려요.</p>
   <table><thead><tr><th>동네</th><th>역에서</th><th id="dongCol">원룸형 월세 중앙값</th><th>거래</th></tr></thead><tbody id="dongs"></tbody></table>
 </section>
-${extra}
+${intro}${extra}${preset ? search(true) : ''}
 <footer><a href="/">이 방 월세 판정하기</a> · <a href="/station/">역 주변 시세</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a><br><small>역 위치: © OpenStreetMap contributors (ODbL) · 실거래: 국토교통부</small></footer>
 </div>
 ${preset ? `<script>window.__ST=${JSON.stringify(preset).replace(/</g, '\\u003c')};</script>` : ''}
