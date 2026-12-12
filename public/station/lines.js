@@ -55,17 +55,42 @@ function setCity(i) {
   $('#lineList').innerHTML = '<p class="hint">노선을 누르면 그 노선의 역이 순서대로 나와요. 노선도의 역(점)을 눌러도 돼요.</p>';
   try { history.replaceState(null, '', '#city=' + city.id); } catch (e) {}
 }
+// 노선도 그리기: 역 위치는 그대로 두고, 역과 역 사이 선을 가로·세로·45도로만 꺾어 그린다(노선도에서 흔한 표현 방식).
+function octi(a, b) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], m = Math.min(Math.abs(dx), Math.abs(dy));
+  if (m < 0.01 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.01) return [b];
+  // 긴 쪽 직선을 가운데에 두고 양 끝을 45도로: 대각 절반 → 직선 → 대각 절반
+  var h = m / 2, sx = Math.sign(dx), sy = Math.sign(dy);
+  var e1 = [a[0] + sx * h, a[1] + sy * h], e2 = [b[0] - sx * h, b[1] - sy * h];
+  return [e1, e2, b];
+}
+function path(seq, loop) {
+  var pts = seq.map(function (g) { return ST[g] ? px(ST[g]) : null; }).filter(Boolean);
+  if (loop && pts.length > 2) pts.push(pts[0]);
+  if (!pts.length) return '';
+  var out = [pts[0]];
+  for (var i = 1; i < pts.length; i++) out = out.concat(octi(pts[i - 1], pts[i]));
+  return out.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+}
+function isLoop(l) {
+  var a = ST[l.s[0]], b = ST[l.s[l.s.length - 1]];
+  if (!a || !b || l.s.length < 20) return false;
+  var d = Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 88);
+  return d < 3.5;   // 처음과 끝 역이 가까우면 순환선(예: 서울 2호선)
+}
 function draw() {
-  var segs = '', dots = '', seen = {};
+  var segs = '', dots = '', cnt = {}, col = {};
+  city.lines.forEach(function (l) { var seen = {}; l.s.concat.apply(l.s, l.br || []).forEach(function (g) { if (!seen[g]) { seen[g] = 1; cnt[g] = (cnt[g] || 0) + 1; col[g] = l.color; } }); });
   city.lines.forEach(function (l, j) {
-    [l.s].concat(l.br || []).forEach(function (seq) {
-      var pts = seq.map(function (g) { return ST[g] ? px(ST[g]).map(function (v) { return v.toFixed(1); }).join(',') : null; }).filter(Boolean).join(' ');
-      segs += '<polyline class="ln" data-l="' + j + '" points="' + pts + '" style="stroke:' + esc(l.color) + '"/>';
+    [l.s].concat(l.br || []).forEach(function (seq, k) {
+      segs += '<polyline class="ln" data-l="' + j + '" points="' + path(seq, k === 0 && isLoop(l)) + '" style="stroke:' + esc(l.color) + '"/>';
     });
-    l.s.concat.apply(l.s, l.br || []).forEach(function (g) {
-      if (seen[g] || !ST[g]) return; seen[g] = 1; var p = px(ST[g]);
-      dots += '<g class="st" data-s="' + esc(g) + '" transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')"><circle r="1"/><text x="0" y="0">' + esc(ST[g].n.replace(/역$/, '')) + '</text><title>' + esc(ST[g].n) + '</title></g>';
-    });
+  });
+  // 일반역 먼저, 환승역은 위에
+  var list = Object.keys(cnt).filter(function (g) { return ST[g]; }).sort(function (a, b) { return cnt[a] - cnt[b]; });
+  list.forEach(function (g) {
+    var p = px(ST[g]), x = cnt[g] > 1;
+    dots += '<g class="st' + (x ? ' xf' : '') + (cnt[g] > 2 ? ' hub' : '') + '" data-s="' + esc(g) + '" transform="translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')" style="--sc:' + esc(col[g]) + '"><circle r="1"/><text x="0" y="0">' + esc(ST[g].n.replace(/역$/, '')) + '</text><title>' + esc(ST[g].n) + (x ? ' (환승)' : '') + '</title></g>';
   });
   box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(city.name) + ' 노선도"><g class="lns">' + segs + '</g><g class="sts">' + dots + '</g></svg>';
 }

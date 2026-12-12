@@ -91,3 +91,11 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
 .more{margin:12px 0 0;font-size:13.5px}.more summary{cursor:pointer;color:var(--brand-ink);font-weight:600}.more .views{margin-top:8px}
 .card.other h2{font-size:16px;margin:0 0 8px}
 @media (max-width:560px){.stpage header{padding-top:16px}.stpage .brand p{font-size:13px}.views button{padding:6px 11px;font-size:13.5px}.stpage #res{margin-top:8px}}
+
+/* 노선도 표현 다듬기: 두꺼운 선, 일반역은 노선 색 테두리 작은 원, 환승역은 굵은 검은 테두리 흰 원, 큰 환승역 이름은 전체 보기에서도 표시 */
+.lmap .ln{stroke-width:calc(var(--u,1)*4.5px)}
+.lmap.sel .ln.on{stroke-width:calc(var(--u,1)*6.5px)}
+.lmap .st circle{fill:#fff;stroke:var(--sc,#44403c);stroke-width:.45;transform:scale(calc(var(--u,1)*2.6))}
+.lmap .st.xf circle{stroke:#1f1a17;stroke-width:.5;transform:scale(calc(var(--u,1)*4.2))}
+.lmap .st.hub text{display:block;font-size:calc(var(--u,1)*10px)}
+.lmap.sel .st.hub:not(.on) text{display:none}
