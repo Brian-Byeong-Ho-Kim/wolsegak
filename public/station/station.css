@@ -84,3 +84,4 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
 .seq li a small{color:var(--sub);font-weight:500;font-size:11.5px}.seq li a i{display:none}.seq li a:hover{border-color:var(--lc)}
 .brh{margin:12px 0 6px;font-size:13px;color:var(--sub)}
 #lineList .hint{font-size:13px;color:var(--sub);margin:10px 0 0}
+.regs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.regs button{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}.regs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}

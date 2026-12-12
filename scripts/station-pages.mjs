@@ -35,7 +35,7 @@ ${intro}
   <p class="msg" id="msg">역 이름 일부나 초성(예: ㅅㄹ)만 입력해도 후보가 떠요.</p>
 </section>
 
-${lines ? `<section class="card" id="lines">
+${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <h2>노선도에서 고르기</h2>
   <div class="tabs" id="cityTabs" role="group" aria-label="도시"></div>
   <div class="lchips" id="lineChips" role="group" aria-label="노선"></div>
@@ -104,7 +104,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 
 export async function buildStationPages(index, slugOf) {
   const h = async f => createHash('md5').update(await readFile(new URL(f, pub))).digest('hex').slice(0, 8);
-  const v = { js: await h('station/app.js'), css: await h('station/station.css'), lj: await h('station/lines.js') };
+  const v = { js: await h('station/app.js'), css: await h('station/station.css'), lj: await h('station/lines.js'), dv: (await h('data/lines.json').catch(() => '0')) + (await h('data/stations.json').catch(() => '0')).slice(0, 4) };
   // 검색 페이지
   await writeFile(new URL('station/index.html', pub), head({ title: '역 주변 월세 시세 — 역에서 5분·10분·15분 거리별 실거래 | 월세각', desc: '지하철역을 고르면 역 중심에서 직선 300m·650m·1km 구간별 원룸·투룸 월세와 소형 전세 계약 중앙값을 비교해요. 국토교통부 전월세 실거래 기준.', canon: SITE + '/station/', v }) +
     body({ h1: '역 주변 시세', sub: '역에서 거리별로 계약 중앙값이 얼마나 다른지', v, lines: true }));

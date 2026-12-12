@@ -101,6 +101,9 @@ for (const g of groups.values()) {
   }
   cities[g.city].lines.push({ name: g.name, color: g.color || '#78716c', s: main, br: branches });
 }
+// 노선 색: 운영기관이 정한 노선 색(사실 정보)으로 맞춘다. 없으면 OSM 값
+const COL = {"capital": {"1호선": "#0052A4", "2호선": "#00A84D", "3호선": "#EF7C1C", "4호선": "#00A5DE", "5호선": "#996CAC", "6호선": "#CD7C2F", "7호선": "#747F00", "8호선": "#E6186C", "9호선": "#BDB092", "인천 1호선": "#7CA8D5", "인천 2호선": "#ED8B00", "수인·분당선": "#F5A200", "경의·중앙선": "#77C4A3", "경춘선": "#0C8E72", "서해선": "#8FC31F", "신분당선": "#D4003B", "우이신설선": "#B0CE18", "경강선": "#003DA5", "신림선": "#6789CA", "골드라인": "#A17800", "공항철도": "#0090D2", "2호선 성수지선": "#00A84D", "2호선 신정지선": "#00A84D", "에버라인": "#509F22", "의정부선": "#FDA600"}, "busan": {"1호선": "#F06A00", "2호선": "#81BF48", "3호선": "#BB8C00", "4호선": "#217DCB", "부산김해경전철": "#8652A1", "동해선": "#0054A6"}, "daegu": {"1호선": "#D93F5C", "2호선": "#00AA80", "3호선": "#FFB100"}, "daejeon": {"1호선": "#007448"}, "gwangju": {"1호선": "#009088"}};
+cities.forEach(c => c.lines.forEach(l => { const k = (COL[c.id] || {})[l.name]; if (k) l.color = k; }));
 const ORDER = n => { const m = /^(\d+)호선$/.exec(n); return m ? +m[1] : 100; };
 cities.forEach(c => c.lines.sort((a, b) => ORDER(a.name) - ORDER(b.name) || b.s.length - a.s.length || a.name.localeCompare(b.name, 'ko')));
 const used = cities.filter(c => c.lines.length);
