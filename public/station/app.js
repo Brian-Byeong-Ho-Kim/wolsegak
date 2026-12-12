@@ -65,7 +65,7 @@ function suggest(q) {
     var sc = -1;
     if (ch) { if (s.c.indexOf(q) === 0) sc = 2; else if (s.c.indexOf(q) > 0) sc = 1; }
     else if (s.base === q) sc = 4; else if (s.base.indexOf(q) === 0) sc = 3; else if (s.base.indexOf(q) > 0) sc = 2; else if (cho(q) === q.replace(/[^ㄱ-ㅎ]/g, '') && s.c.indexOf(q) >= 0) sc = 1;
-    if (sc >= 0) out.push({ s: s, sc: sc + (s.lines.length ? .5 : 0) });
+    if (sc >= 0) out.push({ s: s, sc: sc + Math.min(s.lines.length, 3) * .25 + (/^(서울|경기|인천)/.test(s.region) ? .4 : 0) });   // 노선 많고 수도권인 역을 먼저
   });
   out.sort(function (a, b) { return b.sc - a.sc || a.s.base.length - b.s.base.length; });
   return out.slice(0, 8).map(function (x) { return x.s; });

@@ -57,7 +57,8 @@ const lineOf = t => {
 };
 const LNAME = { 'A선': '공항철도', '공항선': '공항철도' };
 function normLines(arr) { const out = []; arr.filter(Boolean).map(l => LNAME[l] || l).forEach(l => { const k = l.replace(/[·ㆍ]/g, ''); if (!out.some(o => o.replace(/[·ㆍ]/g, '') === k)) out.push(l); }); return out; }
-const short = s => s.replace(/특별자치시|특별자치도|특별시|광역시|통합특별시/, '').replace(/도$/, '') || s;
+const SIDO = { 경상남도: '경남', 경상북도: '경북', 전라남도: '전남', 전라북도: '전북', 전북특별자치도: '전북', 충청남도: '충남', 충청북도: '충북', 강원도: '강원', 강원특별자치도: '강원', 경기도: '경기', 제주특별자치도: '제주', 세종특별자치시: '세종', 전남광주통합특별시: '전남광주' };
+const short = s => SIDO[s] || s.replace(/특별시|광역시/, '') || s;
 function sggOf(adm) {
   const p = adm['4'] || '', c6 = adm['6'] || adm['5'] || '', c7 = adm['7'] || '';
   const tryName = (want) => {
