@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const Q = `[out:json][timeout:900][maxsize:1073741824];
 area["ISO3166-1"="KR"][admin_level=2]->.kr;
-( rel["route"~"^(subway|light_rail|monorail)$"](area.kr); rel["route"="train"]["network"~"전철|광역|도시철도|공항철도"](area.kr); rel["route"="train"]["name"~"공항철도"](area.kr); )->.r;
+( rel["route"~"^(subway|light_rail|monorail)$"](area.kr); rel["route"="train"]["network"~"전철|광역|도시철도|공항철도"](area.kr); )->.r;
 .r out body;
 ( node(r.r:"stop"); node(r.r:"stop_entry_only"); node(r.r:"stop_exit_only"); );
 out body qt;`;
@@ -14,8 +14,8 @@ async function overpass() {
   for (const ep of EPS) for (let t = 0; t < 2; t++) {
     try {
       const r = await fetch(ep, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'wolsegak.com line list (support@wolsegak.com)' }, body: 'data=' + encodeURIComponent(Q) });
-      if (!r.ok) { last = ep + ' ' + r.status; await new Promise(s => setTimeout(s, 20000)); continue; }
-      const tx = await r.text(); if (tx[0] !== '{') { last = ep + ' ' + tx.slice(0, 200).replace(/\s+/g, ' '); continue; } const j = JSON.parse(tx); if (j.elements && j.elements.length > 500) return j.elements; last = ep + ' 적음 ' + (j.remark || '');
+      if (!r.ok) { last = ep + ' ' + r.status; console.log(last); await new Promise(s => setTimeout(s, 45000)); continue; }
+      const tx = await r.text(); if (tx[0] !== '{') { last = ep + ' ' + (tx.match(/<p>(.*?)<\/p>/s) || [, tx.slice(0, 300)])[1].replace(/\s+/g, ' '); console.log(last); await new Promise(s => setTimeout(s, 45000)); continue; } const j = JSON.parse(tx); if (j.elements && j.elements.length > 500) return j.elements; last = ep + ' 적음 ' + (j.remark || '');
     } catch (e) { last = ep + ' ' + e.message; }
   }
   throw new Error('Overpass 실패: ' + last);
