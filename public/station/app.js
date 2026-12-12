@@ -12,7 +12,7 @@ var RN = ['300m 안', '300~650m', '650m~1km'], RW = ['약 5분', '약 5~10분', 
 var RC = ['#e11d48', '#f59e0b', '#2563eb'];
 var RATE = 0.06;                 // 보증금 환산 전환율(연) — 메인 판정과 같은 기본값
 var BASE_DEP = 1000;             // 환산 기준 보증금(만원)
-var FIRST = 150;                 // 먼저 위치를 찾을 지번 수(빠른 첫 화면)
+var FIRST = 120;                 // 먼저 위치를 찾을 지번 수(빠른 첫 화면)
 var KT = ['단독·다가구', '연립·다세대', '오피스텔', '아파트'];
 var VIEW = {
   one:  { name: '원룸형 월세', col: '원룸형 월세 중앙값', f: function (r) { return r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !== 2; }, unit: 'rent', m: 'wolse', ar: '0-23', basis: '원룸형 = 아파트를 뺀 전용 23㎡(7평) 이하, 보증금 2천만원 이하 월세' },
@@ -24,6 +24,8 @@ var view = 'one', ttype = 'all', st = null, gen = 0, loading = false, period = '
 var map = null, places, geocoder, overlays = [], circles = [], pop = null, stMk = null;
 var B = [], DONG = [], NEAR = [];
 var STATIONS = null;
+function geoIdx() { return getJSON('/data/geo/index.json').then(function (d) { return d && d.codes || null; }); }
+function prefetch(c) { if (!c) return; getJSON('/data/sgg/' + c + '.json'); getJSON('/data/addr/' + c + '.json'); geoIdx(); }
 
 // ── 작은 도구
 function med(a) { if (!a.length) return null; var x = a.slice().sort(function (p, q) { return p - q; }), i = (x.length - 1) / 2; return (x[Math.floor(i)] + x[Math.ceil(i)]) / 2; }
@@ -134,6 +136,7 @@ async function pick(g) {
   }
   msg(g.name + ' 주변 실거래를 모으는 중이에요.');
   render();
+  prefetch(g.sgg);   // 역이 속한 시군구 자료는 지도·동네 확인과 동시에 미리 받는다
   try { await loadKakao(); } catch (e) { msg('지도를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); loading = false; render(); return; }
   initK(); drawMap(g);
   prog('주변 동네 확인 중…');
@@ -152,7 +155,7 @@ async function pick(g) {
   var codes = Array.from(new Set(dongs.map(function (d) { return d.sgg; })));
   prog('실거래 불러오는 중…');
   var sg = {}, ad = {}, geo = {};
-  await Promise.all(codes.map(async function (c) { var x = await Promise.all([getJSON('/data/sgg/' + c + '.json'), getJSON('/data/addr/' + c + '.json'), getJSON('/data/geo/' + c + '.json')]); sg[c] = x[0]; ad[c] = x[1]; geo[c] = x[2]; }));
+  await Promise.all(codes.map(async function (c) { var x = await Promise.all([getJSON('/data/sgg/' + c + '.json'), getJSON('/data/addr/' + c + '.json'), geoIdx().then(function (gi) { return gi && gi.indexOf(c) >= 0 ? getJSON('/data/geo/' + c + '.json') : null; })]); sg[c] = x[0]; ad[c] = x[1]; geo[c] = x[2]; }));
   if (my !== gen) return;
   var any = codes.map(function (c) { return sg[c]; }).filter(Boolean)[0];
   period = any && any.from && any.to ? any.from.slice(0, 4) + '.' + any.from.slice(4, 6) + '~' + any.to.slice(0, 4) + '.' + any.to.slice(4, 6) : '최근 12개월';
@@ -194,7 +197,7 @@ async function pick(g) {
   var first = todo.slice(0, FIRST), rest = todo.slice(FIRST);
   var step1 = function (b) { return lookup(b, g, my).then(function () { done++; }); };
   prog('건물 위치 찾는 중 ' + done + '/' + total);
-  await pool(first, step1, 15);
+  await pool(first, step1, 20);
   if (my !== gen) return;
   render(); prog('집계 중 ' + done + '/' + total + ' · 숫자가 바뀔 수 있어요');
   var last = done;
@@ -368,6 +371,6 @@ $('#judge').addEventListener('submit', function (e) {
 });
 
 // 시작: 역별 페이지면 그 역으로, 아니면 ?q=
-if (window.__ST) { var s0 = window.__ST; pick({ name: s0.n, slug: s0.slug, pos: { lat: s0.lat, lng: s0.lng }, lines: s0.lines || [], addr: s0.region, sgg: s0.sgg }); }
+if (window.__ST) { var s0 = window.__ST; prefetch(s0.sgg); loadKakao().catch(function () {}); pick({ name: s0.n, slug: s0.slug, pos: { lat: s0.lat, lng: s0.lng }, lines: s0.lines || [], addr: s0.region, sgg: s0.sgg }); }
 else { var q0 = new URLSearchParams(location.search).get('q'); if (q0) search(q0); }
 })();

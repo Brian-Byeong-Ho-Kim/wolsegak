@@ -57,4 +57,7 @@ for (const code of order) {
   await writeFile(new URL(`data/geo/${code}.json`, pub), JSON.stringify(g));
   console.log(`${a.name}: ${take.length}건 조회, ${got}건 좌표, 남은 ${todo.length - take.length}건`);
 }
+const { readdir } = await import('node:fs/promises');
+const codes = (await readdir(new URL('data/geo/', pub))).filter(f => /^\d+\.json$/.test(f)).map(f => f.slice(0, -5));
+await writeFile(new URL('data/geo/index.json', pub), JSON.stringify({ updated: new Date().toISOString().slice(0, 10), codes }));
 console.log('이번 실행 조회', used, '건');
