@@ -2,7 +2,7 @@
 // - 역 목록은 public/data/stations.json (OpenStreetMap 기반, 저장 가능)
 // - 역별 페이지에는 시군구 전체 원룸형 중앙값(우리 실거래 자료)만 미리 넣고,
 //   거리별 집계는 화면을 열 때 계산한다(카카오 결과는 저장하지 않음).
-// - 공공 좌표 캐시(public/data/geo/*.json)가 있으면 화면에서 그걸 먼저 쓴다.
+// - 저장이 허용된 공공 좌표 파일로 만든 public/data/geo/*.json 이 있으면 화면에서 그걸 먼저 쓴다(브이월드 지오코더 결과는 저장 금지라 쓰지 않음).
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
