@@ -54,6 +54,10 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <div class="rings" id="rings"></div>
   <p class="cap">역에서 직선거리별 <b>빌라·오피스텔</b> 계약 중앙값 · 최근 12개월 신규 계약 · 관리비 제외</p>
   <div class="save hide" id="save"></div>
+  <div class="acts hide" id="acts">
+    <a class="btn act1" id="mktLink" href="/">📊 이 동네 시세 자세히 보기</a>
+    <button type="button" class="btn ghost act2" id="jOpen">🏠 본 방이 있으면 판정하기 <small>(선택)</small></button>
+  </div>
   <form class="judge hide" id="judge"><h3 id="jTitle">본 방 판정하기</h3>
     <div class="jrow"><label>보증금 <input id="jDep" inputmode="numeric" placeholder="예: 500"> 만원</label><label id="jRentWrap">월세 <input id="jRent" inputmode="numeric" placeholder="예: 55"> 만원</label><button class="btn" type="submit">판정하기</button></div>
     <p class="jh" id="jHint"></p><p class="jh err" id="jMsg"></p>

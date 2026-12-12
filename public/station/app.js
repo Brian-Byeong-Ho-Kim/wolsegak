@@ -130,7 +130,7 @@ async function pick(g) {
   var my = ++gen; st = g; B = []; DONG = []; NEAR = []; loading = true; AGG = null;
   aggFor(g.slug).then(function (x) { if (my === gen && x) { AGG = x; period = x.period || period; render(); } });
   $('#picks').classList.add('hide'); showAC([]);
-  $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide'); $('#judge').classList.add('hide');
+  $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide'); $('#judge').classList.add('hide'); $('#acts').classList.add('hide');
   $('#stName').textContent = g.name; $('#stLines').textContent = [g.addr].concat(g.lines.length ? [g.lines.join(' · ')] : []).join(' · ');
   $('#q').value = g.name;
   if (!window.__ST) {
@@ -173,7 +173,7 @@ async function pick(g) {
   DONG = dongs.filter(function (d) { return d.rows.length; });
   NEAR = DONG.filter(function (d) { return d.minD <= R[1]; });
   if (!NEAR.length) NEAR = DONG.slice(0, 1);
-  $('#dongCard').classList.remove('hide'); $('#judge').classList.remove('hide'); renderDongs(); renderJudge();
+  $('#dongCard').classList.remove('hide'); $('#acts').classList.remove('hide'); renderDongs(); renderJudge();
   // 2) 위치를 찾을 땅(지번 본번 단위). 연립·다세대·오피스텔, 전용 60㎡ 이하.
   var lots = [], seen = {}, recent = 0;
   codes.forEach(function (c) { var a = ad[c]; if (a && a.months && a.months.length) recent = Math.max(recent, +(a.months[Math.max(0, a.months.length - 3)] + '01').slice(2)); });
@@ -313,8 +313,17 @@ function judgeURL(o) {
   p.set('from', 'station'); if (st) { p.set('stn', st.name); if (st.slug) p.set('sts', st.slug); }
   return '/?' + p.toString();
 }
+function marketURL() {
+  // 판정 없이 시세만: 역 주변 동네를 골라 둔 채 메인의 「시세·예산」 화면으로
+  var V = VIEW[view], p = new URLSearchParams(), near = NEAR.length ? NEAR : DONG.slice(0, 1);
+  p.set('s', Array.from(new Set(near.map(function (d) { return d.sgg; }))).join(',')); p.set('d', near.map(function (d) { return d.label; }).join(','));
+  p.set('m', V.m); p.set('ar', V.ar); p.set('v', 'b'); p.set('from', 'station');
+  if (st) { p.set('stn', st.name); if (st.slug) p.set('sts', st.slug); }
+  return '/?' + p.toString();
+}
 function renderJudge() {
   if (!st) return;
+  if ($('#mktLink') && (NEAR.length || DONG.length)) $('#mktLink').href = marketURL();
   var V = VIEW[view];
   $('#jTitle').textContent = st.name + '에서 본 방 판정하기';
   $('#jRentWrap').classList.toggle('hide', V.unit !== 'rent');
@@ -357,9 +366,10 @@ function showPop(b) {
     (rows.length ? rows.map(function (r) {
       var d = String(r[7]), when = '20' + d.slice(0, 2) + '.' + d.slice(2, 4);
       var u = judgeURL({ dep: r[3], rent: r[4] > 0 ? r[4] : null, a: r[2], t: r[0], ar: bandOf(r[2]), m: r[4] > 0 ? 'wolse' : 'jeonse' });
-      return '<div class="pr"><span>' + KT[r[0]] + ' ' + r[2] + '㎡ · ' + (r[4] > 0 ? '월세 ' + eok(r[3]) + '/' + r[4] + '만' : '전세 ' + eok(r[3])) + ' <i>' + when + '</i></span><a href="' + u + '">이 조건으로 판정</a></div>';
+      return '<div class="pr"><span>' + KT[r[0]] + ' ' + r[2] + '㎡ · ' + (r[4] > 0 ? '월세 ' + eok(r[3]) + '/' + r[4] + '만' : '전세 ' + eok(r[3])) + ' <i>' + when + '</i></span><a class="pj" href="' + u + '" title="이 거래 조건으로 판정">판정</a></div>';
     }).join('') : '<div class="ps">이 일대에는 고른 조건(' + esc(V.name) + ')에 맞는 거래가 없어요.</div>') +
-    (all.length > 6 ? '<div class="ps">외 ' + (all.length - 6) + '건</div>' : '');
+    (all.length > 6 ? '<div class="ps">외 ' + (all.length - 6) + '건</div>' : '') +
+    '<a class="pm" href="' + marketURL() + '">📊 이 동네 시세 자세히 보기</a>';
   el.querySelector('b').textContent = b.dongLabel + ' ' + b.lot + '번지 일대';
   el.querySelector('.x').onclick = function () { pop.setMap(null); pop = null; };
   // 카카오 지도가 누르기(드래그) 신호를 가로채 링크가 안 열리던 문제: 팝업 안에서는 지도에 신호를 넘기지 않고, 버튼은 직접 이동시킨다
@@ -402,6 +412,7 @@ $('#ttypes').addEventListener('click', function (e) {
   this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
   render();
 });
+$('#jOpen').addEventListener('click', function () { $('#judge').classList.remove('hide'); $('#acts').querySelector('#jOpen').classList.add('hide'); $('#jDep').focus(); });
 $('#judge').addEventListener('submit', function (e) {
   e.preventDefault();
   var dep = +$('#jDep').value, rent = +$('#jRent').value, V = VIEW[view];

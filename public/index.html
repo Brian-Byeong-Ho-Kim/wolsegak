@@ -2126,6 +2126,19 @@ function readHash() {
   if (p.get('d')) p.get('d').split(',').forEach(d => state.dongs.add(d));
   if (state.places.length) renderPlaces();
   if (state.univ) markUniv(state.univ);
+  // 역 주변 시세에서 「이 동네 시세 자세히 보기」로 온 경우: 판정 없이 동네 시세(통계)를 바로 펼친다
+  if (fromShare && state.places.length && !$('#dep').value && p.get('from') === 'station') {
+    const nm = (p.get('stn') || '').slice(0, 30), sl = p.get('sts') || '';
+    setTimeout(() => {
+      try { renderStats(); } catch (e) {}
+      const c = $('#statsCard'); if (!c) return;
+      c.classList.remove('hide'); c.open = true;
+      const bar = document.createElement('a'); bar.className = 'backSt'; bar.href = sl ? '/station/' + encodeURIComponent(sl) + '/' : '/station/';
+      bar.textContent = '← ' + (nm || '역') + ' 주변 시세로 돌아가기';
+      c.parentNode.insertBefore(bar, c);
+      bar.scrollIntoView({ block: 'start' });
+    }, 400);
+  }
   if (fromShare && state.places.length && $('#dep').value) {
     if (p.get('from') === 'station') {
       // 역 주변 시세에서 넘어온 경우: 돌아가기 링크를 달고, 판정 결과로 바로 내려간다
