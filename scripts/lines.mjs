@@ -64,7 +64,8 @@ const CITY = [
 const groups = new Map();   // 노선 이름 → 경로 후보들
 for (const r of rels) {
   const t = r.tags || {}; if (!urban(t)) continue;
-  const ln = lineOf(t); if (!ln) continue;
+  let ln = lineOf(t); if (!ln) continue;
+  if (/^\d+호선$/.test(ln) && /인천/.test([t.network, t.name, t['name:ko'], t.operator].join(' '))) ln = '인천 ' + ln;   // 인천 1·2호선은 서울 1·2호선과 구분
   const seq = [];
   for (const m of r.members || []) {
     if (m.type !== 'node' || !/^stop/.test(m.role || '')) continue;
