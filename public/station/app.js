@@ -360,7 +360,7 @@ $('#ttypes').addEventListener('click', function (e) {
   this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
   render();
 });
-$('#jf').addEventListener('submit', function (e) {
+$('#judge').addEventListener('submit', function (e) {
   e.preventDefault();
   var dep = +$('#jDep').value, rent = +$('#jRent').value, V = VIEW[view];
   if (!(dep >= 0) || $('#jDep').value === '' || (V.unit === 'rent' && !(rent > 0))) { $('#jMsg').textContent = V.unit === 'rent' ? '보증금과 월세를 만원 단위로 적어 주세요.' : '전세 보증금을 만원 단위로 적어 주세요.'; return; }
