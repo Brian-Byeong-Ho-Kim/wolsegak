@@ -55,6 +55,8 @@ const lineOf = t => {
   if (t.ref && /^[0-9]+$/.test(t.ref)) return t.ref + '호선';
   return '';
 };
+const LNAME = { 'A선': '공항철도', '공항선': '공항철도' };
+function normLines(arr) { const out = []; arr.filter(Boolean).map(l => LNAME[l] || l).forEach(l => { const k = l.replace(/[·ㆍ]/g, ''); if (!out.some(o => o.replace(/[·ㆍ]/g, '') === k)) out.push(l); }); return out; }
 const short = s => s.replace(/특별자치시|특별자치도|특별시|광역시|통합특별시/, '').replace(/도$/, '') || s;
 function sggOf(adm) {
   const p = adm['4'] || '', c6 = adm['6'] || adm['5'] || '', c7 = adm['7'] || '';
@@ -76,9 +78,9 @@ for (const s of raw) {
   if (!/역$/.test(n)) n += '역';
   const g = sggOf(s.adm);
   if (!g) continue;
-  const lines = [...new Set(s.routes.map(lineOf).filter(Boolean))];
+  const lines = normLines(s.routes.map(lineOf));
   const prev = out.find(o => o.n === n && Math.hypot((o.lat - s.lat) * 111, (o.lng - s.lng) * 88) < 0.8);
-  if (prev) { lines.forEach(l => { if (!prev.lines.includes(l)) prev.lines.push(l); }); continue; }
+  if (prev) { prev.lines = normLines(prev.lines.concat(lines)); continue; }
   out.push({ n, lat: +s.lat.toFixed(5), lng: +s.lng.toFixed(5), lines, sgg: g.code, region: short(g.toks[0]) + ' ' + g.toks.slice(1).join(' ') });
 }
 // 같은 이름 다른 역(동명이역)은 슬러그에 시군구를 붙인다
