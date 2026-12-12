@@ -3,19 +3,19 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-const Q = `[out:json][timeout:600];
+const Q = `[out:json][timeout:900][maxsize:1073741824];
 area["ISO3166-1"="KR"][admin_level=2]->.kr;
-rel["route"~"^(subway|light_rail|train|monorail)$"](area.kr)->.r;
+( rel["route"~"^(subway|light_rail|monorail)$"](area.kr); rel["route"="train"]["network"~"전철|광역|도시철도"](area.kr); )->.r;
 .r out body;
-node(r.r);
-out body;`;
+( node(r.r:"stop"); node(r.r:"stop_entry_only"); node(r.r:"stop_exit_only"); );
+out body qt;`;
 async function overpass() {
   let last;
   for (const ep of EPS) for (let t = 0; t < 2; t++) {
     try {
       const r = await fetch(ep, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'wolsegak.com line list (support@wolsegak.com)' }, body: 'data=' + encodeURIComponent(Q) });
       if (!r.ok) { last = ep + ' ' + r.status; await new Promise(s => setTimeout(s, 20000)); continue; }
-      const j = await r.json(); if (j.elements && j.elements.length > 1000) return j.elements; last = ep + ' 적음';
+      const tx = await r.text(); if (tx[0] !== '{') { last = ep + ' ' + tx.slice(0, 200).replace(/\s+/g, ' '); continue; } const j = JSON.parse(tx); if (j.elements && j.elements.length > 500) return j.elements; last = ep + ' 적음 ' + (j.remark || '');
     } catch (e) { last = ep + ' ' + e.message; }
   }
   throw new Error('Overpass 실패: ' + last);
@@ -49,7 +49,7 @@ function matchStation(n) {
   (byBase.get(nm) || []).forEach(s => { const d = dist(p, s); if (d < bd) { bd = d; best = s; } });
   if (best && bd < 1200) return best;
   st.forEach(s => { const d = dist(p, s); if (d < bd) { bd = d; best = s; } });   // 이름이 달라도 아주 가까우면
-  return bd < 150 ? best : null;
+  return bd < (nm ? 150 : 350) ? best : null;
 }
 const groups = new Map();   // 노선 이름 → 경로 후보들
 for (const r of rels) {
@@ -57,7 +57,7 @@ for (const r of rels) {
   const ln = lineOf(t); if (!ln) continue;
   const seq = [];
   for (const m of r.members || []) {
-    if (m.type !== 'node' || !/stop|platform/.test(m.role || '')) continue;
+    if (m.type !== 'node' || !/^stop/.test(m.role || '')) continue;
     const n = nodes.get(m.ref); if (!n) continue;
     const s = matchStation(n); if (!s) continue;
     if (seq[seq.length - 1] !== s.slug && !seq.includes(s.slug)) seq.push(s.slug);
