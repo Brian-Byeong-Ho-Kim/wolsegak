@@ -362,7 +362,12 @@ function showPop(b) {
     (all.length > 6 ? '<div class="ps">외 ' + (all.length - 6) + '건</div>' : '');
   el.querySelector('b').textContent = b.dongLabel + ' ' + b.lot + '번지 일대';
   el.querySelector('.x').onclick = function () { pop.setMap(null); pop = null; };
-  el.addEventListener('click', function (e) { e.stopPropagation(); });
+  // 카카오 지도가 누르기(드래그) 신호를 가로채 링크가 안 열리던 문제: 팝업 안에서는 지도에 신호를 넘기지 않고, 버튼은 직접 이동시킨다
+  ['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'wheel'].forEach(function (t) { el.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+  el.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var a = e.target.closest('a[href]'); if (a) { e.preventDefault(); location.href = a.getAttribute('href'); }
+  });
   pop = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(b.lat, b.lng), content: el, yAnchor: 1.08, zIndex: 9 }); pop.__b = b; pop.setMap(map);
 }
 
