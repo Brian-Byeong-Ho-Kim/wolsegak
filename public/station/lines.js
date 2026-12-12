@@ -45,7 +45,7 @@ function setVB(v, now) {
   })(t0);
 }
 function setCity(i) {
-  city = DATA.cities[i]; line = -1;
+  city = DATA.cities[i]; line = -1; box.classList.remove('sel');
   $('#cityTabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === i); });
   $('#lineChips').innerHTML = city.lines.map(function (l, j) { return '<button type="button" data-l="' + j + '" aria-pressed="false" style="--lc:' + esc(l.color) + '"><i></i>' + esc(l.name) + '</button>'; }).join('');
   draw();

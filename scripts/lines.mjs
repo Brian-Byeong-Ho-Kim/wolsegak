@@ -58,7 +58,7 @@ const CITY = [
   { id: 'capital', name: '서울·수도권', test: r => /^(서울|경기|인천)/.test(r) },
   { id: 'busan', name: '부산', test: r => /^(부산|경남|울산)/.test(r) },
   { id: 'daegu', name: '대구', test: r => /^(대구|경북)/.test(r) },
-  { id: 'daejeon', name: '대전', test: r => /^(대전|세종|충남)/.test(r) },
+  { id: 'daejeon', name: '대전', test: r => /^(대전|세종)/.test(r) },
   { id: 'gwangju', name: '광주', test: r => /^전남광주/.test(r) },
 ];
 const groups = new Map();   // 노선 이름 → 경로 후보들
@@ -77,6 +77,7 @@ for (const r of rels) {
   const regs0 = seq.map(x => (slugInfo.get(x) || {}).region || '');
   const ci0 = CITY.findIndex(c => regs0.filter(c.test).length > regs0.length / 2);
   if (ci0 < 0) continue;
+  if (/^\d+호선$/.test(ln) && regs0.filter(r => /^인천/.test(r)).length > regs0.length * .6) ln = '인천 ' + ln;   // 역 대부분이 인천이면 인천 도시철도
   const key = ci0 + '|' + ln.replace(/[·ㆍ]/g, '');
   const g = groups.get(key) || groups.set(key, { name: ln, city: ci0, color: '', routes: [] }).get(key);
   if (/·/.test(ln) && !/·/.test(g.name)) g.name = ln;
