@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const Q = `[out:json][timeout:900][maxsize:1073741824];
 area["ISO3166-1"="KR"][admin_level=2]->.kr;
-( rel["route"~"^(subway|light_rail|monorail)$"](area.kr); rel["route"="train"]["network"~"전철|광역|도시철도"](area.kr); )->.r;
+( rel["route"~"^(subway|light_rail|monorail)$"](area.kr); rel["route"="train"]["network"~"전철|광역|도시철도|공항철도"](area.kr); rel["route"="train"]["name"~"공항철도"](area.kr); )->.r;
 .r out body;
 ( node(r.r:"stop"); node(r.r:"stop_entry_only"); node(r.r:"stop_exit_only"); );
 out body qt;`;
@@ -29,13 +29,15 @@ console.log('노선 관계', rels.length, '노드', nodes.size);
 const LNAME = { 'A선': '공항철도', '공항선': '공항철도' };
 const lineOf = t => {
   const nm = String(t['name:ko'] || t.name || '').split(':')[0].replace(/\(.*?\)/g, '').trim();
-  let last = nm.split(/\s+/).pop() || '';
-  if (/(선|라인)$/.test(last)) return LNAME[last] || last;
+  const tk = nm.split(/\s+/); let last = tk.pop() || '';
+  if (/지선$/.test(last) && tk.length) return tk.pop() + ' ' + last;
+  if (/(선|라인)$/.test(last)) return LNAME[last] || last.replace(/(.)·(.)/, '$1·$2');
   if (t.ref && /^[0-9]+$/.test(t.ref)) return t.ref + '호선';
   return '';
 };
 const urban = t => {
   const s = [t.network, t.name, t['name:ko'], t.operator, t.service].join(' ');
+  if (/공항철도/.test(s)) return true;
   if (/KTX|SRT|무궁화|ITX|새마을|누리로|관광/.test(s)) return false;
   return t.route !== 'train' || /전철|광역|도시철도|지하철|경전철|Metro|Subway/i.test(s);
 };
@@ -51,6 +53,15 @@ function matchStation(n) {
   st.forEach(s => { const d = dist(p, s); if (d < bd) { bd = d; best = s; } });   // 이름이 달라도 아주 가까우면
   return bd < (nm ? 150 : 350) ? best : null;
 }
+// 도시: 노선 역들의 지역 다수결
+const slugInfo = new Map(st.map(s => [s.slug, s]));
+const CITY = [
+  { id: 'capital', name: '서울·수도권', test: r => /^(서울|경기|인천)/.test(r) },
+  { id: 'busan', name: '부산', test: r => /^(부산|경남|울산)/.test(r) },
+  { id: 'daegu', name: '대구', test: r => /^(대구|경북)/.test(r) },
+  { id: 'daejeon', name: '대전', test: r => /^(대전|세종|충남)/.test(r) },
+  { id: 'gwangju', name: '광주', test: r => /^전남광주/.test(r) },
+];
 const groups = new Map();   // 노선 이름 → 경로 후보들
 for (const r of rels) {
   const t = r.tags || {}; if (!urban(t)) continue;
@@ -63,19 +74,15 @@ for (const r of rels) {
     if (seq[seq.length - 1] !== s.slug && !seq.includes(s.slug)) seq.push(s.slug);
   }
   if (seq.length < 3) continue;
-  const g = groups.get(ln) || groups.set(ln, { name: ln, color: '', routes: [] }).get(ln);
+  const regs0 = seq.map(x => (slugInfo.get(x) || {}).region || '');
+  const ci0 = CITY.findIndex(c => regs0.filter(c.test).length > regs0.length / 2);
+  if (ci0 < 0) continue;
+  const key = ci0 + '|' + ln.replace(/[·ㆍ]/g, '');
+  const g = groups.get(key) || groups.set(key, { name: ln, city: ci0, color: '', routes: [] }).get(key);
+  if (/·/.test(ln) && !/·/.test(g.name)) g.name = ln;
   if (!g.color && /^#?[0-9a-fA-F]{6}$/.test(t.colour || '')) g.color = (t.colour[0] === '#' ? '' : '#') + t.colour;
   g.routes.push(seq);
 }
-// 도시: 노선 역들의 지역 다수결
-const slugInfo = new Map(st.map(s => [s.slug, s]));
-const CITY = [
-  { id: 'capital', name: '서울·수도권', test: r => /^(서울|경기|인천)/.test(r) },
-  { id: 'busan', name: '부산', test: r => /^(부산|경남|울산)/.test(r) },
-  { id: 'daegu', name: '대구', test: r => /^(대구|경북)/.test(r) },
-  { id: 'daejeon', name: '대전', test: r => /^(대전|세종|충남)/.test(r) },
-  { id: 'gwangju', name: '광주', test: r => /^전남광주/.test(r) },
-];
 const cities = CITY.map(c => ({ id: c.id, name: c.name, lines: [] }));
 for (const g of groups.values()) {
   g.routes.sort((a, b) => b.length - a.length);
@@ -91,10 +98,7 @@ for (const g of groups.values()) {
       seg.forEach(x => seen.add(x)); branches.push(seg);
     }
   }
-  const regs = main.map(x => (slugInfo.get(x) || {}).region || '');
-  const ci = CITY.findIndex(c => regs.filter(c.test).length > regs.length / 2);
-  if (ci < 0) continue;
-  cities[ci].lines.push({ name: g.name, color: g.color || '#78716c', s: main, br: branches });
+  cities[g.city].lines.push({ name: g.name, color: g.color || '#78716c', s: main, br: branches });
 }
 const ORDER = n => { const m = /^(\d+)호선$/.exec(n); return m ? +m[1] : 100; };
 cities.forEach(c => c.lines.sort((a, b) => ORDER(a.name) - ORDER(b.name) || b.s.length - a.s.length || a.name.localeCompare(b.name, 'ko')));
