@@ -40,15 +40,17 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.top .hr a.pcv,.hr a.pcv{font-size:11px;font-weight:500;color:var(--sub);background:none;border:0;padding:0;box-shadow:none;text-decoration:underline;min-height:0}
 .foot{padding:0 16px 6px;font-size:11.5px;color:var(--sub);text-align:center}
 .valhero{margin:0;padding:12px 14px;border-radius:14px;background:#fff4ec;border:1.5px solid #ffd3bd}.valhero b{display:block;font-size:17px;line-height:1.35;color:#1f1a17;letter-spacing:-.2px}.valhero p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#57534e}.valhero em{font-style:normal;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;color:#fff;white-space:nowrap}.valhero .g{background:#16a34a}.valhero .o{background:#2563eb}.valhero .r{background:#dc2626}
+.stgo{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:#1f1a17;color:#fff;font-weight:700;font-size:14px;text-decoration:none;text-align:center}
+.hr{gap:4px}
 </style></head>
 <body class="ds">
 <header class="top">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 34 32 18l18 16v14a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" fill="#fff"/><path d="m24 38 6 6 11-12" stroke="#ff6b3d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div><b>월세각</b><small>이 월세, 각 나오나?</small></div>
   <span class="sp"></span>
-  <div class="hr"><a href="/?from=start">링크로 판정 · 지도</a><a class="pcv" href="/?view=pc">PC 버전 보기</a></div>
+  <div class="hr"><a href="/station/">🚇 지하철역 시세</a><a href="/?from=start">링크로 판정 · 지도</a><a class="pcv" href="/?view=pc">PC 버전 보기</a></div>
 </header>
-<div style="padding:10px 16px 0"><section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>학교·동네와 보증금·월세만 넣으면, 국토교통부에 신고된 최근 12개월 실제 계약과 비교해 <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em>으로 바로 판정해요.</p></section></div>
+<div style="padding:10px 16px 0"><section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>학교·동네와 보증금·월세만 넣으면, 국토교통부에 신고된 최근 12개월 실제 계약과 비교해 <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em>으로 바로 판정해요.</p><a class="stgo" href="/station/">🚇 지하철역 주변 시세 보기 →</a></section></div>
 <main id="log" aria-live="polite"></main>
 <div id="chips"></div>
 <form id="form" autocomplete="off"><input id="in" enterkeyhint="send" placeholder="" aria-label="답 입력"><button type="submit">보내기</button></form>
@@ -113,14 +115,31 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
     var label = u ? u : (shortSgg(sg ? sg.name : '') + (dong ? ' ' + dong : ''));
     return bot(label + ' 근처로 볼게요.').then(askDep);
   }
+  var STL = null;
+  function stations() { if (STL) return Promise.resolve(STL); return fetch('/data/stations.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { STL = d && d.list || []; return STL; }).catch(function () { return []; }); }
+  async function stationPicked(s) {
+    await bot(s.n + (s.lines.length ? '(' + s.lines.slice(0, 3).join('·') + ')' : '') + ' — ' + s.region + '에 있어요. 역에서 걸어서 5·10·15분 거리별 시세를 바로 보거나, 본 방이 있으면 판정할 수 있어요.');
+    chips([
+      { label: '🚇 ' + s.n + ' 주변 시세 보기 →', href: '/station/' + encodeURIComponent(s.slug) + '/' },
+      { label: '본 방 판정하기', alt: true, run: function () { A.u = ''; A.s = s.sgg; A.d = ''; bot(s.n + '이 있는 ' + s.region.split(' ').slice(1).join(' ') + ' 기준으로 비교할게요.').then(askDep); } }
+    ]);
+  }
   async function where(text) {
     if (!INDEX) { await bot('데이터를 불러오는 중이에요. 잠시 뒤 다시 적어 주세요.'); return; }
     var v = nrm(text);
-    // 역 이름이면: 역 주변 거리별 시세로 안내하고, 판정은 동 이름으로 이어 간다
+    // 역 이름이면: 역 주변 시세로 바로 가거나, 그 역이 있는 구 기준으로 판정을 이어 간다
     if (/역$/.test(text.trim()) && text.trim().length >= 2) {
-      var st = text.trim();
-      await bot(st + ' 주변은 역에서 걸어서 5분·10분·15분 거리별 시세로 볼 수 있어요. 이 방이 적정한지 판정하려면 동 이름(예: 신림동)을 적어 주세요.');
-      chips([{ label: '🚇 ' + st + ' 주변 시세 보기 →', href: '/station/?q=' + encodeURIComponent(st) }]);
+      var stl = await stations(), base = text.trim().replace(/\s+/g, '').replace(/역$/, '');
+      var found = (stl || []).filter(function (s) { return s.n.replace(/역$/, '') === base; });
+      if (!found.length) found = (stl || []).filter(function (s) { return s.n.indexOf(base) === 0; }).slice(0, 5);
+      if (found.length === 1) return stationPicked(found[0]);
+      if (found.length > 1) {
+        await bot('어느 역이에요?');
+        chips(found.slice(0, 6).map(function (s) { return { label: s.n + ' (' + s.region.split(' ').slice(-1)[0] + ')', run: function () { stationPicked(s); } }; }));
+        return;
+      }
+      await bot('「' + text.trim() + '」을 찾지 못했어요. 역 이름을 다시 적거나 노선도에서 골라 주세요.');
+      chips([{ label: '🚇 노선도에서 역 고르기 →', href: '/station/#lines' }]);
       return;
     }
     var hit = function (u) { return nrm(u.name).indexOf(v) >= 0 || (u.a || []).some(function (a) { return nrm(a).indexOf(v) >= 0; }); };
