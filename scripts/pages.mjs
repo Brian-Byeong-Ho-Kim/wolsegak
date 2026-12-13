@@ -114,7 +114,7 @@ const foot = `<footer>
 <div>집 종류(원룸·투룸·빌라·오피스텔·아파트)는 국토교통부 실거래 구분과 전용면적으로 나눴어요. <a href="/guide/types/">구분 기준 보기</a></div>
 <div>실거래 신고에는 관리비가 없어요. 같은 건물이라도 층·방향·옵션에 따라 가격이 달라요. 월세각은 공공데이터로 만든 참고 서비스이며, 법률·금융 자문이 아닙니다.</div>
 <div style="margin-top:10px"><a href="/station/">역 주변 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
-<div style="margin-top:6px;font-weight:600;color:var(--ink)">© 2026 이티컴퍼니</div>
+<div style="margin-top:6px;font-weight:600;color:var(--ink)">© 2026 월세각 · 개인 개발자 김병호</div>
 </footer>
 </div>
 </body>
