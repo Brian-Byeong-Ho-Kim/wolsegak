@@ -29,7 +29,7 @@ function body({ h1, sub, intro = '', extra = '', preset = null, v, lines = false
 `;
   // 역별 페이지: 결과 → 판정 → 지도 → 동네 표 → 설명·다른 역 순서 (첫 화면에 숫자와 판정이 보이게)
   return `<body${preset ? ' class="stpage"' : ''}>
-<div class="wrap">
+<div class="wrap split">
 <header>
   <a class="logo" href="/" aria-label="홈으로">${LOGO}</a>
   <div class="brand"><p class="kick">역 주변 시세</p><h1>${esc(h1)}</h1><p>${esc(sub)}</p></div>

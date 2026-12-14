@@ -104,3 +104,17 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.acts small{font-weight:500;color:var(--sub)}
 .bpop .pr a.pj{background:#fff;color:var(--brand-ink);border:1px solid var(--brand)}
 .bpop a.pm{display:block;margin-top:8px;text-align:center;font-size:13px;font-weight:700;text-decoration:none;background:var(--brand);color:#fff;border-radius:10px;padding:7px}
+
+/* 넓은 화면: 학교 페이지처럼 왼쪽은 목록·내용, 오른쪽은 지도(고정) */
+.lsec h3{margin:16px 0 8px}.lsec .lh{font:inherit;font-size:16px;font-weight:800;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}.lsec .lh i{width:14px;height:14px;border-radius:50%;background:var(--lc)}
+.lmap .st.hl circle{fill:var(--brand);stroke:#1f1a17;transform:scale(calc(var(--u,1)*6))}.lmap .st.hl text{display:block;font-size:calc(var(--u,1)*13px)}
+@media (min-width:1024px){
+  :root{--lw:clamp(560px,40vw,700px);--gut:6vw}
+  .wrap.split{max-width:none;margin:0 0 0 var(--gut);width:var(--lw);padding:0 22px 80px}
+  /* 역 찾기 페이지: 노선도를 오른쪽 전체에 */
+  #lineMap{position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));width:auto;aspect-ratio:auto;border-radius:0;border:0;border-left:1px solid var(--line);z-index:1}
+  /* 역별 페이지: 카카오 지도를 오른쪽 전체에 */
+  .stpage #smapWrap{position:fixed;top:0;right:0;bottom:0;left:calc(var(--gut) + var(--lw));margin:0;z-index:1}
+  .stpage #smap{height:100%;border-radius:0}
+  .stpage .legend{position:fixed;left:calc(var(--gut) + var(--lw) + 12px);bottom:14px;z-index:5;margin:0;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+}

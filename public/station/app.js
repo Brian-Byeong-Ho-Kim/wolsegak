@@ -427,6 +427,7 @@ $('#judge').addEventListener('submit', function (e) {
   location.href = judgeURL({ dep: dep, rent: V.unit === 'rent' ? rent : null });
 });
 
+addEventListener('resize', function () { if (map) map.relayout(); });
 // 시작: 역별 페이지면 그 역으로, 아니면 ?q=
 if (window.__ST) { var s0 = window.__ST; prefetch(s0.sgg); loadKakao().catch(function () {}); pick({ name: s0.n, slug: s0.slug, pos: { lat: s0.lat, lng: s0.lng }, lines: s0.lines || [], addr: s0.region, sgg: s0.sgg }); }
 else { var q0 = new URLSearchParams(location.search).get('q'); if (q0) search(q0); }

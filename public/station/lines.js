@@ -27,7 +27,7 @@ function bbox(slugs, pad, trim) {
   var x0 = xs[t], x1 = xs[xs.length - 1 - t], y0 = ys[t], y1 = ys[ys.length - 1 - t];
   var w = Math.max(x1 - x0, 8), h = Math.max(y1 - y0, 8), p = Math.max(w, h) * (pad || .08);
   // 화면 비율(가로:세로 = 4:3, 휴대폰 1:1)에 맞춰 넓힌다
-  var ar = box.clientWidth < 560 ? 1 : 4 / 3, cw = w + 2 * p, ch = h + 2 * p, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  var ar = box.clientHeight > 50 ? box.clientWidth / box.clientHeight : (box.clientWidth < 560 ? 1 : 4 / 3), cw = w + 2 * p, ch = h + 2 * p, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   if (cw / ch > ar) ch = cw / ar; else cw = ch * ar;
   return [cx - cw / 2, cy - ch / 2, cw, ch];
 }
@@ -45,6 +45,7 @@ function setVB(v, now) {
     if (k < 1) anim = requestAnimationFrame(step);
   })(t0);
 }
+function stItem(g) { var s = ST[g]; return s ? '<li><a href="/station/' + encodeURIComponent(g) + '/" data-s="' + esc(g) + '"><i></i>' + esc(s.n) + '<small>' + esc(s.region.split(' ').slice(1).join(' ')) + (s.lines.length > 1 ? ' · 환승' : '') + '</small></a></li>' : ''; }
 function setCity(i) {
   city = DATA.cities[i]; line = -1; box.classList.remove('sel');
   $('#cityTabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === i); });
@@ -52,7 +53,10 @@ function setCity(i) {
   draw();
   var all = []; city.lines.forEach(function (l) { all = all.concat(l.s); });
   VB = null; setVB(bbox(all, .04, .06), true);
-  $('#lineList').innerHTML = '<p class="hint">노선을 누르면 그 노선의 역이 순서대로 나와요. 노선도의 역(점)을 눌러도 돼요.</p>';
+  // 학교 목록처럼: 노선마다 역을 순서대로 모두 보여 준다 (역을 누르면 그 역 시세로)
+  $('#lineList').innerHTML = '<p class="hint">역을 누르면 그 역 시세로 가요. 노선 이름을 누르면 노선도에서 그 노선만 보여요.</p>' + city.lines.map(function (l, j) {
+    return '<section class="lsec"><h3 style="--lc:' + esc(l.color) + '"><button type="button" class="lh" data-l="' + j + '"><i></i>' + esc(l.name) + '</button> <small>' + l.s.length + '개 역</small></h3><ol class="seq" style="--lc:' + esc(l.color) + '">' + l.s.map(stItem).join('') + '</ol></section>';
+  }).join('');
   try { history.replaceState(null, '', '#city=' + city.id); } catch (e) {}
 }
 // 노선도 그리기: 역 위치는 그대로 두고, 역과 역 사이 선을 가로·세로·45도로만 꺾어 그린다(노선도에서 흔한 표현 방식).
@@ -106,7 +110,7 @@ function setLine(j) {
   // 여러 시도를 지나는 노선(예: 수도권 1호선)은 지역별로 나눠 볼 수 있게
   var allS = l.s.concat.apply(l.s, l.br || []), sido = [];
   allS.forEach(function (g) { var r = ST[g] && ST[g].region.split(' ')[0]; if (r && sido.indexOf(r) < 0) sido.push(r); });
-  var item = function (g) { var s = ST[g]; return s ? '<li><a href="/station/' + encodeURIComponent(g) + '/"><i></i>' + esc(s.n) + '<small>' + esc(s.region.split(' ').slice(1).join(' ')) + (s.lines.length > 1 ? ' · 환승' : '') + '</small></a></li>' : ''; };
+  var item = stItem;
   var reg = setLine.reg && sido.indexOf(setLine.reg) >= 0 ? setLine.reg : '';
   var inReg = function (g) { return !reg || (ST[g] && ST[g].region.indexOf(reg) === 0); };
   var regBar = sido.length > 1 ? '<div class="regs" role="group" aria-label="지역">' + [''].concat(sido).map(function (r) { return '<button type="button" data-r="' + esc(r) + '" aria-pressed="' + (r === reg) + '">' + (r ? esc(r) : '전체') + '</button>'; }).join('') + '</div>' : '';
@@ -122,7 +126,9 @@ box.addEventListener('click', function (e) {
   var g = e.target.closest('.st'); if (g) { location.href = '/station/' + encodeURIComponent(g.dataset.s) + '/'; return; }
   var p = e.target.closest('.ln'); if (p) setLine(+p.dataset.l);
 });
-$('#lineList').addEventListener('click', function (e) { var b = e.target.closest('.regs button'); if (!b || line < 0) return; setLine.reg = b.dataset.r; setLine(line); });
+$('#lineList').addEventListener('click', function (e) { var h = e.target.closest('.lh'); if (h) { setLine(+h.dataset.l); $('#lines').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; } var b = e.target.closest('.regs button'); if (!b || line < 0) return; setLine.reg = b.dataset.r; setLine(line); });
 $('#lineAll').addEventListener('click', function () { if (city) { box.classList.remove('sel'); setCity(DATA.cities.indexOf(city)); } });
+// 목록의 역에 마우스를 올리면 노선도에서 그 역을 강조 (학교 목록과 같은 방식)
+$('#lineList').addEventListener('mouseover', function (e) { var a = e.target.closest('a[data-s]'); box.querySelectorAll('.st.hl').forEach(function (g) { g.classList.remove('hl'); }); if (!a) return; var g = box.querySelector('.st[data-s="' + (window.CSS && CSS.escape ? CSS.escape(a.dataset.s) : a.dataset.s) + '"]'); if (g) { g.classList.add('hl'); g.parentNode.appendChild(g); } });
 addEventListener('resize', function () { if (VB) setVB(VB, true); });
 })();
