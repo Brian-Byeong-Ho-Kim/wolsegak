@@ -118,3 +118,17 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
   .stpage #smap{height:100%;border-radius:0}
   .stpage .legend{position:fixed;left:calc(var(--gut) + var(--lw) + 12px);bottom:14px;z-index:5;margin:0;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
 }
+
+/* 카카오 지도 위 노선 */
+.lmap{touch-action:auto}
+#lmapK{width:100%;height:100%}
+.kst{position:relative;display:block;width:0;height:0;text-decoration:none}
+.kst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid var(--sc);box-sizing:border-box}
+.kst.xf i{left:-6px;top:-6px;width:12px;height:12px;border:2.5px solid #1f1a17}
+.kst span{display:none;position:absolute;left:8px;top:-9px;white-space:nowrap;font:700 12px/1.4 "Pretendard Variable",sans-serif;color:#1f1a17;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.lv-mid .kst.xf span,.kst.hub span{display:block}
+.lv-near .kst span{display:block}
+.lmap.sel .kst:not(.on){opacity:.25}.lmap.sel .kst:not(.on) span{display:none}
+.lmap.sel .kst.on span{display:block}
+.kst.hl i{left:-8px;top:-8px;width:16px;height:16px;background:var(--brand);border-color:#1f1a17}.kst.hl span{display:block;font-size:14px}
+.kst:hover i{background:var(--brand)}
