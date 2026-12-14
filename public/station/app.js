@@ -130,7 +130,7 @@ async function pick(g) {
   var my = ++gen; st = g; B = []; DONG = []; NEAR = []; loading = true; AGG = null;
   aggFor(g.slug).then(function (x) { if (my === gen && x) { AGG = x; period = x.period || period; render(); } });
   $('#picks').classList.add('hide'); showAC([]);
-  $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide'); $('#judge').classList.add('hide'); $('#acts').classList.add('hide');
+  $('#res').classList.remove('hide'); $('#dongCard').classList.add('hide'); $('#acts').classList.add('hide');
   $('#stName').textContent = g.name; $('#stLines').textContent = [g.addr].concat(g.lines.length ? [g.lines.join(' · ')] : []).join(' · ');
   $('#q').value = g.name;
   if (!window.__ST) {
@@ -308,7 +308,7 @@ function judgeURL(o) {
   var sggs = Array.from(new Set(near.map(function (d) { return d.sgg; })));
   p.set('s', sggs.join(',')); p.set('d', near.map(function (d) { return d.label; }).join(','));
   p.set('m', o.m || V.m); p.set('ar', o.ar || V.ar);
-  if (o.dep != null) p.set('dep', o.dep); if (o.rent != null) p.set('rent', o.rent);
+  if (o.dep != null) p.set('dep', o.dep); if (o.rent != null) p.set('rent', o.rent); if (o.fee > 0) p.set('fee', o.fee);
   if (o.a) p.set('a', o.a); if (o.t != null) p.set('t', o.t);
   p.set('from', 'station'); if (st) { p.set('stn', st.name); if (st.slug) p.set('sts', st.slug); }
   return '/?' + p.toString();
@@ -325,9 +325,8 @@ function renderJudge() {
   if (!st) return;
   if ($('#mktLink') && (NEAR.length || DONG.length)) $('#mktLink').href = marketURL();
   var V = VIEW[view];
-  $('#jTitle').textContent = st.name + '에서 본 방 판정하기';
   $('#jRentWrap').classList.toggle('hide', V.unit !== 'rent');
-  $('#jHint').textContent = (NEAR.length ? NEAR.map(function (d) { return d.label; }).join('·') + ' ' : '') + V.name + ' 실거래와 비교해요. 보증금' + (V.unit === 'rent' ? '·월세' : '') + '만 적으면 돼요.';
+  $('#jHint').textContent = (NEAR.length ? NEAR.map(function (d) { return d.label; }).join('·') + ' ' : '') + V.name + ' 실거래와 비교해요. 관리비는 실거래 신고에 없어서 비교엔 빠지고, 실제 월 부담(월세+관리비)과 관리비가 큰지 함께 알려 드려요.';
 }
 function bandOf(a) { return a <= 23 ? '0-23' : a <= 36 ? '23-36' : a <= 60 ? '36-60' : '60-85'; }
 function drawMap(g) {
@@ -419,13 +418,27 @@ $('#ttypes').addEventListener('click', function (e) {
   this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
   render();
 });
-$('#jOpen').addEventListener('click', function () { $('#judge').classList.remove('hide'); $('#acts').querySelector('#jOpen').classList.add('hide'); $('#jDep').focus(); });
+// ── 본 방 조건: 결과 위에 늘 두고, 넣은 값은 다른 역에서도 그대로
+var JK = 'wsg-stj';
+try { var j0 = JSON.parse(localStorage.getItem(JK) || '{}'); ['dep', 'rent', 'fee'].forEach(function (k) { if (j0[k] != null && j0[k] !== '') $('#j' + k[0].toUpperCase() + k.slice(1)).value = j0[k]; }); } catch (e) {}
+function numOf(id) { var v = $(id).value.replace(/[,\s]/g, '').replace(/만원?$/, ''); return v === '' ? null : +v; }
+function saveJ() { try { localStorage.setItem(JK, JSON.stringify({ dep: $('#jDep').value, rent: $('#jRent').value, fee: $('#jFee').value })); } catch (e) {} }
+['#jDep', '#jRent', '#jFee'].forEach(function (id) { $(id).addEventListener('input', function () { $('#jMsg').textContent = ''; saveJ(); }); });
 $('#judge').addEventListener('submit', function (e) {
   e.preventDefault();
-  var dep = +$('#jDep').value, rent = +$('#jRent').value, V = VIEW[view];
-  if (!(dep >= 0) || $('#jDep').value === '' || (V.unit === 'rent' && !(rent > 0))) { $('#jMsg').textContent = V.unit === 'rent' ? '보증금과 월세를 만원 단위로 적어 주세요.' : '전세 보증금을 만원 단위로 적어 주세요.'; return; }
-  location.href = judgeURL({ dep: dep, rent: V.unit === 'rent' ? rent : null });
+  var dep = numOf('#jDep'), rent = numOf('#jRent'), fee = numOf('#jFee'), V = VIEW[view];
+  if (dep == null || !(dep >= 0) || (V.unit === 'rent' && !(rent > 0))) { $('#jMsg').textContent = V.unit === 'rent' ? '보증금과 월세를 만원 단위로 적어 주세요. (관리비는 선택)' : '전세 보증금을 만원 단위로 적어 주세요.'; (dep == null ? $('#jDep') : $('#jRent')).focus(); return; }
+  if (fee != null && !(fee >= 0)) { $('#jMsg').textContent = '관리비는 만원 단위 숫자로 적어 주세요.'; $('#jFee').focus(); return; }
+  if (!NEAR.length && !DONG.length) { $('#jMsg').textContent = '주변 거래를 아직 모으는 중이에요. 잠시 뒤 다시 눌러 주세요.'; return; }
+  saveJ();
+  location.href = judgeURL({ dep: dep, rent: V.unit === 'rent' ? rent : null, fee: V.unit === 'rent' ? fee : null });
 });
+// 조건 칸이 화면 밖으로 나가면 「조건 바꾸기」 버튼을 띄운다
+(function () {
+  var fab = $('#condFab'), cond = $('#cond'); if (!fab || !cond || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) { fab.classList.toggle('hide', es[0].isIntersecting || $('#res').classList.contains('hide')); }).observe(cond);
+  fab.addEventListener('click', function () { cond.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { $('#jDep').focus({ preventScroll: true }); }, 400); });
+})();
 
 addEventListener('resize', function () { if (map) map.relayout(); });
 // 시작: 역별 페이지면 그 역으로, 아니면 ?q=

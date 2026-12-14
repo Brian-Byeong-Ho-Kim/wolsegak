@@ -10,7 +10,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://dapi.kakao.com"><link rel="preconnect" href="https://t1.daumcdn.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/station/station.css?v=b2dd2daf">
+<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/station/station.css?v=ebc804f5">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"월세각","item":"https://www.wolsegak.com/"},{"@type":"ListItem","position":2,"name":"역 주변 시세","item":"https://www.wolsegak.com/station/"},{"@type":"ListItem","position":3,"name":"정선역","item":"https://www.wolsegak.com/station/%EC%A0%95%EC%84%A0%EC%97%AD/"}]},{"@type":"TrainStation","name":"정선역","address":{"@type":"PostalAddress","addressRegion":"강원특별자치도","addressLocality":"정선군","addressCountry":"KR"},"geo":{"@type":"GeoCoordinates","latitude":37.38795,"longitude":128.67263}},{"@type":"WebPage","name":"정선역 원룸 월세 시세 — 역에서 5·10·15분 거리별 실거래 | 월세각","description":"정선역 주변 원룸·투룸 월세와 소형 전세 실거래를 역에서 직선 300m·650m·1km 구간별 계약 중앙값으로 비교해요. 본 방 보증금·월세로 바로 판정해 보세요.","url":"https://www.wolsegak.com/station/%EC%A0%95%EC%84%A0%EC%97%AD/","inLanguage":"ko","isPartOf":{"@type":"WebSite","name":"월세각","url":"https://www.wolsegak.com/"}}]}</script>
 <script src="/mypage-btn.js?v=3" defer></script><script src="/visit.js" defer></script>
 </head>
@@ -24,31 +24,40 @@
 
 <section class="card hide" id="res">
   <div class="st-h"><h2 id="stName"></h2><span id="stLines"></span></div>
-  <div class="views" id="views" role="group" aria-label="집 크기">
-    <button type="button" data-v="one" aria-pressed="true">원룸형 월세</button>
-    <button type="button" data-v="two" aria-pressed="false">투룸형 월세</button>
-    <button type="button" data-v="jeon" aria-pressed="false">소형 전세</button>
+  <div class="cond" id="cond">
+    <div class="views" id="views" role="group" aria-label="집 크기">
+      <button type="button" data-v="one" aria-pressed="true">원룸형 월세</button>
+      <button type="button" data-v="two" aria-pressed="false">투룸형 월세</button>
+      <button type="button" data-v="jeon" aria-pressed="false">소형 전세</button>
+    </div>
+    <div class="views sm tt" id="ttypes" role="group" aria-label="집 종류">
+      <button type="button" data-t="all" aria-pressed="true">빌라·오피스텔 모두</button>
+      <button type="button" data-t="villa" aria-pressed="false">연립·다세대만</button>
+      <button type="button" data-t="off" aria-pressed="false">오피스텔만</button>
+    </div>
+    <form class="judge" id="judge" novalidate>
+      <p class="jt" id="jTitle">본 방 조건 <small>(선택 · 넣으면 판정까지)</small></p>
+      <div class="jrow">
+        <label>보증금<span class="u"><input id="jDep" inputmode="numeric" placeholder="500" autocomplete="off">만원</span></label>
+        <label id="jRentWrap">월세<span class="u"><input id="jRent" inputmode="numeric" placeholder="55" autocomplete="off">만원</span></label>
+        <label>관리비<span class="u"><input id="jFee" inputmode="numeric" placeholder="7" autocomplete="off">만원</span></label>
+        <button class="btn" type="submit">판정하기</button>
+      </div>
+      <p class="jh err" id="jMsg"></p>
+    </form>
+    <p class="jh" id="jHint"></p>
   </div>
   <div class="rings" id="rings"></div>
   <p class="cap">역에서 직선거리별 <b>빌라·오피스텔</b> 계약 중앙값 · 최근 12개월 신규 계약 · 관리비 제외</p>
   <div class="save hide" id="save"></div>
   <div class="acts hide" id="acts">
     <a class="btn act1" id="mktLink" href="/">📊 이 동네 시세 자세히 보기</a>
-    <button type="button" class="btn ghost act2" id="jOpen">🏠 본 방이 있으면 판정하기 <small>(선택)</small></button>
   </div>
-  <form class="judge hide" id="judge"><h3 id="jTitle">본 방 판정하기</h3>
-    <div class="jrow"><label>보증금 <input id="jDep" inputmode="numeric" placeholder="예: 500"> 만원</label><label id="jRentWrap">월세 <input id="jRent" inputmode="numeric" placeholder="예: 55"> 만원</label><button class="btn" type="submit">판정하기</button></div>
-    <p class="jh" id="jHint"></p><p class="jh err" id="jMsg"></p>
-  </form>
-  <details class="more"><summary>집 종류 바꾸기 · 기준 자세히</summary>
-    <div class="views sm" id="ttypes" role="group" aria-label="집 종류">
-      <button type="button" data-t="all" aria-pressed="true">빌라·오피스텔 모두</button>
-      <button type="button" data-t="villa" aria-pressed="false">연립·다세대만</button>
-      <button type="button" data-t="off" aria-pressed="false">오피스텔만</button>
-    </div>
+  <details class="more"><summary>기준 자세히</summary>
     <p class="basis" id="basis"></p>
   </details>
   <div id="smapWrap"><div id="smap"></div><div class="prog" id="prog">지도 불러오는 중…</div></div>
+  <button type="button" class="condFab hide" id="condFab">⚙️ 조건 바꾸기</button>
   <div class="legend"><span><i style="background:var(--r1)"></i>300m 안</span><span><i style="background:var(--r2)"></i>300~650m</span><span><i style="background:var(--r3)"></i>650m~1km</span><span>점을 누르면 거래와 「판정」 버튼</span></div>
 </section>
 
@@ -70,6 +79,6 @@
 <footer><a href="/">이 방 월세 판정하기</a> · <a href="/station/">역 주변 시세</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a><br><small>역 위치: © OpenStreetMap contributors (ODbL) · 실거래: 국토교통부</small></footer>
 </div>
 <script>window.__ST={"n":"정선역","slug":"정선역","lat":37.38795,"lng":128.67263,"lines":[],"sgg":"51770","region":"강원 정선군"};</script>
-<script src="/station/app.js?v=ad04765f" defer></script>
+<script src="/station/app.js?v=816c04ce" defer></script>
 </body>
 </html>
