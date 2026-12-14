@@ -129,6 +129,6 @@ footer{margin-top:28px;font-size:13px;color:var(--sub);text-align:center}
 .lv-mid .kst.xf span,.kst.hub span{display:block}
 .lv-near .kst span{display:block}
 .lmap.sel .kst:not(.on){opacity:.25}.lmap.sel .kst:not(.on) span{display:none}
-.lmap.sel .kst.on span{display:block}
+.lmap.sel.lv-mid .kst.on span,.lmap.sel .kst.on.xf span{display:block}
 .kst.hl i{left:-8px;top:-8px;width:16px;height:16px;background:var(--brand);border-color:#1f1a17}.kst.hl span{display:block;font-size:14px}
 .kst:hover i{background:var(--brand)}

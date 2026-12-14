@@ -41,7 +41,7 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <div class="tabs" id="cityTabs" role="group" aria-label="도시"></div>
   <div class="lchips" id="lineChips" role="group" aria-label="노선"></div>
   <div class="lmap" id="lineMap" aria-label="노선도"></div>
-  <p class="lnote"><button type="button" id="lineAll" class="linkbtn">전체 노선 보기</button> · 역 위치로 직접 그린 노선도예요(실제 노선 모양과 다를 수 있어요). 점을 누르면 그 역 시세로 가요.</p>
+  <p class="lnote"><button type="button" id="lineAll" class="linkbtn">전체 노선 보기</button> · 지도 위 선은 역과 역을 이은 것이라 실제 선로와 조금 다를 수 있어요. 역 점을 누르면 그 역 시세로 가요.</p>
   <div id="lineList"></div>
 </section>
 ` : ''}<section class="card hide" id="res">

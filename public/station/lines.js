@@ -62,7 +62,7 @@ function setCity(i) {
   draw();
   var all = []; city.lines.forEach(function (l) { all = all.concat(l.s); });
   var core = city.id === 'capital' ? all.filter(function (g) { return ST[g] && /^서울/.test(ST[g].region); }) : all;
-  fit(core.length ? core : all, .05); labels();
+  if (city.id === 'capital') map.setLevel(8, { anchor: new kakao.maps.LatLng(37.548, 126.99) }), map.setCenter(new kakao.maps.LatLng(37.548, 126.99)); else fit(all, .05); labels();
   $('#lineList').innerHTML = '<p class="hint">역을 누르면 그 역 시세로 가요. 노선 이름을 누르면 지도에서 그 노선만 보여요.</p>' + city.lines.map(function (l, j) {
     return '<section class="lsec"><h3 style="--lc:' + esc(l.color) + '"><button type="button" class="lh" data-l="' + j + '"><i></i>' + esc(l.name) + '</button> <small>' + l.s.length + '개 역</small></h3><ol class="seq" style="--lc:' + esc(l.color) + '">' + l.s.map(stItem).join('') + '</ol></section>';
   }).join('');
