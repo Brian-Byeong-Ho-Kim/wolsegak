@@ -241,6 +241,19 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
 .mobBar{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--brand,#ff6b3d);color:#fff;font-weight:700;font-size:14px;text-decoration:none}.mobBar[hidden]{display:none}
 .backSt{display:inline-block;margin:0 0 10px;font-size:14px;font-weight:700;color:var(--brand-ink,#c2410c);text-decoration:none}
 @media (max-width:560px){.toplink.stTop{display:none}}
+/* 제휴(인터넷·이사/청소·자취템) — 판정 결과 아래, 계약 직후 챙길 것 */
+.aff-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.aff-head h2{margin:0}
+.aff-badge{font-size:11px;font-weight:700;color:var(--brand-ink,#c2410c);background:var(--soft,#fff1e8);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.aff-grid{display:grid;gap:10px;margin-top:12px}
+.aff-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1.5px solid var(--line,#efe3da);border-radius:14px;background:#fff;text-decoration:none!important;color:var(--ink,#1f1a17)}
+.aff-item:hover{border-color:var(--brand,#ff6b3d);background:var(--soft,#fff1e8)}
+.aff-info{min-width:0}
+.aff-title{font-size:15px;font-weight:700;margin:0 0 2px;color:var(--ink,#1f1a17)}
+.aff-desc{font-size:13px;color:var(--sub,#6d635c);margin:0}
+.aff-cta{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--brand,#ff6b3d);padding:8px 13px;border-radius:10px;white-space:nowrap}
+.aff-ftc{font-size:11.5px;color:var(--sub,#6d635c);margin:12px 0 0;line-height:1.45}
+@media (max-width:520px){.aff-item{flex-direction:column;align-items:stretch}.aff-cta{text-align:center}}
 </style>
 <link rel="stylesheet" href="/map-controls.css?v=20261206bb">
 <script src="/map-controls.js?v=20261216" defer></script>
@@ -455,6 +468,44 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <button type="button" id="copyBtn"><i class="ic ic-link" aria-hidden="true"></i> 링크 복사</button>
       <button type="button" id="againBtn"><i class="ic ic-plus" aria-hidden="true"></i> 다른 방 비교</button>
     </div>
+    <!-- 제휴: 쿠팡 파트너스(AF4024726) 단축 링크. 인터넷·이사 CPA는 발급 후 추가 -->
+    <section class="card" id="moveChecklistCard" aria-label="계약·이사 준비 제휴 추천">
+      <div class="aff-head">
+        <h2><i class="ic ic-wallet" aria-hidden="true"></i> 이 방 계약했다면, 이사 전 챙길 것</h2>
+        <span class="aff-badge">자취 필수템</span>
+      </div>
+      <p class="note" style="margin-top:0">자취방 계약 직후 많이 찾는 것들만 골랐어요. 눌러서 쿠팡에서 바로 살펴보세요.</p>
+
+      <div class="aff-grid">
+        <!-- 쿠팡 파트너스 (CPS) -->
+        <a class="aff-item" href="https://link.coupang.com/a/jyqk3OGv36" target="_blank" rel="sponsored noopener noreferrer">
+          <div class="aff-info">
+            <div class="aff-title">🔐 자취방 이중잠금 도어스토퍼</div>
+            <p class="aff-desc">문틈에 끼워 안쪽에서 잠그는 보조 잠금장치 — 원룸·오피스텔 필수</p>
+          </div>
+          <span class="aff-cta">쿠팡에서 보기</span>
+        </a>
+
+        <a class="aff-item" href="https://link.coupang.com/a/jyqlRlYjsa" target="_blank" rel="sponsored noopener noreferrer">
+          <div class="aff-info">
+            <div class="aff-title">🚿 녹물 제거 샤워기 필터</div>
+            <p class="aff-desc">오래된 배관의 녹물·불순물을 걸러 주는 샤워기 필터</p>
+          </div>
+          <span class="aff-cta">쿠팡에서 보기</span>
+        </a>
+
+        <a class="aff-item" href="https://link.coupang.com/a/jyqnjqGULY" target="_blank" rel="sponsored noopener noreferrer">
+          <div class="aff-info">
+            <div class="aff-title">🛏️ 원룸 토퍼 매트리스</div>
+            <p class="aff-desc">기본 매트리스 위에 까는 토퍼로 바닥 냉기·허리 부담 줄이기</p>
+          </div>
+          <span class="aff-cta">쿠팡에서 보기</span>
+        </a>
+      </div>
+
+      <!-- 공정위 대가성 표기 -->
+      <p class="aff-ftc">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </section>
     <section class="card hide" id="cmpCard">
       <h2><i class="ic ic-folder" aria-hidden="true"></i> 비교한 방 <span class="note" id="cmpNote"></span></h2>
       <div id="cmpList"></div>
