@@ -207,13 +207,14 @@
     const tiles = [...document.querySelectorAll('#sumTiles .stat')].map(s => { const e = s.querySelector('em'); return (s.querySelector('span') || {}).textContent + ': ' + (s.querySelector('b') || {}).textContent + (e ? ' (' + e.textContent + ')' : ''); });
     const d = document.createElement('div'); d.className = 'am res';
     const color = getComputedStyle(V).getPropertyValue('--vc') || '#78716c';
-    d.innerHTML = '<span class="vb"></span><b class="big"></b><div class="dx"></div><div class="tl" style="margin-top:6px;opacity:.85;font-size:14px"></div><div class="acts"><button type="button" class="p">결과 자세히 보기</button><button type="button" class="s">다른 방 물어보기</button></div>';
+    d.innerHTML = '<span class="vb"></span><b class="big"></b><div class="dx"></div><div class="tl" style="margin-top:6px;opacity:.85;font-size:14px"></div><div class="acts"><button type="button" class="p">결과 자세히 보기</button><button type="button" class="sh">결과 공유</button><button type="button" class="s">다른 방 물어보기</button></div>';
     d.querySelector('.vb').textContent = badge ? badge.textContent.trim() : '';
     d.querySelector('.vb').style.background = color.trim();
     d.querySelector('.big').textContent = big;
     d.querySelector('.dx').textContent = desc;
     d.querySelector('.tl').textContent = tiles.join('\n');
     d.querySelector('.p').onclick = () => { close(); V.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    d.querySelector('.sh').onclick = () => { const sb = document.getElementById('shareBtn'); if (sb && !sb.classList.contains('hide')) sb.click(); else close(); };
     d.querySelector('.s').onclick = () => restart(false);
     log.appendChild(d); log.scrollTop = log.scrollHeight;
   }
