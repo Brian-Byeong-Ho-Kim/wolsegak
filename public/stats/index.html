@@ -49,6 +49,7 @@ li:last-child{border-bottom:0}
   </div>
   <p id="msg" class="note" role="status">불러오는 중…</p>
   <div id="body" hidden>
+    <div class="card"><h2>월간 이용자(MAU) <span class="note">(브라우저 기준 · 2026-12-17부터 집계 · 이용자 = 그 달 한 번이라도 온 사람, 검증 이용자 = 그 달 매물 검증을 한 번 이상 한 사람)</span></h2><div class="kpis" id="maukpis"></div></div>
     <div class="card"><h2>방문</h2><div class="kpis" id="kpis"></div></div>
     <div class="card"><h2>매물 검증 횟수</h2><div class="kpis" id="ckpis"></div></div>
     <div class="card"><h2>가입자 <span class="note" id="mnote"></span></h2><div class="kpis" id="mkpis"></div></div>
@@ -93,6 +94,10 @@ li:last-child{border-bottom:0}
   $('kpis').innerHTML = [['오늘', s.today], ['어제', s.yesterday], ['최근 7일', s.d7], ['최근 30일', s.d30], ['전체', s.all]].map(function (c) {
     return '<div class="kpi"><span>' + c[0] + '</span><b>' + fmt(c[1].views) + '</b><em>방문자 ' + fmt(c[1].uniques) + '</em></div>';
   }).join('');
+  var mau = (s.mau || []).slice().reverse();
+  $('maukpis').innerHTML = mau.length ? mau.slice(0, 6).map(function (r) {
+    return '<div class="kpi"><span>' + r.month.replace('-', '.') + '</span><b>' + fmt(r.users) + '</b><em>검증 이용자 ' + fmt(r.checkers) + '</em></div>';
+  }).join('') : '<p class="note" style="margin:0">아직 기록이 없어요.</p>';
   $('ckpis').innerHTML = [['오늘', s.checks.today], ['최근 7일', s.checks.d7], ['최근 30일', s.checks.d30], ['전체', s.checks.all]].map(function (c) {
     return '<div class="kpi"><span>' + c[0] + '</span><b>' + fmt(c[1]) + '</b><em>회</em></div>';
   }).join('');
