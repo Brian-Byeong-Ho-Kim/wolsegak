@@ -115,7 +115,8 @@ const foot = `<footer>
 <div>실거래 신고에는 관리비가 없어요. 같은 건물이라도 층·방향·옵션에 따라 가격이 달라요. 월세각은 공공데이터로 만든 참고 서비스이며, 법률·금융 자문이 아닙니다.</div>
 <div style="margin-top:10px">방 구하기 가이드 · <a href="/guide/dorm-rejected/">기숙사 떨어지면</a> · <a href="/guide/seoul-ranking/">서울 대학가 월세 순위</a> · <a href="/guide/how-to-judge/">이 월세 비싼 걸까</a> · <a href="/guide/lease/">계약 가이드</a> · <a href="/guide/brokerage-fee/">중개수수료</a> · <a href="/youth/support/">청년 주거 지원</a></div>
 <div style="margin-top:10px"><a href="/station/">역 주변 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
-<div style="margin-top:6px;font-weight:600;color:var(--ink)">© 2026 월세각 · 개인 개발자 김병호</div>
+<div style="margin-top:6px;line-height:1.7">이티컴퍼니 · 대표 김병호 · 사업자등록번호 686-04-03828<br>경기도 화성시 동탄구 동탄중심상가2길 26-21, 603-가18호(반송동) · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></div>
+<div style="margin-top:4px;font-weight:600;color:var(--ink)">© 2026 이티컴퍼니</div>
 </footer>
 </div>
 </body>
