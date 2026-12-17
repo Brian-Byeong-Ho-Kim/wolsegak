@@ -282,7 +282,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <p class="msg" id="meMsg" role="status"></p>
     </div>
   </section>
-  <section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>국토부 실거래 기준 · <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em></p></section>
+  <section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>국토부 실거래 기준 · <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em> · <a href="/guide/seoul-ranking/">서울 대학가 월세 순위</a></p></section>
   <p class="hide shared" id="sharedNote">👋 누군가 공유한 비교 결과예요. 아래에서 내가 본 방도 확인해 보세요.</p>
   <div class="tabs vtabs" role="tablist" id="viewTabs">
     <button type="button" class="go goHome" aria-label="홈으로"><i class="ic ic-home" aria-hidden="true"></i> 홈</button>
@@ -411,7 +411,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
         </div>
         <div id="dealMsg" class="hide"></div>
       </div>
-      <div class="map-canvas"><div id="map" role="application" aria-label="지도"></div></div>
+      <div class="map-canvas"><div id="map" role="application" aria-label="지도"></div><div id="mapLoading" role="status">지도 불러오는 중…</div></div>
       <div class="map-footer">
         <div class="mlegend" aria-label="학교 점 색 설명"><span><i style="background:#16a34a"></i>35만 미만</span><span><i style="background:#2563eb"></i>35~45만</span><span><i style="background:#d97706"></i>45~55만</span><span><i style="background:#dc2626"></i>55만 이상</span><span><i style="background:#78716c"></i>거래 적음</span></div>
         <p class="hint" id="mapHint">점은 대학교예요(색 = 원룸 중간 월세). 눌러서 그 학교 근처 월세를 볼 수 있어요. 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래를 보여 드려요.</p>
@@ -1285,7 +1285,7 @@ function initMap() {
   return mapP || (mapP = loadKakao().then(() => {
     kGeo = new kakao.maps.services.Geocoder(); kPlaces = new kakao.maps.services.Places();
     map = new kakao.maps.Map($('#map'), { center: LL(36.4, 127.8), level: 13 });
-    { const ready = () => $('#mapWrap').classList.add('ready'); kakao.maps.event.addListener(map, 'tilesloaded', ready); setTimeout(ready, 8000); }
+    { const ready = () => { $('#mapWrap').classList.add('ready'); const l = $('#mapLoading'); if (l) l.remove(); }; kakao.maps.event.addListener(map, 'tilesloaded', ready); setTimeout(ready, 8000); }
     map.setMaxLevel(14);
     kakao.maps.event.addListener(map, 'idle', () => refreshDeals());
     kakao.maps.event.addListener(map, 'click', e => {
@@ -1308,7 +1308,7 @@ function initMap() {
     drawSchools();
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mapWrap').classList.contains('fs')) setMapFs(false); });
     return map;
-  }).catch(e => { $('#mapHint').textContent = '지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; mapP = null; throw e; }));
+  }).catch(e => { $('#mapHint').textContent = '지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; const l = $('#mapLoading'); if (l) l.textContent = '지도를 불러오지 못했어요. 새로고침해 주세요.'; mapP = null; throw e; }));
 }
 function wantMap() { return isWide() || ($$('[data-tab=map]')[0].getAttribute('aria-selected') === 'true') || (state.view === 'budget' && state.places.length > 0); }
 function fitMap() { if (!map) return; map.relayout(); if (dongOv.length || (univMk && state.univ)) fitSelected(); }
