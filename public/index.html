@@ -1118,7 +1118,7 @@ async function run() {
     const atMy = v => v - dep * rate / 12;
     $('#stats').innerHTML = `
       <div class="stat"><span>내 보증금이면 적정 월세</span><b>${n >= 8 ? `${fmt(atMy(p25))}~${fmt(atMy(p75))}만원` : '-'}</b></div>
-      <div class="stat"><span>중간값 (내 보증금 기준)</span><b>${n >= 8 ? fmt(atMy(p50)) + '만원' : '-'}</b></div>
+      <div class="stat"><span>내 보증금으로 맞춘 월세</span><b>${n >= 8 ? fmt(atMy(p50)) + '만원' : '-'}</b></div>
       <div class="stat"><span>비교한 거래</span><b>${n.toLocaleString()}건</b></div>`;
     $('#method').innerHTML = `${banded ? `보증금이 비슷한 집(${won(dep <= 1000 ? 0 : dep * 0.5)}~${won(dep <= 1000 ? Math.max(2000, dep * 2) : dep * 2)})끼리 비교했어요. ` : '보증금이 비슷한 거래가 적어 보증금이 다른 집도 함께 비교했어요. '}남은 보증금 차이는 월세로 환산해 맞췄어요 (환산월세 = 월세 + 보증금 × 전환율 ÷ 12, 내 환산월세 ${fmt(myVal)}만원).
       <label class="toggle" style="margin-top:8px">전환율(연) <input id="rateIn" type="number" min="2" max="15" step="0.5" value="${(rate * 100).toFixed(1)}" style="width:80px;padding:6px 8px;font-size:14px">% <span>보통 원룸 월세는 5~8% 수준에서 거래돼요</span></label>`;
@@ -1137,12 +1137,12 @@ async function run() {
       const atMy = v => v - dep * rate / 12, mid = Math.round(atMy(p50)), lo = Math.round(atMy(p25)), hi = Math.round(atMy(p75));
       const tgt = bait ? '<b>먼저 실매물 확인</b><em>너무 싸서 미끼일 수 있어요</em>'
         : rent > mid + 1 ? `<b>${fmt(Math.max(lo, mid))}만원</b><em>지금보다 ${fmt(rent - Math.max(lo, mid))}만원 낮춰 보세요</em>`
-        : `<b>이대로 괜찮아요</b><em>내 보증금 기준 중간(${fmt(mid)}만원) 이하예요</em>`;
+        : `<b>이대로 괜찮아요</b><em>내 보증금으로 맞춘 값(${fmt(mid)}만원) 이하예요</em>`;
       // 학교 페이지·지도와 같은 기준(원룸형 = 아파트 제외 전용 23㎡ 이하, 보증금 2천만원 이하, 신규 계약, 최근 12개월)으로 낸 동네 중간값
       const refA = []; for (const s of sets) for (const r of s.rows) if (r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !== 2) refA.push(r[4]);
       const refM = refA.length >= 15 ? Math.round(q(refA, .5)) : null, refWhere = state.places.length === 1 ? shortName(state.places[0]) : '고른 지역';
       const ref = refM != null ? `<div class="stat"><span>${refWhere} 원룸 중간</span><b>${fmt(refM)}만원</b><em>학교 페이지와 같은 기준 · ${refA.length.toLocaleString()}건</em></div>` : '';
-      $('#sumTiles').innerHTML = `<div class="stat"><span>내 보증금 기준 적정 월세</span><b>${fmt(lo)}~${fmt(hi)}만원</b><em>보증금 ${won(dep)}으로 맞춘 중간 ${fmt(mid)}만원</em></div><div class="stat"><span>협상 목표</span>${tgt}</div>${ref}`;
+      $('#sumTiles').innerHTML = `${ref}<div class="stat"><span>내 보증금 기준 적정 월세</span><b>${fmt(lo)}~${fmt(hi)}만원</b><em>보증금 ${won(dep)}으로 맞춘 값 ${fmt(mid)}만원</em></div><div class="stat"><span>협상 목표</span>${tgt}</div>`;
       $('#sumNote') && ($('#sumNote').innerHTML = `<b>숫자 기준</b> · 원룸형 = 아파트를 뺀 전용 23㎡(7평) 이하, 신규 계약, 최근 12개월 신고분. '원룸 중간'은 보증금 2천만원 이하 계약의 월세 중간값이라 학교 페이지와 같아요. '적정 월세'는 보증금이 비슷한 거래만 골라 내 보증금으로 환산한 값이라 조금 달라요.`);
     } else {
       const a = my > 0 ? my : midArea;
