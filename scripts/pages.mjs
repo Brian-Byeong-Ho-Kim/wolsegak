@@ -310,6 +310,7 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
 const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
 { const { buildStationPages } = await import('./station-pages.mjs'); urls.push(...await buildStationPages(index, slugOf)); }
+{ const { buildDongPages } = await import('./dong-pages.mjs'); urls.push(...await buildDongPages(index, slugOf)); }
 await writeFile(new URL('sitemap.xml', pub), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([p, pr, cf]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n')}
