@@ -195,3 +195,19 @@ body.mapfs{overflow:hidden}
   #umapWrap.sm:not(.fs) .cctvBtn{top:178px;right:10px;left:auto}
   #umapWrap.sm:not(.fs) #dealMsg{max-width:calc(100% - 140px)}
 }
+
+/* 쿠팡 파트너스 제휴 카드 — 메인(#moveChecklistCard)·scripts/affiliate.mjs와 같은 모양.
+   u.css의 `.card p`(15px) 같은 공통 규칙을 이기도록 클래스 두 개로 잡는다. */
+.aff-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.aff-head h2{margin:0;font-size:17px;display:flex;align-items:center;gap:6px}
+.aff-badge{flex:none;font-size:11px;font-weight:700;color:var(--brand-ink);background:var(--soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.affCard .aff-note{font-size:13px;color:var(--sub);margin:0}
+.aff-grid{display:grid;gap:10px;margin-top:12px}
+.aff-grid .aff-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-decoration:none!important;color:var(--ink)}
+.aff-grid .aff-item:hover{border-color:var(--brand);background:var(--soft)}
+.aff-info{min-width:0}
+.aff-grid .aff-title{font-size:15px;font-weight:700;margin:0 0 2px;color:var(--ink)}
+.aff-grid .aff-desc{font-size:13px;color:var(--sub);margin:0}
+.aff-grid .aff-cta{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--brand);padding:8px 13px;border-radius:10px;white-space:nowrap}
+.affCard .aff-ftc{font-size:11.5px;color:var(--sub);margin:12px 0 0;line-height:1.45}
+@media (max-width:520px){.aff-grid .aff-item{flex-direction:column;align-items:stretch}.aff-grid .aff-cta{text-align:center}}

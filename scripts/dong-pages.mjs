@@ -4,6 +4,8 @@
 // pages.mjs에서도 buildDongPages()를 불러 sitemap에 합친다(station-pages 패턴).
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { affiliateSection } from './affiliate.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
 
 const SITE = 'https://www.wolsegak.com';
 const root = new URL('../', import.meta.url);
@@ -20,6 +22,8 @@ const slugOfDefault = u => {
 };
 
 export async function buildDongPages(index, slugOf = slugOfDefault) {
+  // 동네 페이지도 /u/u.css를 쓰므로, 스타일을 고쳤을 때 브라우저 캐시가 예전 파일을 붙들지 않게 내용 해시를 붙인다
+  const ucssV = createHash('md5').update(await readFile(new URL('u/u.css', pub))).digest('hex').slice(0, 8);
   const period = `${index.from.slice(0, 4)}.${index.from.slice(4)}~${index.to.slice(0, 4)}.${index.to.slice(4)}`;
   const seoul = index.sgg.filter(s => s.name.startsWith('서울특별시 '));
   const all = []; // {gu, dong, slug, path, n, m, p25, p75, dep, guM, guN, areaRows, code}
@@ -76,7 +80,7 @@ export async function buildDongPages(index, slugOf = slugOfDefault) {
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/u/u.css">
+<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/u/u.css?v=${ucssV}">
 <script src="/visit.js" defer></script>
 ${extra}
 <script src="/mypage-btn.js?v=3" defer></script></head>
@@ -122,6 +126,7 @@ ${extra}
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
 ${p.areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· ${esc(p.dong)}, 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${p.areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
+${affiliateSection()}
 ${others.length ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> ${esc(p.gu)} 다른 동네</h2><div class="links">${others.map(x => `<a href="${x.path}">${esc(x.dong)} <small>${fmt(x.m)}만</small></a>`).join('')}</div></section>` : ''}
 ${schools.length ? `<section class="card"><h2><i class="ic ic-cap" aria-hidden="true"></i> ${esc(p.gu)} 학교별 월세 시세</h2><div class="links">${schools.map(u => `<a href="/u/${encodeURIComponent(slugOf(u))}/">${esc(u.name)}${u.campus !== '본교' && !/[(（]/.test(u.name) ? ' ' + esc(u.campus) : ''}</a>`).join('')}</div></section>` : ''}
 <p class="more"><a href="/dong/">서울 동네별 월세 보기 →</a></p>
@@ -140,6 +145,7 @@ ${schools.length ? `<section class="card"><h2><i class="ic ic-cap" aria-hidden="
 <h1>서울 동네별 원룸 월세 시세</h1>
 <p class="lead">원룸형 거래 30건 이상인 서울 ${all.length}개 동 · ${period} · 관리비 제외</p>
 ${[...byGu].map(([gu, ps]) => `<section class="card"><h2>${esc(gu)} <small>${ps.length}개 동</small></h2><div class="links">${ps.map(p => `<a href="${p.path}">${esc(p.dong)} <small>${fmt(p.m)}만</small></a>`).join('')}</div></section>`).join('')}
+${affiliateSection()}
 ` + foot;
   await writeFile(new URL('dong/index.html', pub), listHtml);
 
