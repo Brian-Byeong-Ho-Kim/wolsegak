@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { naverCenter } from './naver-center.mjs';
+import { affiliateSection } from './affiliate.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
 
 const SITE = 'https://www.wolsegak.com';
 const root = new URL('../', import.meta.url);
@@ -243,6 +244,7 @@ ${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true
 <li><b>관리비</b>에 무엇이 포함됐는지 세부 내역을 받아 두세요.</li>
 <li>이사 당일 <b>전입신고·확정일자</b>를 받아 두세요.</li>
 </ul></section>
+${affiliateSection()}
 ${same.length ? `<section class="card"><h2><i class="ic ic-cap" aria-hidden="true"></i> ${esc(place)}의 다른 학교</h2><div class="links">${same.map(x => `<a href="/u/${encodeURIComponent(slugOf(x))}/">${esc(x.name)}${x.campus !== '본교' && !/[(（]/.test(x.name) ? ' ' + esc(x.campus) : ''}</a>`).join('')}</div></section>` : ''}
 <p class="more"><a href="/u/">전국 학교별 월세 시세 보기 →</a></p>
 ` + foot;
@@ -293,6 +295,7 @@ ${sidoOrder.map(k => `<section class="card sido"><h2>${esc(k)}${/전남광주/.t
 <section class="card"><h2><i class="ic ic-coin" aria-hidden="true"></i> 원룸 월세 싼 곳 TOP 10</h2><table>${low.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><b>${fmt(s.m1)}만원</b></td></tr>`).join('')}</table></section>
 </div>
 <p class="hint">원룸형(전용 23㎡ 이하, 아파트 제외), 보증금 2천만원 이하 신규 월세 계약의 중간 월세. 거래 30건 이상인 ${ranked.length}개 시군구 비교.</p>
+${affiliateSection()}
 <script src="/nearby.js?v=23" defer></script><script src="/zoom.js?v=1" defer></script><script src="/bus.js?v=1" defer></script><script src="/u/map.js?v=${ASSET_V.js}" defer></script>
 <script>
 document.getElementById('f').addEventListener('input', e => {
