@@ -3,6 +3,7 @@
 // 사용: node scripts/pages.mjs   (build.mjs 다음에 실행)
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { naverCenter } from './naver-center.mjs';
 
 const SITE = 'https://www.wolsegak.com';
@@ -318,3 +319,13 @@ ${urls.map(([p, pr, cf]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastm
 </urlset>
 `);
 console.log(`학교 페이지 ${pages.length}곳, 요약 있는 곳 ${pages.filter(p => p.s.n >= 15).length}곳, sitemap ${urls.length}개 주소`);
+
+// CI(data.yml)에서는 이 스크립트 뒤에 커밋 단계가 이어진다. 그 단계는 public/data·public/u·public/sitemap.xml만
+// add하므로 여기서 만든 역별 페이지(public/station)가 스테이징되지 않은 채 남아, 곧바로 오는
+// `git pull --rebase`가 "You have unstaged changes"로 실패했다(2026-12-14 정기 실행·12-17 수동 실행 모두).
+// 워크플로 파일은 Pickle의 GitHub App 권한(workflows)으로 고칠 수 없어, 만든 결과물을 여기서 미리 스테이징한다.
+// 로컬에서 node scripts/pages.mjs로 돌릴 때는 아무 일도 하지 않는다.
+if (process.env.GITHUB_ACTIONS === 'true') {
+  execFileSync('git', ['add', '-A', 'public'], { stdio: 'inherit' });
+  console.log('CI: public/ 변경분(역별 페이지 포함)을 커밋 대상으로 스테이징했습니다.');
+}
