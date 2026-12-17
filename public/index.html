@@ -1119,7 +1119,7 @@ async function run() {
     $('#stats').innerHTML = `
       <div class="stat"><span>내 보증금이면 적정 월세</span><b>${n >= 8 ? `${fmt(atMy(p25))}~${fmt(atMy(p75))}만원` : '-'}</b></div>
       <div class="stat"><span>내 보증금으로 맞춘 월세</span><b>${n >= 8 ? fmt(atMy(p50)) + '만원' : '-'}</b></div>
-      <div class="stat"><span>비교한 거래</span><b>${n.toLocaleString()}건</b></div>`;
+      <div class="stat"><span>비교한 거래</span><b>${n.toLocaleString()}건</b><em>${banded ? '보증금 비슷한 ' : ''}월세 · ${onlyNew ? '신규 계약만' : '갱신 포함'}</em></div>`;
     $('#method').innerHTML = `${banded ? `보증금이 비슷한 집(${won(dep <= 1000 ? 0 : dep * 0.5)}~${won(dep <= 1000 ? Math.max(2000, dep * 2) : dep * 2)})끼리 비교했어요. ` : '보증금이 비슷한 거래가 적어 보증금이 다른 집도 함께 비교했어요. '}남은 보증금 차이는 월세로 환산해 맞췄어요 (환산월세 = 월세 + 보증금 × 전환율 ÷ 12, 내 환산월세 ${fmt(myVal)}만원).
       <label class="toggle" style="margin-top:8px">전환율(연) <input id="rateIn" type="number" min="2" max="15" step="0.5" value="${(rate * 100).toFixed(1)}" style="width:80px;padding:6px 8px;font-size:14px">% <span>보통 원룸 월세는 5~8% 수준에서 거래돼요</span></label>`;
     $('#rateIn').onchange = e => { const v = parseFloat(e.target.value); if (v >= 2 && v <= 15) { state.rate = v / 100; run(); } };
@@ -1706,7 +1706,7 @@ async function drawDeals() {
     dealShown.set(g.key, { ov: new kakao.maps.CustomOverlay({ position: pos, content: el, yAnchor: 1, clickable: true, map }), el, g, pos: c });
   }, 6);
   if (gen !== dealGen) return;
-  dealMsg(dealShown.size ? `이 화면의 최근 12개월 실거래(전용 60㎡ 이하) ${total.toLocaleString()}건 중 ${dealShown.size}곳. 지도를 옮기면 새로 보여 드려요.` : '주소를 지도에서 찾지 못했어요.');
+  dealMsg(dealShown.size ? `이 화면의 최근 12개월 실거래(전용 60㎡ 이하, 갱신 포함) ${total.toLocaleString()}건 중 ${dealShown.size}곳.${dealKinds.has('j') ? ' 오피스텔·아파트 전세는 위 집 종류에서 켜세요.' : ''} 지도를 옮기면 새로 보여 드려요.` : '주소를 지도에서 찾지 못했어요.');
   window.WsgPin && WsgPin.done();
 }
 function showDealPop(g, pos) {

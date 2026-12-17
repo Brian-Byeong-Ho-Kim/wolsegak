@@ -21,7 +21,7 @@
 .am.res .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .am.res .acts button{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .am.res .acts .p{background:var(--brand);color:#fff}.am.res .acts .s{background:rgba(255,255,255,.15);color:#fff}
-#askChips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+#askChips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0;max-height:118px;overflow-y:auto}
 #askChips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
 #askChips button:hover{border-color:var(--brand)}
 #askChips button.alt{color:var(--sub)}
