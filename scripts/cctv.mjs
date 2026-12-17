@@ -52,7 +52,9 @@ async function get(path, page) {
       try { return JSON.parse(t); } catch { throw new Error('JSON 아님: ' + t.slice(0, 300)); }
     } catch (e) {
       if (e instanceof Halt) throw e;
-      last = e; await sleep(1500 * (i + 1));
+      const why = e?.cause?.code || e?.cause?.message;
+      last = why ? new Error(`${e.message} (${why})`) : e;
+      await sleep(1500 * (i + 1));
     }
   }
   throw last;
