@@ -17,16 +17,45 @@ let ROWS = 1000, RP = 'numOfRows';
 if (!KEY) { console.log('DATA_GO_KR_KEY 가 없어 CCTV 갱신을 건너뜁니다.'); process.exit(0); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 공공데이터포털은 짧은 시간에 많이 부르면 429(요청 한도)를 준다. 429가 시작되면
+// 그 뒤 요청까지 계속 막히는데, 예전에는 쪽마다 7번씩 다시 부르며 기다려서 한 번 멈추면
+// 2~3시간을 버렸다. 그래서 (1) 요청 시작 간격을 두고, (2) 429를 받으면 모두 잠시 멈추고
+// 간격을 늘리고, (3) 그래도 계속 429면 이번 실행을 접고 조용히 끝낸다.
+let GAP = +(process.env.GAP_MS || 1200);  // 같은 조각 안에서 요청을 시작하는 최소 간격(ms). 6조각이면 초당 약 5건(11-30 성공 때와 같은 속도)
+let notBefore = 0;                        // 429 뒤에는 이 시각까지 모두 쉰다
+let r429 = 0;
+class Halt extends Error {}
+async function pace() {
+  const now = Date.now(), t = Math.max(now, notBefore);
+  notBefore = t + GAP;
+  if (t > now) await sleep(t - now);
+}
 async function get(path, page) {
   const u = `${BASE}${path}?serviceKey=${encodeURIComponent(KEY)}&pageNo=${page}&${RP}=${ROWS}&returnType=json&type=json&_type=json`;
-  for (let i = 0; i < 7; i++) {
+  let last;
+  for (let i = 0; i < 4; i++) {
+    await pace();
     try {
-      const r = await fetch(u, { headers: { accept: 'application/json' } });
+      const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
       const t = await r.text();
+      if (r.status === 429) {
+        r429++;
+        const ra = +(r.headers.get('retry-after') || 0);
+        notBefore = Math.max(notBefore, Date.now() + (ra > 0 ? ra * 1000 : 20000));
+        GAP = Math.min(Math.round(GAP * 2), 3000);
+        last = new Error('HTTP 429 (요청 한도)');
+        if (r429 >= 10) { console.log('요청 한도(429)가 계속돼 이번 실행은 여기서 마칩니다.'); throw new Halt('429'); }
+        continue;
+      }
+      r429 = 0;
       if (!r.ok) throw new Error(`HTTP ${r.status} ${t.slice(0, 200)}`);
       try { return JSON.parse(t); } catch { throw new Error('JSON 아님: ' + t.slice(0, 300)); }
-    } catch (e) { if (i === 6) throw e; await sleep(3000 * (i + 1)); }
+    } catch (e) {
+      if (e instanceof Halt) throw e;
+      last = e; await sleep(1500 * (i + 1));
+    }
   }
+  throw last;
 }
 // 응답 안에서 레코드 배열과 전체 건수를 찾는다
 function findRows(o) {
@@ -111,29 +140,37 @@ if (MERGE) {
 
 const path = '/info';
 let first;
-try { first = await get(path, 1); } catch (e) { console.log('CCTV API 응답을 받지 못했어요:', e.message.slice(0, 300), '\n공공데이터포털 활용신청을 확인하세요. 기존 파일은 그대로 둡니다.'); process.exit(0); }
+try { first = await get(path, 1); } catch (e) { console.log('CCTV API 응답을 받지 못했어요:', e.message.slice(0, 300), '\n공공데이터포털 활용신청·요청 한도를 확인하세요. 기존 파일은 그대로 둡니다.'); process.exit(0); }
 ROWS = findRows(first).length || 100;
 const total = findTotal(first);
 const pages = total ? Math.ceil(total / ROWS) : 1;
 console.log(`주소: ${BASE}${path} · 전체 ${total} · 한 쪽 ${ROWS}건 · ${pages}쪽` + (PART != null ? ` · 조각 ${PART + 1}/${PARTS}` : ''));
 
 const all = [];
-const add = j => { for (const r of findRows(j)) { const x = parse(r); if (x) all.push([x.lat, x.lng, x.cnt, x.purp]); } };
+const add = j => { let n = 0; for (const r of findRows(j)) { const x = parse(r); if (x) { all.push([x.lat, x.lng, x.cnt, x.purp]); n++; } } return n; };
 const mine = [];
 for (let p = 1; p <= pages; p++) if (PART == null || p % PARTS === PART) mine.push(p);
 if (mine[0] === 1) { add(first); mine.shift(); }
-const CONC = PART != null ? 3 : 6;
-let failed = 0, done = 0, idx = 0;
+const CONC = +(process.env.CONC || (PART != null ? 3 : 6));
+const EMPTY_STOP = +(process.env.EMPTY_STOP || 5);   // 빈 쪽이 이만큼 이어지면 서버가 더 안 준 것으로 본다
+let failed = 0, done = 0, idx = 0, empty = 0, stop = false;
 const failedPages = [];
 await Promise.all(Array.from({ length: CONC }, async () => {
-  while (idx < mine.length) {
+  while (!stop && idx < mine.length) {
     const q = mine[idx++];
-    try { add(await get(path, q)); } catch (e) { failed++; failedPages.push(q); if (failed <= 3) console.log(q + '쪽 실패:', e.message.slice(0, 160)); }
-    if (++done % 100 === 0) console.log(`${done}/${mine.length}쪽 · ${all.length}곳 · 실패 ${failed}`);
+    try {
+      const n = add(await get(path, q));
+      if (n) empty = 0;
+      else if (++empty >= EMPTY_STOP && !stop) { stop = true; console.log(`${q}쪽까지 ${EMPTY_STOP}쪽 연속 빈 응답 — 남은 ${mine.length - done}쪽은 건너뜁니다.`); }
+    } catch (e) {
+      if (e instanceof Halt) { stop = true; console.log(`${q}쪽에서 요청 한도에 걸려 이번 실행을 마칩니다.`); continue; }
+      failed++; failedPages.push(q); if (failed <= 3) console.log(q + '쪽 실패:', e.message.slice(0, 160));
+    }
+    if (++done % 100 === 0) console.log(`${done}/${mine.length}쪽 · ${all.length}곳 · 실패 ${failed} · 간격 ${GAP}ms`);
   }
 }));
-// 실패한 쪽은 한 번 더
-for (const q of failedPages.splice(0)) { try { add(await get(path, q)); failed--; } catch {} }
+// 실패한 쪽은 한 번 더 (한도에 걸렸으면 하지 않는다)
+for (const q of stop ? [] : failedPages.splice(0)) { try { add(await get(path, q)); failed--; } catch (e) { if (e instanceof Halt) break; } }
 console.log(`받기 끝: ${mine.length}쪽 중 실패 ${failed}쪽, ${all.length}곳`);
 
 if (PART != null) {
