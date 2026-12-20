@@ -1,0 +1,17 @@
+# 유튜브 설명란용 짧은 주소 → 학교·역 페이지 (?from=youtube로 유입 집계)
+/yt/khu /u/%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/skku /u/%EC%84%B1%EA%B7%A0%EA%B4%80%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/ewha /u/%EC%9D%B4%ED%99%94%EC%97%AC%EC%9E%90%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/hyu /u/%ED%95%9C%EC%96%91%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/konkuk /u/%EA%B1%B4%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/hongik /u/%ED%99%8D%EC%9D%B5%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/sookmyung /u/%EC%88%99%EB%AA%85%EC%97%AC%EC%9E%90%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/snu /u/%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/yonsei /u/%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90/?from=youtube 302
+/yt/st-hongdae /station/%ED%99%8D%EB%8C%80%EC%9E%85%EA%B5%AC%EC%97%AD/?from=youtube 302
+/yt/st-gangnam /station/%EA%B0%95%EB%82%A8%EC%97%AD/?from=youtube 302
+/yt/st-konkuk /station/%EA%B1%B4%EB%8C%80%EC%9E%85%EA%B5%AC%EC%97%AD/?from=youtube 302
+/yt/st-sinchon /station/%EC%8B%A0%EC%B4%8C%EC%97%AD/?from=youtube 302
+/yt/st-hoegi /station/%ED%9A%8C%EA%B8%B0%EC%97%AD/?from=youtube 302
+/yt/st-hyehwa /station/%ED%98%9C%ED%99%94%EC%97%AD/?from=youtube 302
+/yt/station /station/?from=youtube 302
