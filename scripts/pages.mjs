@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { naverCenter } from './naver-center.mjs';
 import { affiliateSection } from './affiliate.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
+import { ORG, WEBSITE, dataset, videoLd, loadVideos, makeCheaper, cheaperText, socialLine } from './aeo.mjs';   // AEO: 주체·출처·짧은 답변
 
 const SITE = 'https://www.wolsegak.com';
 const root = new URL('../', import.meta.url);
@@ -16,6 +17,8 @@ const hashOf = async f => createHash('md5').update(await readFile(new URL(f, roo
 const ASSET_V = { css: await hashOf('scripts/u.css'), js: await hashOf('scripts/umap.js'), sj: await hashOf('scripts/smap.js') };
 const GEO = JSON.parse(await readFile(new URL('data/univ_geo.json', pub), 'utf8'));
 const TYPE_NAMES = ['단독·다가구', '빌라', '오피스텔', '아파트'];
+const cheaper = await makeCheaper(index, pub), VIDS = await loadVideos(pub);
+const BUILT = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 페이지를 만든 날(한국 시간) = dateModified
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => n == null || !isFinite(n) ? '-' : Math.round(n).toLocaleString('ko-KR');
@@ -116,6 +119,7 @@ const foot = `<footer>
 <div>집 종류(원룸·투룸·빌라·오피스텔·아파트)는 국토교통부 실거래 구분과 전용면적으로 나눴어요. <a href="/guide/types/">구분 기준 보기</a></div>
 <div>실거래 신고에는 관리비가 없어요. 같은 건물이라도 층·방향·옵션에 따라 가격이 달라요. 월세각은 공공데이터로 만든 참고 서비스이며, 법률·금융 자문이 아닙니다.</div>
 <div style="margin-top:10px">방 구하기 가이드 · <a href="/guide/dorm-rejected/">기숙사 떨어지면</a> · <a href="/guide/seoul-ranking/">서울 대학가 월세 순위</a> · <a href="/guide/how-to-judge/">이 월세 비싼 걸까</a> · <a href="/guide/lease/">계약 가이드</a> · <a href="/guide/brokerage-fee/">중개수수료</a> · <a href="/youth/support/">청년 주거 지원</a></div>
+<div style="margin-top:10px">${socialLine}</div>
 <div style="margin-top:10px"><a href="/station/">역 주변 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
 <div style="margin-top:6px;line-height:1.7">이티컴퍼니 · 대표 김병호 · 사업자등록번호 686-04-03828<br>경기도 화성시 동탄구 동탄중심상가2길 26-21, 603-가18호(반송동) · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></div>
 <div style="margin-top:4px;font-weight:600;color:var(--ink)">© 2026 이티컴퍼니</div>
@@ -178,10 +182,17 @@ async function univPage(u, all) {
   const maxD = Math.max(1, ...s.dongs.map(d => d.m || 0));
   const typeRows = s.byType.filter(t => t.n >= 5);
   const areaRows = s.byArea.filter(a => a.n >= 5);
+  const geo = GEO[u.name + '|' + u.campus];
+  const cheap = enough && geo ? cheaper(u.sgg, geo[0], geo[1]) : [];
+  const lowDongs = enough ? s.dongs.filter(d => d.n >= 30 && Math.round(d.m) < Math.round(s.m)).sort((a, b) => a.m - b.m).slice(0, 2) : [];
+  const vids = u.campus === '본교' ? (VIDS[u.name] || []) : [];
+  const answer = enough ? `${full} 근처(${place}) 원룸 월세는 ${period} 국토교통부 실거래 기준 중간 ${fmt(s.m)}만원이고, 절반이 ${fmt(s.p25)}~${fmt(s.p75)}만원 사이예요(보증금 2천만원 이하·전용 23㎡ 이하·신규 계약 ${s.n.toLocaleString()}건).` : '';
   const faq = enough ? [
     [`${full} 근처 원룸 월세는 보통 얼마예요?`, `${place}에서 최근 12개월 신고된 원룸형(전용 23㎡ 이하) 월세 계약 중 보증금 2천만원 이하 ${s.n.toLocaleString()}건의 중간 월세는 ${fmt(s.m)}만원이고, 절반이 ${fmt(s.p25)}~${fmt(s.p75)}만원 사이였어요. 중간 보증금은 ${won(s.dep)}이에요.`],
     [`${place} 월세는 전국에서 비싼 편인가요?`, s.rank ? `원룸 월세 거래가 30건 이상인 전국 ${ranked.length}개 시군구 중 ${s.rank}번째로 비싸요.` : '거래가 적어 전국 순위는 내지 않았어요.'],
     ...(s.yoy ? [[`${place} 원룸 월세, 작년보다 올랐나요?`, `${yoyText(s.yoy)}. 작년 ${s.yoy.lab} 중간 월세 ${fmt(s.yoy.last)}만원(${s.yoy.nb}건), 올해 같은 기간 ${fmt(s.yoy.now)}만원(${s.yoy.na}건) 기준이에요.`]] : []),
+    ...(lowDongs.length ? [[`${place} 안에서 원룸 월세가 낮은 동네는 어디예요?`, `같은 기준으로 거래가 30건 이상인 동 가운데 ${lowDongs.map(d => `${d.k} ${fmt(d.m)}만원(${d.n.toLocaleString()}건)`).join(', ')}이 ${place} 전체 중간값(${fmt(s.m)}만원)보다 낮아요.`]] : []),
+    ...(cheap.length ? [[`${full} 근처에서 월세가 더 싼 지역은 어디예요?`, cheaperText(place, Math.round(s.m), cheap)]] : []),
     ['관리비도 포함된 가격인가요?', '아니요. 실거래 신고에는 관리비가 없어서 월세만 비교해요. 관리비가 큰 집은 실제 부담이 더 커요.'],
   ] : [];
   const ld = [
@@ -190,11 +201,16 @@ async function univPage(u, all) {
       { '@type': 'ListItem', position: 2, name: '학교별 월세 시세', item: SITE + '/u/' },
       { '@type': 'ListItem', position: 3, name: full, item: SITE + path }] },
     ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([qq, a]) => ({ '@type': 'Question', name: qq, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
+    { '@context': 'https://schema.org', '@graph': [ORG, WEBSITE,
+      { '@type': 'WebPage', '@id': SITE + path, url: SITE + path, name: title, description: desc, inLanguage: 'ko', dateModified: BUILT, isPartOf: { '@id': SITE + '/#website' }, publisher: { '@id': SITE + '/#org' },
+        about: { '@type': 'CollegeOrUniversity', name: full, ...(geo ? { geo: { '@type': 'GeoCoordinates', latitude: geo[0], longitude: geo[1] } } : {}), address: { '@type': 'PostalAddress', streetAddress: u.addr, addressCountry: 'KR' } } },
+      ...(enough ? [dataset({ name: `${full} 근처(${place}) 원룸 월세 실거래 통계`, description: answer, url: SITE + path, period, place: s.name, n: s.n, dateModified: BUILT })] : []),
+      ...vids.map(v => videoLd(v, full))] },
   ];
   const html = head({ title, desc, path, extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` }).replace('<div class="wrap">', '<div class="wrap split">') + `
 <nav class="crumb"><a href="/">월세각</a> › <a href="/u/">학교별 월세 시세</a> › ${esc(full)}</nav>
 <h1>${esc(full)} 자취방 월세 시세</h1>${aka ? `\n<p class="aka">${esc((u.a || []).join(' · '))}</p>` : ''}
-<p class="lead">${esc(u.addr)} · <b>${esc(s.name)}</b> 실거래 기준 · ${period}</p>
+<p class="lead">${esc(u.addr)} · <b>${esc(s.name)}</b> 실거래 기준 · ${period}</p>${answer ? `\n<p class="answer">${esc(answer)}</p>` : ''}
 <a class="favbtn tolist" href="/u/">☰ 학교 목록 보기</a><button type="button" class="favbtn" id="favSchool" data-u="${esc(u.name)}" data-s="${esc(u.sgg)}" data-l="${esc(u.name.replace(/대학교/, '대') + ' · ' + place)}">☆ 관심 지역에 저장</button><span class="favmsg" id="favMsg" role="status"></span>
 <script>
 (function(){var b=document.getElementById('favSchool'),m=document.getElementById('favMsg');if(!b)return;
@@ -232,6 +248,7 @@ ${typeRows.length ? `<section class="card"><h2><i class="ic ic-home" aria-hidden
 ${areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
 ${s.dongs.length >= 2 ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}
 ${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true"></i> 전세는? <small>· 전용 33㎡ 이하, 아파트 제외</small></h2><p>중간 전세 보증금 <b>${won(s.jm)}</b> (${s.jn.toLocaleString()}건). 전세는 가격보다 <b>안전한지</b>가 더 중요해요. 등기부등본·전세보증보험 가입 가능 여부를 꼭 확인하세요.</p></section>` : ''}
+${vids.length ? `<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 영상으로 보기 <small>· 월세각 유튜브</small></h2><ul class="vids">${vids.map(v => `<li><a href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a> <small>${v.date.slice(0, 10).replace(/-/g, '.')}</small></li>`).join('')}</ul></section>` : ''}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ` : `
 <section class="card"><p>${esc(place)}는 최근 12개월 원룸형 월세 신고가 ${s.n}건으로 적어서 요약 통계를 내지 않았어요. 전체 전월세 거래는 ${s.total.toLocaleString()}건 있어요. 아래에서 집 종류·크기를 넓혀 직접 비교해 보세요.</p></section>

@@ -211,3 +211,7 @@ body.mapfs{overflow:hidden}
 .aff-grid .aff-cta{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--brand);padding:8px 13px;border-radius:10px;white-space:nowrap}
 .affCard .aff-ftc{font-size:11.5px;color:var(--sub);margin:12px 0 0;line-height:1.45}
 @media (max-width:520px){.aff-grid .aff-item{flex-direction:column;align-items:stretch}.aff-grid .aff-cta{text-align:center}}
+
+/* AEO: 첫 문장 요약 답변 */
+.answer{background:var(--soft,#fff1e8);border-left:4px solid var(--brand,#ff6b3d);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;line-height:1.6}
+.vids{margin:0;padding-left:18px;line-height:1.9}
