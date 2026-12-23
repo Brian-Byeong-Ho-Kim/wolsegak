@@ -91,7 +91,7 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <table><thead><tr><th>동네</th><th>역에서</th><th id="dongCol">원룸형 월세 중앙값</th><th>거래</th></tr></thead><tbody id="dongs"></tbody></table>
 </section>
 ${intro}${extra}${preset ? search(true) : ''}
-<footer>${socialLine}<br><a href="/">이 방 월세 판정하기</a> · <a href="/station/">역 주변 시세</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a><br><small>역 위치: © OpenStreetMap contributors (ODbL) · 실거래: 국토교통부</small><br><small>이티컴퍼니 · 사업자등록번호 686-04-03828 · 경기도 화성시 동탄구 동탄중심상가2길 26-21, 603-가18호(반송동) · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></small></footer>
+<footer>${socialLine}<br><a href="/">이 방 월세 판정하기</a> · <a href="/station/">역 주변 시세</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a><br><small>역 위치: © OpenStreetMap contributors (ODbL) · 실거래: 국토교통부</small><br><small>이티컴퍼니 · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></small></footer>
 </div>
 ${preset ? `<script>window.__ST=${JSON.stringify(preset).replace(/</g, '\\u003c')};</script>` : ''}
 <script src="/station/app.js?v=${v.js}" defer></script>${lines ? `<script src="/station/lines.js?v=${v.lj}" defer></script>` : ''}
