@@ -1,3 +1,16 @@
+# AI 검색·답변 서비스(ChatGPT 검색, Claude, Perplexity)와 Bing·네이버 검색 노출 허용
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Bingbot
+User-agent: Yeti
+Allow: /
+Disallow: /stats/
+Disallow: /api/
+Disallow: /me/
+
 User-agent: *
 Allow: /
 Disallow: /stats/

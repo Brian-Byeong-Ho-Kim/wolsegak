@@ -1,0 +1,25 @@
+name: IndexNow (검색엔진에 바뀐 페이지 알리기)
+on:
+  push:
+    branches: [main]
+    paths: ['public/**']
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'sitemap의 모든 주소 보내기'
+        type: boolean
+        default: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Cloudflare 배포 기다리기
+        run: sleep 180
+      - name: IndexNow 보내기
+        run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

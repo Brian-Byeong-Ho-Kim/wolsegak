@@ -39,5 +39,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "INDEXNOW_BASE=$(git rev-parse HEAD)" >> $GITHUB_ENV
           git add public/data/sagg public/station public/sitemap.xml || true
           git diff --cached --quiet || (git commit -m "역 주변 시세 미리 집계 $(date -u +%F)" && git pull --rebase origin main && git push)
+      - name: 바뀐 페이지 IndexNow로 알리기
+        run: sleep 180 && node scripts/indexnow.mjs || true
