@@ -18,3 +18,4 @@ Disallow: /api/
 Disallow: /me/
 
 Sitemap: https://www.wolsegak.com/sitemap.xml
+Sitemap: https://www.wolsegak.com/sitemap-rooms.xml

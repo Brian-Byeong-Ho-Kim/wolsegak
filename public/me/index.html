@@ -144,6 +144,30 @@ input:focus,select:focus{border-color:var(--brand)}
     <ul class="list" id="notices"></ul>
   </section>
 
+  <section class="card hide" id="myAlerts">
+    <h2><i class="ic ic-mail" aria-hidden="true"></i> 내 알림</h2>
+    <p class="desc">방 구해요 조건과 관심 지역 새 글 알림이에요. 가입한 이메일로 보내고, 60일 뒤 끝나요(연장 가능).</p>
+    <ul class="list" id="alertList"></ul>
+    <div class="actions"><a class="btn ghost" href="/rooms/#wantCard" style="text-decoration:none">🔔 방 구해요 알림 추가</a></div>
+  </section>
+  <script>
+  (function(){
+    var ul=document.getElementById('alertList'),SG={};
+    var e=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    function load(){Promise.all([fetch('/data/index.json').then(function(r){return r.json()}),fetch('/api/alerts',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(x){
+      x[0].sgg.forEach(function(s){SG[s.code]=s.name.split(' ').slice(1).join(' ')});var j=x[1],l=j.list||[];
+      if(!l.length){document.getElementById('myAlerts').classList.add('hide');return}
+      ul.innerHTML=l.map(function(a){var dead=a.expires<j.now,K={any:'모두',succ:'계약 승계',short:'단기 양도'};
+        var what=a.kind==='room'?'방 구해요 · '+(K[a.room_kind]||'모두')+(a.max_dep!=null?' · 보증금 '+a.max_dep+'만 이하':'')+(a.max_rent!=null?' · 월세 '+a.max_rent+'만 이하':'')+(a.move_to?' · '+a.move_to+'까지 입주':''):'새 리뷰·방 글';
+        return '<li><span class="t"><b>'+e(SG[a.sgg]||a.sgg)+(a.univ?' · '+e(a.univ):'')+'</b><small>'+e(what)+' · '+(dead?'끝남':new Date(a.expires).toLocaleDateString('ko-KR')+'까지')+'</small></span><button class="btn ghost" type="button" data-renew="'+a.id+'" style="padding:8px 10px;font-size:13px">연장</button><button class="btn ghost" type="button" data-adel="'+a.id+'" style="padding:8px 10px;font-size:13px">끄기</button></li>'}).join('');
+      document.getElementById('myAlerts').classList.remove('hide');
+    }).catch(function(){})}
+    ul.addEventListener('click',function(ev){var b=ev.target.closest('[data-renew],[data-adel]');if(!b)return;
+      if(b.dataset.adel)fetch('/api/alerts?id='+b.dataset.adel,{method:'DELETE',credentials:'same-origin'}).then(load);
+      else fetch('/api/alerts',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({renew:+b.dataset.renew})}).then(load)});
+    load();
+  })();
+  </script>
   <section class="card hide" id="myRooms">
     <h2><i class="ic ic-key" aria-hidden="true"></i> 내가 올린 방 (방 넘겨요)</h2>
     <p class="desc">글을 누르면 거래 완료·30일 연장·삭제를 할 수 있어요.</p>
@@ -169,7 +193,7 @@ input:focus,select:focus{border-color:var(--brand)}
     function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
     function load(){fetch('/api/reviews?mine=1',{credentials:'same-origin'}).then(function(r){if(r.status===401)throw 0;return r.json()}).then(function(j){
       var l=j.list||[];
-      ul.innerHTML=l.length?l.map(function(r){return '<li><span class="t"><b>'+esc(r.dong)+' · '+esc(r.year)+'년 계약</b><small>'+(r.rent>0?'보증금 '+r.dep+' / 월세 '+r.rent+'만원':'전세 '+r.dep+'만원')+(r.fee!=null?' + 관리비 '+r.fee+'만원':'')+' · '+(ST[r.status]||r.status)+(r.good?' · 👍 '+esc(r.good):'')+'</small></span><button class="btn ghost" type="button" data-del="'+r.id+'" style="padding:8px 12px;font-size:14px">지우기</button></li>'}).join(''):'<li><span class="t"><small>아직 쓴 리뷰가 없어요.</small></span></li>';
+      ul.innerHTML=l.length?l.map(function(r){return '<li><span class="t"><b>'+esc(r.dong)+' · '+esc(r.year)+'년 계약</b><small>'+(r.rent>0?'보증금 '+r.dep+' / 월세 '+r.rent+'만원':'전세 '+r.dep+'만원')+(r.fee!=null?' + 관리비 '+r.fee+'만원':'')+' · '+(ST[r.status]||r.status)+' · 도움돼요 '+(r.helpful||0)+(r.event?' · 이벤트 참여':'')+(r.good?' · 👍 '+esc(r.good):'')+'</small></span><button class="btn ghost" type="button" data-del="'+r.id+'" style="padding:8px 12px;font-size:14px">지우기</button></li>'}).join(''):'<li><span class="t"><small>아직 쓴 리뷰가 없어요.</small></span></li>';
     }).catch(function(){document.getElementById('myReviews').classList.add('hide')})}
     ul.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b||!confirm('이 리뷰를 지울까요? 되돌릴 수 없어요.'))return;fetch('/api/reviews?id='+b.dataset.del,{method:'DELETE',credentials:'same-origin'}).then(load)});
     load();

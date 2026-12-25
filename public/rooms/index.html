@@ -7,7 +7,7 @@
 <meta name="description" content="계약 기간이 남은 자취방을 넘기거나, 방학·교환학생 기간에 단기 양도할 방을 찾는 개인 직거래 게시판. 올라온 방마다 동네 실거래 시세와 비교해 보여 드려요.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/rooms/rooms.css?v=4142b835">
+<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/rooms/rooms.css?v=6fe02f2f">
 <script src="/visit.js" defer></script>
 </head>
 <body>
@@ -33,8 +33,16 @@
   <div id="list"><p class="empty">불러오는 중…</p></div>
   <button class="btn ghost hide" id="more" type="button" style="width:100%;margin-top:10px">더 보기</button>
 </section>
+<section class="card" id="wantCard">
+  <h2>🔔 방 구해요 알림</h2>
+  <p class="desc">원하는 조건을 등록해 두면, 맞는 방이 올라올 때 이메일로 바로 알려 드려요. 방을 올리는 사람에게는 「이 지역에서 찾는 사람 수」가 보여요(누구인지는 보이지 않아요).</p>
+  <div class="row"><div><label class="f" for="wSgg">지역</label><input id="wSgg" list="sggList" placeholder="시·군·구" autocomplete="off"></div><div><label class="f" for="wKind">종류</label><select id="wKind"><option value="any">모두</option><option value="succ">계약 승계</option><option value="short">단기 양도</option></select></div></div>
+  <div class="row"><div><label class="f" for="wDep">보증금 최대</label><div class="unit"><input id="wDep" inputmode="numeric" placeholder="1000"><span>만원</span></div></div><div><label class="f" for="wRent">월세 최대</label><div class="unit"><input id="wRent" inputmode="numeric" placeholder="50"><span>만원</span></div></div><div><label class="f" for="wTo">이때까지 입주</label><input id="wTo" type="date"></div></div>
+  <div class="actions"><button class="btn" type="button" id="wGo" style="flex:1">알림 신청</button></div>
+  <p class="msg" id="wMsg" role="status"></p>
+</section>
 <section class="card"><h2>이런 방을 올려요</h2><p class="desc" style="margin:4px 0 0"><b>계약 승계</b>: 계약 기간이 남았는데 먼저 나가야 할 때, 새 세입자가 집주인과 새로 계약해요. <b>단기 양도</b>: 방학·교환학생·인턴 기간처럼 잠깐 비는 방을, 집주인 동의를 받고 빌려줘요. 개인만 올릴 수 있고 중개업소 글은 올릴 수 없어요. 글은 30일 뒤 목록에서 자동으로 내려가요.</p></section>
 </div>
-<script src="/rooms/rooms.js?v=e33d84b9" defer></script>
+<script src="/rooms/rooms.js?v=bee141d1" defer></script>
 </body>
 </html>

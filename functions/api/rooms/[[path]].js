@@ -8,7 +8,9 @@
 //   POST /api/rooms/report {id, reason}        → 신고 (3건이면 운영자 확인 전까지 숨김)
 //   GET/POST /api/rooms/admin                  → 관리자: 신고·숨김 글 보기, 공개·숨김·삭제
 import { json, db, currentUser, sameOrigin, sha256, requireAdmin } from '../../../lib/auth.js';
-import { blocked } from '../../../lib/filter.js';
+import { blocked, scam } from '../../../lib/filter.js';
+import { notifyRoom, seekers } from '../../../lib/alerts.js';
+import { enqueueAdmin } from '../../../lib/mail.js';
 
 const DAYS = 30, MAX_PHOTO = 5, PHOTO_BYTES = 400 * 1024;
 const PILOT = /^(11|28|41)/;   // 시범: 서울·인천·경기
@@ -23,7 +25,7 @@ const ymd = v => /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v || '') 
 let INDEX = null, STN = null;
 async function asset(env, request, path) { return (await env.ASSETS.fetch(new URL(path, request.url))).json(); }
 async function places(env, request) {
-  if (!INDEX) { try { const x = await asset(env, request, '/data/index.json'); INDEX = { sgg: new Map(x.sgg.map(s => [s.code, new Set(s.d || [])])), univ: new Set((x.univ || []).map(u => u.name)) }; } catch (e) { INDEX = { sgg: new Map(), univ: new Set() }; } }
+  if (!INDEX) { try { const x = await asset(env, request, '/data/index.json'); INDEX = { sgg: new Map(x.sgg.map(s => [s.code, new Set(s.d || [])])), name: new Map(x.sgg.map(s => [s.code, s.name.split(' ').slice(1).join(' ') || s.name])), univ: new Set((x.univ || []).map(u => u.name)) }; } catch (e) { INDEX = { sgg: new Map(), name: new Map(), univ: new Set() }; } }
   return INDEX;
 }
 async function stations(env, request) {
@@ -70,8 +72,11 @@ export async function onRequest(ctx) {
     if (!mine) await d.prepare('UPDATE wsg_rooms SET views = views + 1 WHERE id = ?').bind(id).run();
     const { user_id, reports, ...pub } = r;
     if (!u) delete pub.contact;
-    return json({ room: pub, mine, login: !!u, now });
+    return json({ room: pub, mine, login: !!u, now, seekers: await seekers(d, r.sgg).catch(() => 0) });
   }
+
+  // ---------- 이 지역에서 방을 찾는 사람 수 ----------
+  if (path === 'seekers' && M === 'GET') return json({ seekers: /^\d{5}$/.test(q.get('sgg') || '') ? await seekers(d, q.get('sgg')) : 0 });
 
   // ---------- 사진 ----------
   if (path === 'photo' && M === 'GET') {
@@ -91,6 +96,8 @@ export async function onRequest(ctx) {
     if (r.meta?.changes) {
       await d.prepare('UPDATE wsg_rooms SET reports = reports + 1 WHERE id = ?').bind(id).run();
       await d.prepare("UPDATE wsg_rooms SET status = 'reported' WHERE id = ? AND status = 'open' AND reports >= 3").bind(id).run();
+      const rr = await d.prepare('SELECT title, reports, status FROM wsg_rooms WHERE id = ?').bind(id).first();
+      if (rr) await enqueueAdmin(d, env, { key: `rep:room:${id}:${who}`, subject: `[월세각 관리] 방 넘겨요 신고 (${rr.reports}건)`, lead: `「${rr.title}」 글에 신고가 들어왔어요.${rr.status === 'reported' ? ' 3건이 모여 숨겨졌어요.' : ''}`, lines: [clip(b.reason, 100) ? '신고 이유: ' + clip(b.reason, 100) : ''].filter(Boolean), url: url.origin + '/admin/rooms/' }).catch(() => {});
     }
     return json({ ok: true });
   }
@@ -168,7 +175,7 @@ export async function onRequest(ctx) {
     if (!o.landlord_ok) return json({ error: kind === 'short' ? '집주인 동의를 받아야 단기 양도를 올릴 수 있어요' : '집주인에게 새 세입자와 계약할 수 있는지 확인해야 올릴 수 있어요', field: 'landlord_ok' }, 400);
     if (!/^https:\/\/open\.kakao\.com\/o\/[A-Za-z0-9]{4,20}$/.test(o.contact)) return json({ error: '연락받을 카카오 오픈채팅 링크(https://open.kakao.com/o/…)를 넣어 주세요', field: 'contact' }, 400);
     if (o.title.length < 4) return json({ error: '제목을 4자 이상 적어 주세요', field: 'title' }, 400);
-    for (const k of ['title', 'body', 'floor']) { const why = blocked(o[k]); if (why) return json({ error: why, field: k }, 400); }
+    for (const k of ['title', 'body', 'floor']) { const why = blocked(o[k]) || scam(o[k]); if (why) return json({ error: why, field: k }, 400); }
     // 사진: 브라우저에서 줄이고 다시 저장해 위치 정보(EXIF)를 지운 JPEG·WEBP만
     const photos = [];
     for (const p of (Array.isArray(b.photos) ? b.photos : []).slice(0, MAX_PHOTO)) {
@@ -186,7 +193,9 @@ export async function onRequest(ctx) {
       .bind(u.id, kind, sgg, dong, univ, stn, o.htype, o.size, o.area, o.floor, o.dep, o.rent, o.fee, o.move_in, kind === 'succ' ? o.lease_end : null, kind === 'short' ? o.short_to : null, o.opts, o.title, o.body, o.contact, o.landlord_ok, photos.length, new Date(now).toISOString(), now + DAYS * 864e5).run();
     const id = r.meta?.last_row_id;
     if (id && photos.length) await d.batch(photos.map((p, i) => d.prepare('INSERT INTO wsg_room_photos (room_id, idx, mime, data) VALUES (?, ?, ?, ?)').bind(id, i, p.mime, p.bytes)));
-    return json({ ok: true, id });
+    let notified = 0;
+    if (id) try { notified = await notifyRoom(d, { id, user_id: u.id, kind, sgg, univ, title: o.title, dep: o.dep, rent: o.rent, fee: o.fee, move_in: o.move_in }, url.origin, `${P.name.get(sgg) || ''} ${dong}`.trim()); } catch (e) {}
+    return json({ ok: true, id, notified });
   }
   return json({ error: 'not found' }, 404);
 }

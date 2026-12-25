@@ -9,9 +9,17 @@
 // 받지 않는 것: 건물 주소·동호수·연락처. 화면에는 작성자 대신 「○○동 거주」만 보인다.
 import { json, db, currentUser, sameOrigin, sha256 } from '../../lib/auth.js';
 import { blocked } from '../../lib/filter.js';
+import { notifyReview } from '../../lib/alerts.js';
+import { enqueueAdmin } from '../../lib/mail.js';
 export { blocked };
 
 export const MIN_PUBLIC = 3;
+// 리뷰 이벤트: 환경 변수 REVIEW_EVENT = "2027-01-01,2027-01-31,이벤트 내용" (한국 날짜). 기간 안에 쓴 리뷰에는 「이벤트 참여 리뷰」 표시가 붙는다(표시·광고 규정).
+export function eventOf(env) {
+  const [from, to, ...rest] = String(env.REVIEW_EVENT || '').split(',');
+  if (!/^\d{4}-\d\d-\d\d$/.test(from || '') || !/^\d{4}-\d\d-\d\d$/.test(to || '')) return null;
+  return { from, to, text: rest.join(',').trim(), start: Date.parse(from + 'T00:00:00+09:00'), end: Date.parse(to + 'T23:59:59+09:00') };
+}
 export const TAGS = ['역 가까움', '버스 편함', '학교 가까움', '편의점·마트 가까움', '밤길 밝음', '조용함', '언덕 있음', '채광 좋음', '수압 좋음', '방음 약함', '곰팡이·결로', '벌레', '주차 어려움', '외풍·추움', '집주인 친절', '수리 늦음'];
 const KINDS = ['one', 'two'], HTYPES = ['villa', 'off', 'house', 'etc'];
 
@@ -37,6 +45,7 @@ const int = (v, lo, hi) => { const n = Math.round(+v); return Number.isFinite(n)
 const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = (s.length - 1) / 2; return (s[Math.floor(i)] + s[Math.ceil(i)]) / 2; };
 
 const PUB = 'id, sgg, dong, stn, kind, htype, dep, rent, fee, year, r_value, r_quiet, r_care, good, bad, tags, created';
+const PUBX = PUB.split(', ').map(c => 'r.' + c).join(', ') + ", (SELECT COUNT(*) FROM wsg_review_likes l WHERE l.review_id = r.id) AS helpful, (SELECT COUNT(*) FROM wsg_reviews x WHERE x.user_id = r.user_id AND x.status = 'ok') AS author_n";
 function summarize(rows) {
   const avg = k => { const a = rows.map(r => r[k]).filter(v => v > 0); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null; };
   const fees = rows.map(r => r.fee).filter(v => v != null && v >= 0);
@@ -48,7 +57,7 @@ function summarize(rows) {
     tags: Object.entries(tc).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, n]) => ({ t, n })),
   };
 }
-const shape = r => ({ ...r, tags: String(r.tags || '').split(',').filter(Boolean), created: String(r.created).slice(0, 7) });
+const shape = (r, ev) => ({ ...r, tags: String(r.tags || '').split(',').filter(Boolean), event: !!(ev && Date.parse(r.created) >= ev.start && Date.parse(r.created) <= ev.end), created: String(r.created).slice(0, 7) });
 
 export async function onRequestGet({ request, env }) {
   const d = await db(env);
@@ -58,17 +67,20 @@ export async function onRequestGet({ request, env }) {
     const u = await currentUser(request, d);
     if (!u) return json({ error: '로그인이 필요해요', code: 'login' }, 401);
     const { results } = await d.prepare(`SELECT ${PUB}, status FROM wsg_reviews WHERE user_id = ? ORDER BY id DESC LIMIT 50`).bind(u.id).all();
-    return json({ list: results.map(shape) });
+    const { results: hl } = await d.prepare('SELECT l.review_id, COUNT(*) n FROM wsg_review_likes l JOIN wsg_reviews r ON r.id = l.review_id WHERE r.user_id = ? GROUP BY l.review_id').bind(u.id).all();
+    const H = Object.fromEntries(hl.map(x => [x.review_id, x.n]));
+    return json({ list: results.map(r => ({ ...shape(r, eventOf(env)), helpful: H[r.id] || 0 })) });
   }
+  if (q.get('event')) return json({ event: eventOf(env) && eventOf(env).end > Date.now() && eventOf(env).start <= Date.now() + 864e5 * 30 ? eventOf(env) : null });
   const sgg = /^\d{5}$/.test(q.get('sgg') || '') ? q.get('sgg') : '', dong = clip(q.get('dong'), 30), stn = clip(q.get('stn'), 60);
   if (!sgg && !stn) return json({ error: 'sgg 또는 stn이 필요해요' }, 400);
   let sql, args;
   if (dong && sgg) { sql = 'sgg = ? AND dong = ?'; args = [sgg, dong]; }
   else if (stn) { sql = sgg ? '(stn = ? OR sgg = ?)' : 'stn = ?'; args = sgg ? [stn, sgg] : [stn]; }
   else { sql = 'sgg = ?'; args = [sgg]; }
-  const { results } = await d.prepare(`SELECT ${PUB} FROM wsg_reviews WHERE status = 'ok' AND ${sql} ORDER BY id DESC LIMIT 200`).bind(...args).all();
-  const n = results.length;
-  const body = n < MIN_PUBLIC ? { n, min: MIN_PUBLIC, list: [], summary: null } : { n, min: MIN_PUBLIC, summary: summarize(results), list: results.slice(0, 30).map(shape) };
+  const { results } = await d.prepare(`SELECT ${PUBX} FROM wsg_reviews r WHERE r.status = 'ok' AND ${sql.replace(/\b(sgg|dong|stn)\b/g, 'r.$1')} ORDER BY helpful DESC, r.id DESC LIMIT 200`).bind(...args).all();
+  const n = results.length, ev = eventOf(env);
+  const body = n < MIN_PUBLIC ? { n, min: MIN_PUBLIC, list: [], summary: null } : { n, min: MIN_PUBLIC, summary: summarize(results), list: results.slice(0, 30).map(r => shape(r, ev)) };
   return json(body, 200, { 'cache-control': 'public, max-age=120' });
 }
 
@@ -80,6 +92,18 @@ export async function onRequestPost({ request, env }) {
   if (!b || typeof b !== 'object') return json({ error: '잘못된 요청이에요' }, 400);
   const u = await currentUser(request, d);
 
+  // 도움돼요: 같은 사람(회원 또는 IP) 한 번만, 다시 누르면 취소
+  if (b.like != null) {
+    const id = int(b.like, 1, 1e12); if (!id) return json({ error: '잘못된 요청이에요' }, 400);
+    const who = u ? 'u:' + u.id : 'ip:' + (await sha256((request.headers.get('cf-connecting-ip') || '') + '|wsg-like')).slice(0, 24);
+    const own = u && await d.prepare('SELECT 1 FROM wsg_reviews WHERE id = ? AND user_id = ?').bind(id, u.id).first();
+    if (own) return json({ error: '내 리뷰에는 누를 수 없어요' }, 400);
+    const r = await d.prepare('INSERT OR IGNORE INTO wsg_review_likes (review_id, who, created) VALUES (?, ?, ?)').bind(id, who, new Date().toISOString()).run();
+    if (!r.meta?.changes) await d.prepare('DELETE FROM wsg_review_likes WHERE review_id = ? AND who = ?').bind(id, who).run();
+    const n = (await d.prepare('SELECT COUNT(*) n FROM wsg_review_likes WHERE review_id = ?').bind(id).first()).n;
+    return json({ ok: true, liked: !!r.meta?.changes, helpful: n });
+  }
+
   // 신고: 로그인 없이도 가능, 같은 사람(회원 또는 IP) 한 번만
   if (b.report != null) {
     const id = int(b.report, 1, 1e12); if (!id) return json({ error: '잘못된 요청이에요' }, 400);
@@ -88,6 +112,8 @@ export async function onRequestPost({ request, env }) {
     if (r.meta?.changes) {
       await d.prepare('UPDATE wsg_reviews SET reports = reports + 1 WHERE id = ?').bind(id).run();
       await d.prepare("UPDATE wsg_reviews SET status = 'pending' WHERE id = ? AND status = 'ok' AND reports >= 3").bind(id).run();
+      const rr = await d.prepare('SELECT dong, reports, status, good, bad FROM wsg_reviews WHERE id = ?').bind(id).first();
+      if (rr) await enqueueAdmin(d, env, { key: `rep:review:${id}:${who}`, subject: `[월세각 관리] 동네 리뷰 신고 (${rr.reports}건)`, lead: `${rr.dong} 리뷰에 신고가 들어왔어요.${rr.status === 'pending' ? ' 3건이 모여 숨겨졌어요.' : ''}`, lines: [rr.good ? '👍 ' + rr.good : '', rr.bad ? '👎 ' + rr.bad : '', clip(b.reason, 100) ? '신고 이유: ' + clip(b.reason, 100) : ''].filter(Boolean), url: new URL(request.url).origin + '/admin/reviews/' }).catch(() => {});
     }
     return json({ ok: true });
   }
@@ -121,7 +147,14 @@ export async function onRequestPost({ request, env }) {
   if ((c?.same || 0) >= 1) return json({ error: '같은 동네 리뷰는 30일에 한 번 쓸 수 있어요. 마이페이지에서 고치거나 지울 수 있어요' }, 429);
   const r = await d.prepare('INSERT INTO wsg_reviews (user_id, sgg, dong, stn, kind, htype, dep, rent, fee, year, r_value, r_quiet, r_care, good, bad, tags, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'ok\', ?)')
     .bind(u.id, sgg, dong, stn, o.kind, o.htype, o.dep, o.rent, o.fee, o.year, o.r_value, o.r_quiet, o.r_care, o.good, o.bad, o.tags, new Date().toISOString()).run();
-  return json({ ok: true, id: r.meta?.last_row_id || null, status: 'ok' });
+  const rid = r.meta?.last_row_id || null;
+  if (rid) try {
+    const origin = new URL(request.url).origin, gu = place.name.split(' ').slice(1).join(' ') || place.name;
+    let page = `${origin}/?s=${sgg}&d=${encodeURIComponent(dong)}&v=b&from=alert`;
+    if (place.name.startsWith('서울특별시 ')) { const dp = `/dong/서울-${gu}-${dong}/`; const hr = await env.ASSETS.fetch(new URL(encodeURI(dp), request.url)); if (hr.ok) page = origin + encodeURI(dp) + '?from=alert'; }
+    await notifyReview(d, { id: rid, user_id: u.id, sgg, good: o.good, bad: o.bad }, origin, `${gu} ${dong}`, page);
+  } catch (e) {}
+  return json({ ok: true, id: rid, status: 'ok' });
 }
 
 export async function onRequestDelete({ request, env }) {

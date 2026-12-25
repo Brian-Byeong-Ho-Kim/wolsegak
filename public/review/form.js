@@ -127,5 +127,6 @@ $('#f').addEventListener('submit', function (e) {
     })
     .catch(function () { $('#go').disabled = false; msg('연결이 불안정해요. 잠시 뒤 다시 시도해 주세요', true); });
 });
+fetch('/api/reviews?event=1').then(function (r) { return r.json(); }).then(function (j) { var e = j.event; if (!e) return; $('#evText').textContent = e.from.slice(5).replace('-', '/') + '~' + e.to.slice(5).replace('-', '/') + ' · ' + (e.text || '기간 안에 리뷰를 쓰면 참여돼요'); $('#evBox').classList.remove('hide'); }).catch(function () {});
 $('#again').addEventListener('click', function () { location.href = '/review/'; });
 })();

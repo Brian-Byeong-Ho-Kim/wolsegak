@@ -6,6 +6,7 @@ import { requireAdmin } from '../../lib/auth.js';
 //   POST /api/visits {k:'check', l:'11110|wolse', mc} → 204  (매물 검증 1회, mc 이번 달 첫 검증 → 검증 MAU)
 //   POST /api/visits {k:'share', l:'native'|'copy'} → 204  (결과 공유 1회)
 //   POST /api/visits {k:'ref', l:'search.naver.com'|'from:everytime'|'share'} → 204  (들어온 경로: 다른 사이트 주소의 호스트, ?from= 값, 공유 링크)
+//   POST /api/visits {k:'cm', l:'room_contact'|...} → 204  (커뮤니티: 방 글 공유·오픈채팅 클릭 등)
 //   GET  /api/visits → 합계·일별·많이 본 주소·많이 검증한 지역
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -13,6 +14,7 @@ const PATH = /^\/[A-Za-z0-9\-_.~%\/]{0,240}$/;
 const SKIP = /^\/(api|stats|data|admin)(\/|$)/;
 const LABEL = /^[0-9]{5}\|(wolse|jeonse)$/;
 const SHARE = /^(native|copy)$/;
+const CM = /^(room_contact|room_share_native|room_share_copy|room_text_copy|want_create|area_create|question_create|answer_create)$/;
 const REF = /^(share|from:[a-z0-9_\-]{1,30}|[a-z0-9.\-]{1,80})$/;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|monitor/i;
 // 이번 달 첫 방문·첫 검증은 그날 줄에 1씩 더한다. 한 달 합계 = 그 달 MAU(브라우저 기준)
@@ -44,9 +46,9 @@ export async function onRequestPost({ request, env }) {
     await d.batch(st);
     return new Response(null, { status: 204 });
   }
-  if (body?.k === 'share' || body?.k === 'ref') {
+  if (body?.k === 'share' || body?.k === 'ref' || body?.k === 'cm') {
     const l = String(body.l || '').toLowerCase();
-    if (!(body.k === 'share' ? SHARE : REF).test(l)) return new Response(null, { status: 204 });
+    if (!(body.k === 'share' ? SHARE : body.k === 'cm' ? CM : REF).test(l)) return new Response(null, { status: 204 });
     await d.prepare("INSERT INTO wsg_events (day, kind, label, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, kind, label) DO UPDATE SET n = n + 1").bind(day, body.k, l).run();
     return new Response(null, { status: 204 });
   }
@@ -87,9 +89,25 @@ export async function onRequestGet({ request, env }) {
     const pv = Object.fromEntries(byProv.map(r => [r.provider, r.n]));
     members = { today: mt, d7: m7, d30: m30, all: mAll, kakao: pv.kakao || 0, email: pv.email || 0 };
   } catch {}
+  // 커뮤니티: 글 수(표가 없으면 0)와 최근 30일 행동
+  let community = {};
+  try {
+    const one = async (sql, ...a) => { try { return (await d.prepare(sql).bind(...a).first()).n; } catch (e) { return 0; } };
+    const since30 = new Date(`${from30}T00:00:00+09:00`).toISOString(), now = Date.now();
+    community = {
+      reviews: await one("SELECT COUNT(*) n FROM wsg_reviews WHERE status = 'ok'"), reviews30: await one("SELECT COUNT(*) n FROM wsg_reviews WHERE created >= ?", since30),
+      rooms: await one("SELECT COUNT(*) n FROM wsg_rooms"), roomsOpen: await one("SELECT COUNT(*) n FROM wsg_rooms WHERE status = 'open' AND expires > ?", now), roomsDone: await one("SELECT COUNT(*) n FROM wsg_rooms WHERE status = 'done'"),
+      wants: await one("SELECT COUNT(*) n FROM wsg_alerts WHERE kind = 'room' AND expires > ?", now), areas: await one("SELECT COUNT(*) n FROM wsg_alerts WHERE kind = 'area' AND expires > ?", now),
+      questions: await one("SELECT COUNT(*) n FROM wsg_questions WHERE status = 'ok'"), answers: await one("SELECT COUNT(*) n FROM wsg_answers WHERE status = 'ok'"),
+      helpful: await one("SELECT COUNT(*) n FROM wsg_review_likes"),
+      reported: await one("SELECT (SELECT COUNT(*) FROM wsg_reviews WHERE status = 'pending') + (SELECT COUNT(*) FROM wsg_rooms WHERE status = 'reported') + (SELECT COUNT(*) FROM wsg_questions WHERE status = 'reported') + (SELECT COUNT(*) FROM wsg_answers WHERE status = 'reported') AS n"),
+    };
+    const { results: cm } = await d.prepare("SELECT label, SUM(n) n FROM wsg_events WHERE kind = 'cm' AND day >= ? GROUP BY label").bind(from30).all();
+    community.events30 = Object.fromEntries(cm.map(r => [r.label, r.n]));
+  } catch (e) {}
   const { results: mauRows } = await d.prepare("SELECT substr(day, 1, 7) m, kind, SUM(n) n FROM wsg_events WHERE kind IN ('mau', 'mau_check') GROUP BY m, kind ORDER BY m").all();
   const mm = {};
   mauRows.forEach(r => { const o = mm[r.m] || (mm[r.m] = { month: r.m, users: 0, checkers: 0 }); if (r.kind === 'mau') o.users = r.n; else o.checkers = r.n; });
   const mau = Object.values(mm).slice(-12);
-  return json({ mau, members, today, yesterday, d7, d30, all, checks: { today: cToday, d7: c7, d30: c30, all: cAll }, shares: { today: sToday, d7: s7, d30: s30, all: sAll }, daily, checksDaily, topPlaces, topRefs, today_day: t });
+  return json({ community, mau, members, today, yesterday, d7, d30, all, checks: { today: cToday, d7: c7, d30: c30, all: cAll }, shares: { today: sToday, d7: s7, d30: s30, all: sAll }, daily, checksDaily, topPlaces, topRefs, today_day: t });
 }

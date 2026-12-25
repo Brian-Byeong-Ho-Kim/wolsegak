@@ -31,7 +31,7 @@ var page = (document.querySelector('[data-page]') || {}).dataset; page = page &&
 if (page === 'list') {
   var st = { sgg: q.get('sgg') || '', kind: q.get('kind') || '', univ: q.get('univ') || '', off: 0 };
   var card = function (r) {
-    var ph = r.photos ? ' style="background-image:url(/api/rooms/photo?id=' + r.id + '&i=0)"' : '';
+    var ph = r.photos ? ' style="background-image:url(/rooms/photo/?id=' + r.id + '&i=0)"' : '';
     return '<a class="room" href="/rooms/view/?id=' + r.id + '"><div class="ph"' + ph + '>' + (r.photos ? '' : '🏠') + '</div><div class="t">'
       + '<span class="badge ' + r.kind + '">' + KIND[r.kind] + '</span><b>' + esc(r.title) + '</b><div class="p">' + esc(price(r)) + '</div>'
       + '<small>' + esc(sggName(r.sgg) + ' ' + r.dong) + (r.univ ? ' · ' + esc(r.univ) : '') + (r.stn ? ' · ' + esc(r.stn) : '') + '</small>'
@@ -60,6 +60,24 @@ if (page === 'list') {
   $('#kindTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; st.kind = b.dataset.k; st.off = 0; $$('#kindTabs button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); load(); });
   $('#more').addEventListener('click', function () { st.off += 30; load(true); });
   document.addEventListener('click', function (e) { if (e.target.id === 'clearU') { e.preventDefault(); st.univ = ''; $('#univNote').textContent = ''; load(); } });
+  var cm = function (l) { try { fetch('/api/visits', { method: 'POST', body: JSON.stringify({ k: 'cm', l: l }) }); } catch (e) {} };
+  $('#wGo').addEventListener('click', function () {
+    var s = findSgg($('#wSgg').value), m = $('#wMsg'), here = location.pathname + location.search;
+    var say = function (h, bad) { m.innerHTML = h; m.classList.toggle('err', !!bad); };
+    if (!s) return say('지역(시·군·구)을 목록에서 골라 주세요', true);
+    var o = { kind: 'room', sgg: s.code, room_kind: $('#wKind').value, max_dep: $('#wDep').value.replace(/\D/g, ''), max_rent: $('#wRent').value.replace(/\D/g, ''), move_to: $('#wTo').value };
+    if (st.univ) o.univ = st.univ;
+    fetch('/api/alerts', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) })
+      .then(function (r) { return r.json().then(function (j) { j._s = r.status; return j; }); })
+      .then(function (j) {
+        if (j._s === 401) return say('로그인하면 알림을 받을 수 있어요. <a href="/api/auth/kakao?next=' + encodeURIComponent(here) + '">카카오로 로그인</a> · <a href="/?login=1&next=' + encodeURIComponent(here) + '">이메일로 로그인</a>', true);
+        if (!j.ok) return say(esc(j.error || '신청하지 못했어요'), true);
+        say('신청했어요! 조건에 맞는 방이 올라오면 메일로 알려 드려요. 알림은 <a href="/me/">마이페이지</a>에서 바꾸거나 끌 수 있어요.');
+        cm('want_create');
+      });
+  });
+  var syncW = function () { if (st.sgg && SG[st.sgg] && !$('#wSgg').value) $('#wSgg').value = SG[st.sgg].name; };
+  setTimeout(syncW, 800); $('#sggQ').addEventListener('change', function () { $('#wSgg').value = ''; syncW(); });
   var w = new URLSearchParams(); if (st.sgg) w.set('sgg', st.sgg); if (st.univ) w.set('univ', st.univ);
   if (w.toString()) $('#writeBtn').href = '/rooms/new/?' + w.toString();
 }
@@ -88,6 +106,7 @@ if (page === 'new') {
     var us = UNIV.filter(function (u) { return u.sgg === s.code; });
     $('#univ').innerHTML = '<option value="">없음</option>' + us.map(function (u) { return '<option>' + esc(u.name) + '</option>'; }).join('');
     $('#stnList').innerHTML = ST.filter(function (x) { return x.sgg === s.code; }).map(function (x) { return '<option value="' + esc(x.n) + '">'; }).join('');
+    getJSON('/api/rooms/seekers?sgg=' + s.code).then(function (j) { $('#seekNote').textContent = j.seekers ? '🔔 ' + sggName(s.code) + '에서 방을 찾는 사람 ' + j.seekers + '명이 알림을 기다리고 있어요. 올리면 조건이 맞는 사람에게 바로 알려 드려요.' : ''; }).catch(function () {});
   }
   $('#sggQ').addEventListener('input', function () { var s = findSgg(this.value); if (s && s !== cur) { setSgg(s); save(); } });
   $('#title').addEventListener('input', function () { $('#titleN').textContent = this.value.length + '/40'; });
@@ -209,7 +228,7 @@ if (page === 'view') {
     if (!r) { box.innerHTML = '<p class="empty">' + esc(j.error || '글을 찾지 못했어요') + ' <a href="/rooms/">목록으로</a></p>'; return; }
     document.title = r.title + ' | 방 넘겨요 · 월세각';
     var expired = r.expires < j.now, closed = r.status === 'done' || expired;
-    var gal = r.photos ? '<div class="gal">' + Array.from({ length: r.photos }, function (_, i) { return '<img src="/api/rooms/photo?id=' + r.id + '&i=' + i + '" alt="방 사진 ' + (i + 1) + '" loading="lazy">'; }).join('') + '</div>' : '';
+    var gal = r.photos ? '<div class="gal">' + Array.from({ length: r.photos }, function (_, i) { return '<img src="/rooms/photo/?id=' + r.id + '&i=' + i + '" alt="방 사진 ' + (i + 1) + '" loading="lazy">'; }).join('') + '</div>' : '';
     var opts = (r.opts || '').split(',').filter(Boolean);
     var contact = closed ? '<p class="empty" style="margin-top:12px">' + (r.status === 'done' ? '거래가 끝난 글이에요.' : '게시 기간(30일)이 지난 글이에요.') + '</p>'
       : r.contact ? '<a class="contact" href="' + esc(r.contact) + '" target="_blank" rel="noopener nofollow">💬 카카오 오픈채팅으로 문의하기</a><p class="hint">문의할 때도 보증금·계약금은 집주인과 계약할 때만 내세요.</p>'
@@ -222,9 +241,25 @@ if (page === 'view') {
       + '<dl class="kv"><dt>가격</dt><dd>' + esc(price(r)) + '</dd><dt>기간</dt><dd>' + esc(period(r)) + '</dd><dt>방</dt><dd>' + esc([SIZE[r.size], HT[r.htype], r.area ? r.area + '평' : '', r.floor ? r.floor + (/층|지하|옥탑/.test(r.floor) ? '' : '층') : ''].filter(Boolean).join(' · ')) + '</dd>'
       + (r.stn ? '<dt>가까운 역</dt><dd>' + esc(r.stn) + '</dd>' : '') + (opts.length ? '<dt>옵션</dt><dd>' + esc(opts.join(', ')) + '</dd>' : '')
       + '<dt>집주인</dt><dd>' + (r.kind === 'short' ? '단기 양도 동의 받음(글쓴이 확인)' : '새 세입자와 계약 가능(글쓴이 확인)') + '</dd></dl>'
-      + '<div id="vd"></div>' + (r.body ? '<div class="body">' + esc(r.body) + '</div>' : '') + contact + mine
+      + '<div id="vd"></div>' + (r.body ? '<div class="body">' + esc(r.body) + '</div>' : '') + contact
+      + (closed ? '' : '<div class="actions" style="margin-top:10px"><button class="btn ghost" type="button" id="shareBtn" style="flex:1">🔗 공유하기</button>' + (j.mine ? '<button class="btn ghost" type="button" id="etaBtn" style="flex:1">📋 에브리타임용 글 복사</button>' : '') + '</div><p class="hint" id="shareMsg"></p>')
+      + (j.mine && j.seekers ? '<p class="hint" style="color:var(--brand-ink);font-weight:600">🔔 ' + esc(sggName(r.sgg)) + '에서 방을 찾는 사람이 ' + j.seekers + '명 있어요. 조건이 맞는 사람에게는 올리자마자 알림을 보냈어요.</p>' : '')
+      + (j.mine ? '<p class="hint">에브리타임 양도 게시판·학교 단톡방에도 링크를 올리면 더 빨리 연락이 와요. 링크를 붙이면 제목·가격·사진이 미리보기로 보여요.</p>' : '') + mine
       + '<p style="margin:14px 0 0;font-size:13px"><a href="/rooms/?sgg=' + r.sgg + '">' + esc(sggName(r.sgg)) + ' 다른 방 보기</a> · <a href="/review/?sgg=' + r.sgg + '&dong=' + encodeURIComponent(r.dong) + '">이 동네 리뷰 남기기</a>' + (j.mine ? '' : ' · <button type="button" id="rep" style="background:none;border:0;color:#a8a29e;font:inherit;cursor:pointer;padding:0">신고</button>') + '</p>';
     verdict(r).then(function (h) { $('#vd').innerHTML = h; });
+    var cm = function (l) { try { fetch('/api/visits', { method: 'POST', body: JSON.stringify({ k: 'cm', l: l }) }); } catch (e) {} };
+    var link = location.origin + '/rooms/view/?id=' + r.id + '&from=share';
+    var copy = function (txt, done) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(done).catch(function () { prompt('아래 내용을 복사하세요', txt); }); };
+    var sb = $('#shareBtn'); if (sb) sb.addEventListener('click', function () {
+      var data = { title: r.title + ' · 방 넘겨요', text: sggName(r.sgg) + ' ' + r.dong + ' · ' + price(r), url: link };
+      if (navigator.share) navigator.share(data).then(function () { cm('room_share_native'); }).catch(function () {});
+      else copy(link, function () { $('#shareMsg').textContent = '링크를 복사했어요. 카톡·에브리타임에 붙여 넣으세요.'; cm('room_share_copy'); });
+    });
+    var eb = $('#etaBtn'); if (eb) eb.addEventListener('click', function () {
+      var txt = '[' + KIND[r.kind] + '] ' + r.title + '\n' + sggName(r.sgg) + ' ' + r.dong + (r.univ ? ' · ' + r.univ + ' 근처' : '') + '\n' + price(r) + '\n' + period(r) + '\n' + [SIZE[r.size], HT[r.htype], r.area ? r.area + '평' : ''].filter(Boolean).join(' · ') + '\n\n사진·위치·문의: ' + link.replace('from=share', 'from=everytime');
+      copy(txt, function () { $('#shareMsg').textContent = '복사했어요. 에브리타임 양도 게시판에 붙여 넣으세요.'; cm('room_text_copy'); });
+    });
+    var ct = box.querySelector('a.contact[target]'); if (ct) ct.addEventListener('click', function () { cm('room_contact'); });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]');
       if (b) {

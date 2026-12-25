@@ -34,11 +34,16 @@ th{font-size:12px;color:var(--sub);font-weight:600}
 <body>
 <main>
   <h1>🏠 동네 리뷰 관리</h1>
-  <p class="note">리뷰는 쓰면 바로 공개돼요. 연락처·동호수·중개업소 문구는 자동으로 막히고, 신고가 3건 모이면 「신고로 확인 중」으로 숨겨져 여기에 올라와요. <a href="/admin/rooms/">방 넘겨요</a> · <a href="/admin/">회원 관리</a> · <a href="/stats/">방문 통계</a> · <a href="/">월세각</a></p>
+  <p class="note">리뷰는 쓰면 바로 공개돼요. 연락처·동호수·중개업소 문구는 자동으로 막히고, 신고가 3건 모이면 「신고로 확인 중」으로 숨겨져 여기에 올라와요. 신고가 들어오면 관리자 이메일로도 알려 드려요. 동네 질문·답변은 아래에 있어요. <a href="/admin/rooms/">방 넘겨요</a> · <a href="/admin/">회원 관리</a> · <a href="/stats/">방문 통계</a> · <a href="/">월세각</a></p>
   <div id="gate" class="card" style="display:none"></div>
   <div id="app" class="card" style="display:none">
     <div class="tabs" id="tabs"><button data-s="pending" class="on">신고로 확인 중</button><button data-s="ok">공개</button><button data-s="hidden">숨김</button></div>
     <div id="list"></div>
+  </div>
+  <div id="qaApp" class="card" style="display:none">
+    <h2 style="margin:0 0 6px;font-size:18px">💬 동네 질문·답변</h2>
+    <div class="tabs" id="qtabs"><button data-s="reported" class="on">신고로 확인 중</button><button data-s="ok">공개</button><button data-s="hidden">숨김</button></div>
+    <div id="qlist"></div>
   </div>
 </main>
 <script>
@@ -68,6 +73,25 @@ async function load() {
       + '<div class="acts">' + (r.status !== 'ok' ? '<button data-a="ok" data-id="' + r.id + '">공개</button>' : '') + (r.status !== 'hidden' ? '<button class="ghost" data-a="hide" data-id="' + r.id + '">숨기기</button>' : '') + '<button class="del" data-a="delete" data-id="' + r.id + '">삭제</button></div></div>';
   }).join('') || '<p class="note">해당하는 리뷰가 없어요.</p>';
 }
+var qstatus = 'reported';
+async function loadQ() {
+  var r = await fetch('/api/questions?admin=1&status=' + qstatus, { credentials: 'same-origin' }); if (!r.ok) return;
+  var j = await r.json(); $('qaApp').style.display = '';
+  [].forEach.call(document.querySelectorAll('#qtabs button'), function (b) { b.classList.toggle('on', b.dataset.s === qstatus); });
+  $('qlist').innerHTML = (j.list || []).map(function (x) {
+    return '<div class="rv"><div class="h"><b>' + (x.kind === 'q' ? '질문' : '답변') + '</b> · ' + esc(SG[x.sgg] || x.sgg) + ' ' + esc(x.dong) + ' · ' + kdt(x.created) + ' · ' + esc(x.email || '-') + '</div>' + (x.q_body ? '<p class="note">질문: ' + esc(x.q_body) + '</p>' : '') + '<p>' + esc(x.body) + '</p>'
+      + (x.reports ? '<p class="rep">신고 ' + x.reports + '건' + (x.report_reasons ? ': ' + esc(x.report_reasons) : '') + '</p>' : '')
+      + '<div class="acts">' + (x.status !== 'ok' ? '<button data-qa="ok" data-k="' + x.kind + '" data-id="' + x.id + '">공개</button>' : '') + (x.status !== 'hidden' ? '<button class="ghost" data-qa="hide" data-k="' + x.kind + '" data-id="' + x.id + '">숨기기</button>' : '') + '<button class="del" data-qa="delete" data-k="' + x.kind + '" data-id="' + x.id + '">삭제</button></div></div>';
+  }).join('') || '<p class="note">해당하는 글이 없어요.</p>';
+}
+$('qtabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; qstatus = b.dataset.s; loadQ(); });
+$('qlist').addEventListener('click', async function (e) {
+  var b = e.target.closest('button[data-qa]'); if (!b) return;
+  if (b.dataset.qa === 'delete' && !confirm('완전히 지울까요?')) return;
+  await fetch('/api/questions?admin=1', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: b.dataset.k, id: +b.dataset.id, action: b.dataset.qa }) });
+  loadQ();
+});
+setTimeout(loadQ, 600);
 $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; status = b.dataset.s; load(); });
 $('list').addEventListener('click', async function (e) {
   var b = e.target.closest('button[data-a]'); if (!b) return;

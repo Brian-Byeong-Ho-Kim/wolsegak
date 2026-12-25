@@ -1,6 +1,7 @@
 // 예약된 공고 안내 메일 발송 (5분마다 GitHub Actions가 호출)
 //   POST /api/notice-mail/run   헤더 x-cron-secret: CRON_SECRET 환경변수와 같아야 한다
 import { json, db } from '../../../lib/auth.js';
+import { flushMail } from '../../../lib/mail.js';
 
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const same = (a, b) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
@@ -43,5 +44,7 @@ export async function onRequestPost({ request, env }) {
     else if (j.tries >= 2) { await drop(); failed++; }
     else { await d.prepare('UPDATE wsg_notice_queue SET tries = tries + 1, send_at = ? WHERE user_id = ? AND url = ? AND kind = ?').bind(Date.now() + 10 * 6e4, ...key).run(); failed++; }
   }
-  return json({ due: results.length, sent, skipped, failed });
+  // 커뮤니티 알림(방 구해요·관심 지역·동네 질문·신고)도 같은 5분 주기로 보낸다
+  let community = null; try { community = await flushMail(d, env); } catch (e) { community = { error: String(e).slice(0, 200) }; }
+  return json({ due: results.length, sent, skipped, failed, community });
 }

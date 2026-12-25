@@ -50,6 +50,7 @@ li:last-child{border-bottom:0}
   <p id="msg" class="note" role="status">불러오는 중…</p>
   <div id="body" hidden>
     <div class="card"><h2>월간 이용자(MAU) <span class="note">(브라우저 기준 · 2026-12-17부터 집계 · 이용자 = 그 달 한 번이라도 온 사람, 검증 이용자 = 그 달 매물 검증을 한 번 이상 한 사람)</span></h2><div class="kpis" id="maukpis"></div></div>
+    <div class="card"><h2>커뮤니티 <span class="note">(<a href="/admin/reviews/">리뷰·질문 관리</a> · <a href="/admin/rooms/">방 넘겨요 관리</a>)</span></h2><div class="kpis" id="cmkpis"></div><p class="note" id="cmnote" style="margin:8px 0 0"></p></div>
     <div class="card"><h2>방문</h2><div class="kpis" id="kpis"></div></div>
     <div class="card"><h2>매물 검증 횟수</h2><div class="kpis" id="ckpis"></div></div>
     <div class="card"><h2>가입자 <span class="note" id="mnote"></span></h2><div class="kpis" id="mkpis"></div></div>
@@ -123,6 +124,11 @@ li:last-child{border-bottom:0}
   $('skpis').innerHTML = [['오늘', sh.today], ['최근 7일', sh.d7], ['최근 30일', sh.d30], ['전체', sh.all]].map(function (c) {
     return '<div class="kpi"><span>' + c[0] + '</span><b>' + fmt(c[1]) + '</b><em>회</em></div>';
   }).join('');
+  var c = s.community || {}, e = c.events30 || {};
+  $('cmkpis').innerHTML = [['공개 리뷰', c.reviews, '개'], ['게시 중인 방', c.roomsOpen, '개'], ['방 구해요 알림', c.wants, '명'], ['동네 질문', c.questions, '개'], ['신고로 확인 중', c.reported, '건']].map(function (k) {
+    return '<div class="kpi"><span>' + k[0] + '</span><b>' + fmt(k[1] || 0) + '</b><em>' + k[2] + '</em></div>';
+  }).join('');
+  $('cmnote').textContent = '최근 30일: 새 리뷰 ' + fmt(c.reviews30 || 0) + ' · 오픈채팅 클릭 ' + fmt(e.room_contact || 0) + ' · 방 글 공유 ' + fmt((e.room_share_native || 0) + (e.room_share_copy || 0) + (e.room_text_copy || 0)) + ' · 거래 완료 누적 ' + fmt(c.roomsDone || 0) + ' · 관심 지역 알림 ' + fmt(c.areas || 0) + '명 · 답변 ' + fmt(c.answers || 0) + ' · 도움돼요 ' + fmt(c.helpful || 0);
   var refs = s.topRefs || [];
   $('refs').innerHTML = refs.length ? refs.map(function (r) {
     return '<li><span>' + String(r.label).replace(/[<>&"]/g, '') + '</span><b>' + fmt(r.n) + '회</b></li>';
