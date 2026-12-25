@@ -49,7 +49,7 @@ Promise.all([loadKakao(), fetch('/data/index.json').then(function (r) { return r
   map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(37.54, 126.99), level: 8 });
   map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
   geocoder = new kakao.maps.services.Geocoder();
-  if (!LIST.length) document.getElementById('mapNote').textContent = '아직 리뷰가 모인 동네가 없어요. 첫 리뷰를 남겨 주세요. 아래에서 동네를 고르면 지도가 그 동네로 움직여요.';
+  if (!LIST.length) document.getElementById('mapNote').textContent = '아직 리뷰가 모인 동네가 없어요. 살았던 곳을 지도에서 누르거나 주소·건물 이름으로 찾으면 동네가 자동으로 골라져요. 주소는 동네를 찾는 데만 쓰고 저장하지 않아요.';
   var b = new kakao.maps.LatLngBounds(), got = 0;
   Promise.all(LIST.slice(0, 200).map(function (r) {
     return locate(r.sgg, r.dong).then(function (p) {
