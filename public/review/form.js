@@ -129,6 +129,6 @@ $('#f').addEventListener('submit', function (e) {
     .catch(function () { $('#go').disabled = false; msg('연결이 불안정해요. 잠시 뒤 다시 시도해 주세요', true); });
 });
 fetch('/api/reviews?event=1').then(function (r) { return r.json(); }).then(function (j) { var e = j.event; if (!e) return; $('#evText').textContent = e.from.slice(5).replace('-', '/') + '~' + e.to.slice(5).replace('-', '/') + ' · ' + (e.text || '기간 안에 리뷰를 쓰면 참여돼요'); $('#evBox').classList.remove('hide'); }).catch(function () {});
-window.__rvPick = function (code, dong) { var s = SGG.find(function (x) { return x.code === code; }); if (!s) return; setSgg(s, dong); save(); $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+window.__rvPick = function (code, dong, stay) { var s = SGG.find(function (x) { return x.code === code; }); if (!s) return false; if ((s.d || []).length && s.d.indexOf(dong) < 0) return false; setSgg(s, dong); save(); if (!stay) $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
 $('#again').addEventListener('click', function () { location.href = '/review/'; });
 })();

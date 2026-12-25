@@ -78,8 +78,10 @@ input:focus,select:focus{border-color:var(--brand)}
 </header>
 
 <section class="card" id="mapCard">
-  <h2><i class="ic ic-map" aria-hidden="true"></i> 리뷰가 모인 동네</h2>
-  <p class="desc" id="mapNote">숫자는 그 동네 리뷰 수예요. 누르면 요약을 보고, 그 동네로 바로 리뷰를 쓸 수 있어요. 아래에서 동네를 고르면 지도도 그 동네로 움직여요.</p>
+  <h2><i class="ic ic-map" aria-hidden="true"></i> 지도에서 동네 고르기</h2>
+  <p class="desc" id="mapNote">살았던 곳을 지도에서 대충 누르거나 주소·건물 이름으로 찾으면 동네가 자동으로 골라져요. 주소는 동네를 찾는 데만 쓰고 저장하지 않아요. 숫자는 그 동네에 모인 리뷰 수예요.</p>
+  <form id="addrForm" style="display:flex;gap:8px;margin:0 0 10px"><input id="addrQ" placeholder="주소나 건물·역 이름 (예: 봉천동 1234, 서울대입구역)" autocomplete="off" style="flex:1"><button class="btn" type="submit" style="flex:none;padding:12px 16px">찾기</button></form>
+  <p class="hint" id="addrMsg" style="margin:-4px 0 8px"></p>
   <div id="rmap" style="height:340px;border-radius:14px;overflow:hidden;background:var(--soft)"></div>
   <div id="rpop" class="hide" style="margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff"></div>
 </section>
@@ -138,7 +140,7 @@ input:focus,select:focus{border-color:var(--brand)}
   <div class="actions" style="justify-content:center"><a class="btn" id="backLink" href="/">돌아가기</a><button class="btn ghost" type="button" id="again">다른 동네도 남기기</button></div>
 </section>
 </div>
-<script src="/review/form.js?v=3" defer></script>
-<script src="/review/map.js?v=1" defer></script>
+<script src="/review/form.js?v=4" defer></script>
+<script src="/review/map.js?v=2" defer></script>
 </body>
 </html>

@@ -59,8 +59,40 @@ Promise.all([loadKakao(), fetch('/data/index.json').then(function (r) { return r
     });
   })).then(function () { if (got > 1 && !cur) map.setBounds(b, 30, 30, 30, 30); else if (got === 1 && !cur) map.setCenter(b.getSouthWest()); });
   addEventListener('resize', function () { map.relayout(); });
+  // 지도를 누르면 그 자리의 동네(법정동)를 아래 칸에 넣는다
+  kakao.maps.event.addListener(map, 'click', function (e) { pickAt(e.latLng, ''); });
   if (window.__rvLast) focus(window.__rvLast);
 }).catch(function () { box.innerHTML = '<p style="padding:16px;color:#6d635c;font-size:13px">지도를 불러오지 못했어요.</p>'; });
+
+// 좌표 → 법정동 → 아래 칸 선택
+var amsg = document.getElementById('addrMsg');
+function say(t) { if (amsg) amsg.textContent = t || ''; }
+function pickAt(ll, label) {
+  geocoder.coord2RegionCode(ll.getLng(), ll.getLat(), function (r, st) {
+    if (st !== kakao.maps.services.Status.OK) return say('그 위치의 동네를 찾지 못했어요. 조금 옮겨서 다시 눌러 보세요.');
+    var b = r.find(function (x) { return x.region_type === 'B'; }); if (!b) return say('그 위치의 동네를 찾지 못했어요.');
+    var code = b.code.slice(0, 5), cands = [b.region_3depth_name + (b.region_4depth_name ? ' ' + b.region_4depth_name : ''), b.region_3depth_name, b.region_4depth_name].filter(Boolean);
+    var ok = false, dong = '';
+    for (var i = 0; i < cands.length && !ok; i++) { dong = cands[i]; ok = window.__rvPick && window.__rvPick(code, dong, true); }
+    if (!ok) return say((label ? label + ' · ' : '') + b.address_name + ' 은(는) 아직 월세각 실거래 자료가 없는 동네라 고를 수 없어요.');
+    if (!pin) pin = new kakao.maps.Marker({ position: ll }); else pin.setPosition(ll);
+    pin.setMap(map);
+    say('📍 ' + b.address_name + ' — 아래 칸에 동네를 넣었어요. 나머지를 채워 주세요.');
+  });
+}
+var af = document.getElementById('addrForm');
+if (af) af.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var q = document.getElementById('addrQ').value.trim(); if (!q || !geocoder) return;
+  var go = function (y, x, label) { var ll = new kakao.maps.LatLng(+y, +x); map.setLevel(4); map.panTo(ll); pickAt(ll, label); };
+  geocoder.addressSearch(q, function (r, st) {
+    if (st === kakao.maps.services.Status.OK && r[0]) return go(r[0].y, r[0].x, r[0].address_name);
+    new kakao.maps.services.Places().keywordSearch(q, function (p, s2) {
+      if (s2 === kakao.maps.services.Status.OK && p[0]) return go(p[0].y, p[0].x, p[0].place_name);
+      say('찾지 못했어요. 동 이름이나 도로명 주소로 다시 찾아보세요.');
+    });
+  });
+});
 
 // 아래 칸에서 고른 동네로 지도 이동
 var pin = null;

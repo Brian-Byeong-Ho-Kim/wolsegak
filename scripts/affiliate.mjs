@@ -5,19 +5,19 @@
 
 export const AFFILIATE_ITEMS = [
   {
-    href: 'https://link.coupang.com/a/jyqk3OGv36',
-    title: '🔐 자취방 이중잠금 도어스토퍼',
-    desc: '문틈에 끼워 안쪽에서 잠그는 보조 잠금장치 — 원룸·오피스텔 필수',
+    href: 'https://link.coupang.com/a/jLm8D6Eh5g',
+    title: '🔐 휴대용 문 잠금장치',
+    desc: '문틈에 끼워 안쪽에서 한 번 더 잠그는 보조 잠금장치 — 원룸·오피스텔 필수',
   },
   {
-    href: 'https://link.coupang.com/a/jyqlRlYjsa',
+    href: 'https://link.coupang.com/a/jLm2xHAvOC',
     title: '🚿 녹물 제거 샤워기 필터',
-    desc: '오래된 배관의 녹물·불순물을 걸러 주는 샤워기 필터',
+    desc: '오래된 배관의 녹물·불순물을 걸러 주는 샤워기와 리필 필터',
   },
   {
-    href: 'https://link.coupang.com/a/jyqnjqGULY',
+    href: 'https://link.coupang.com/a/jLm4kLlKBU',
     title: '🛏️ 원룸 토퍼 매트리스',
-    desc: '기본 매트리스 위에 까는 토퍼로 바닥 냉기·허리 부담 줄이기',
+    desc: '바닥이나 기본 매트리스 위에 까는 접이식 토퍼로 냉기·허리 부담 줄이기',
   },
 ];
 
