@@ -100,7 +100,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   // ===== 질문 =====
   async function start() {
     step = 'where';
-    await bot('안녕하세요! 3가지만 물어볼게요. 답하면 같은 동네 실제 계약과 비교해 바로 판정해 드려요.');
+    await bot('안녕하세요! 몇 가지만 물어볼게요(동네·보증금·월세·크기·관리비). 답하면 같은 동네 실제 계약과 비교해 바로 판정해 드려요.');
     await askWhere();
   }
   async function askWhere() {
