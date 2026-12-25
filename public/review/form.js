@@ -100,6 +100,7 @@ Promise.all([
   var qst = q.get('stn'); if (qst && !$('#stnQ').value) { var t = ST.find(function (x) { return x.slug === qst; }); if (t) $('#stnQ').value = t.n; }
   ['dep', 'rent', 'fee'].forEach(function (k) { var v = q.get(k); if (v && /^\d+$/.test(v) && !$('#' + k).value) $('#' + k).value = v; });
   if (!ME) $('#loginBox').classList.remove('hide');
+  if (cur) save();   // 지도를 고른 동네로
 });
 
 $('#f').addEventListener('submit', function (e) {
