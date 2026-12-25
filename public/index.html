@@ -233,7 +233,7 @@ body .wrap #viewTabs button[data-view][aria-selected=true]{background:var(--ink)
 body .wrap #viewTabs button[data-view]:not([aria-selected=true]):hover{background:var(--soft);color:var(--ink)}
 body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{grid-row:2;padding:8px 4px;font-size:13.5px;font-weight:600;color:var(--sub);background:var(--soft);border:0;border-radius:9px;min-height:0}
 body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:#ffe2d1;color:var(--ink)}
-body .wrap #viewTabs .guide-tab.hot{background:#fff;color:var(--brand-ink,#c2410c);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--brand,#ff6b3d);position:relative}
+body .wrap #viewTabs .guide-tab.hot{grid-row:3;grid-column:span 2;padding:10px 4px;font-size:14px;background:#fff;color:var(--brand-ink,#c2410c);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--brand,#ff6b3d);position:relative}
 body .wrap #viewTabs .guide-tab.hot:hover{background:var(--brand,#ff6b3d);color:#fff}
 #viewTabs .guide-tab.hot .newb{position:absolute;top:-7px;right:-4px;background:var(--brand,#ff6b3d);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.03em;line-height:1;padding:3px 5px;border-radius:999px;box-shadow:0 0 0 2px #fff}
 @media (max-width:520px){body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
@@ -307,6 +307,7 @@ body .wrap #viewTabs .guide-tab.hot:hover{background:var(--brand,#ff6b3d);color:
     <a class="guide-tab" href="/youth/"><i class="ic ic-building" aria-hidden="true"></i> 청년 주거</a>
     <a class="guide-tab" href="/youth/support/"><i class="ic ic-bulb" aria-hidden="true"></i> 청년 지원</a>
     <a class="guide-tab hot" href="/rooms/"><i class="ic ic-key" aria-hidden="true"></i> 방 넘겨요<span class="newb">NEW</span></a>
+    <a class="guide-tab hot" href="/review/?from=tab"><i class="ic ic-thumb" aria-hidden="true"></i> 동네 리뷰<span class="newb">NEW</span></a>
     <a class="guide-tab" href="/guide/lease/">계약 가이드</a>
   </div>
   <a class="myTip" id="myTip" href="/me/" hidden></a>
