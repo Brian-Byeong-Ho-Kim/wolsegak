@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>월세각 관리자 · 방 넘겨요</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#fff8f3;--card:#fff;--ink:#1f1a17;--sub:#6d635c;--line:#efe3da;--soft:#fff1e8;--brand:#ff6b3d;--bad:#dc2626;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:24px}
+.note{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-width:240px;flex:1}
+button,a.btn{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:var(--soft);color:var(--ink)}
+button.del{background:transparent;color:var(--bad);border:1px solid #fecaca;padding:5px 9px;font-size:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--sub);font-weight:600}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 8px;font-size:11px;margin-right:4px}
+.tag.kakao{background:#fee500}
+.msg{padding:16px;border-radius:12px;background:var(--soft);line-height:1.7}
+.tabs{display:flex;gap:6px;margin:8px 0 12px}.tabs button{background:var(--soft);color:var(--ink)}.tabs button.on{background:var(--ink);color:#fff}
+.rv{border-top:1px solid var(--line);padding:12px 0}.rv .h{font-size:13px;color:var(--sub)}.rv .h b{color:var(--ink)}.rv p{margin:6px 0;font-size:14.5px}.rv .acts{display:flex;gap:6px;flex-wrap:wrap}
+.rep{color:var(--bad);font-size:12.5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔑 방 넘겨요 게시판 관리</h1>
+  <p class="note">글은 올리면 바로 공개되고 30일 뒤 목록에서 내려가요. 신고가 3건 모이면 「신고로 확인 중」으로 숨겨져 여기에 올라와요. <a href="/admin/reviews/">동네 리뷰</a> · <a href="/admin/">회원 관리</a> · <a href="/stats/">방문 통계</a> · <a href="/">월세각</a></p>
+  <div id="gate" class="card" style="display:none"></div>
+  <div id="app" class="card" style="display:none">
+    <div class="tabs" id="tabs"><button data-s="reported" class="on">신고로 확인 중</button><button data-s="open">공개</button><button data-s="done">거래 완료</button><button data-s="hidden">숨김</button></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var kdt = function (iso) { if (!iso) return '-'; return new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+var here = encodeURIComponent(location.pathname), status = 'reported', SG = {};
+function gate(html) { var g = $('gate'); g.innerHTML = '<div class="msg">' + html + '</div>'; g.style.display = ''; $('app').style.display = 'none'; }
+fetch('/data/index.json').then(function (r) { return r.json(); }).then(function (x) { x.sgg.forEach(function (s) { SG[s.code] = s.name.split(' ').slice(1).join(' ') || s.name; }); load(); });
+async function load() {
+  var r = await fetch('/api/rooms/admin?status=' + status, { credentials: 'same-origin' });
+  var j = await r.json().catch(function () { return {}; });
+  if (!r.ok) {
+    if (j.code === 'login') return gate('관리자 계정으로 로그인해야 볼 수 있어요.<br><br><a class="btn" href="/api/auth/kakao?next=' + here + '">카카오로 로그인</a> &nbsp; <a class="btn" style="background:#fff;color:#1f1a17;border:1px solid #efe3da" href="/?login=1&next=%2Fadmin%2Frooms%2F">이메일로 로그인</a>');
+    if (j.code === 'forbidden') return gate('지금 로그인한 계정(' + esc(j.you || '이메일 없음') + ')은 관리자로 등록돼 있지 않아요.<br>Cloudflare Pages → 월세각 → 설정 → 환경 변수 <b>ADMIN_EMAILS</b>에 대표님 이메일을 넣고, 그 이메일로 로그인해 주세요. 카카오 계정에 이메일 제공 동의를 안 했다면 이메일 로그인을 써 주세요.');
+    if (j.code === 'no_admin') return gate('관리자 이메일이 아직 설정되지 않았어요.<br>Cloudflare Pages → 월세각 → 설정 → 환경 변수에 <b>ADMIN_EMAILS</b> = 대표님 이메일 을 추가한 뒤 다시 배포해 주세요.');
+    return gate(esc(j.error || '불러오지 못했어요'));
+  }
+  $('gate').style.display = 'none'; $('app').style.display = '';
+  var c = j.counts || {};
+  [].forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.dataset.s === status); b.textContent = { reported: '신고로 확인 중', open: '공개', done: '거래 완료', hidden: '숨김' }[b.dataset.s] + ' ' + (c[b.dataset.s] || 0); });
+  $('list').innerHTML = (j.list || []).map(function (r) {
+    var price = r.rent > 0 ? '보증금 ' + r.dep + ' / 월세 ' + r.rent + '만원' : '전세 ' + r.dep + '만원';
+    return '<div class="rv"><div class="h"><b><a href="/rooms/view/?id=' + r.id + '" target="_blank">' + esc(r.title) + '</a></b> · ' + (r.kind === 'short' ? '단기 양도' : '계약 승계') + ' · ' + esc(SG[r.sgg] || r.sgg) + ' ' + esc(r.dong) + ' · ' + price + ' · 사진 ' + r.photos + ' · 조회 ' + r.views + ' · ' + kdt(r.created) + (r.expires < j.now ? ' · 기간 지남' : '') + ' · 작성자 ' + esc(r.nickname || '-') + ' (' + esc(r.email || '이메일 없음') + ')</div>'
+      + (r.body ? '<p style="white-space:pre-wrap">' + esc(r.body) + '</p>' : '') + '<p class="note">연락: ' + esc(r.contact) + '</p>'
+      + (r.reports ? '<p class="rep">신고 ' + r.reports + '건' + (r.report_reasons ? ': ' + esc(r.report_reasons) : '') + '</p>' : '')
+      + '<div class="acts">' + (r.status !== 'open' ? '<button data-a="ok" data-id="' + r.id + '">공개</button>' : '') + (r.status !== 'hidden' ? '<button class="ghost" data-a="hide" data-id="' + r.id + '">숨기기</button>' : '') + '<button class="del" data-a="delete" data-id="' + r.id + '">삭제</button></div></div>';
+  }).join('') || '<p class="note">해당하는 글이 없어요.</p>';
+}
+$('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; status = b.dataset.s; load(); });
+$('list').addEventListener('click', async function (e) {
+  var b = e.target.closest('button[data-a]'); if (!b) return;
+  if (b.dataset.a === 'delete' && !confirm('이 글을 사진까지 완전히 지울까요? 되돌릴 수 없어요.')) return;
+  b.disabled = true;
+  var r = await fetch('/api/rooms/admin', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: +b.dataset.id, action: b.dataset.a }) });
+  if (!r.ok) { alert('처리하지 못했어요'); b.disabled = false; return; }
+  load();
+});
+</script>
+</body>
+</html>

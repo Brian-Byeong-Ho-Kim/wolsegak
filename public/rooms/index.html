@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방 넘겨요 · 자취방 양도·계약 승계 게시판 | 월세각</title>
+<meta name="description" content="계약 기간이 남은 자취방을 넘기거나, 방학·교환학생 기간에 단기 양도할 방을 찾는 개인 직거래 게시판. 올라온 방마다 동네 실거래 시세와 비교해 보여 드려요.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/ds.css?v=2"><link rel="stylesheet" href="/rooms/rooms.css?v=4142b835">
+<script src="/visit.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="/" aria-label="홈으로"><svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div><h1>방 넘겨요</h1><p>자취방 계약 승계·단기 양도 직거래</p></div>
+  <a class="back" href="/rooms/">☰ 목록</a>
+</header>
+<section class="card safe" id="safeTop"><h2>⚠️ 직거래 전에 꼭 지켜 주세요</h2><ul>
+<li><b>계약은 반드시 집주인(임대인)과 직접</b> 하세요. 글쓴이에게 보증금·계약금·가계약금을 먼저 보내지 마세요.</li>
+<li>방을 직접 보고, <b>등기부등본</b>(인터넷등기소)으로 소유자와 집주인 신분증 이름이 같은지 확인하세요.</li>
+<li>단기 양도(전대)는 <b>집주인 동의</b>가 없으면 계약이 해지될 수 있어요. 동의서를 받아 두세요.</li>
+<li>월세각은 글만 올리는 곳이고 거래·중개에 관여하지 않아요. 수상한 글은 「신고」해 주세요.</li>
+</ul></section>
+<section class="card" data-page="list">
+  <div class="row" style="align-items:flex-end">
+    <div><label class="f" for="sggQ" style="margin-top:0">지역 (서울·인천·경기)</label><input id="sggQ" list="sggList" placeholder="시·군·구 (비우면 전체)" autocomplete="off"><datalist id="sggList"></datalist></div>
+    <a class="btn" href="/rooms/new/" id="writeBtn" style="flex:0 0 auto">✍️ 방 올리기</a>
+  </div>
+  <div class="tabs2 chips" id="kindTabs"><button class="chip" data-k="" aria-pressed="true">전체</button><button class="chip" data-k="succ" aria-pressed="false">계약 승계</button><button class="chip" data-k="short" aria-pressed="false">단기 양도</button></div>
+  <p class="hint" id="univNote"></p>
+  <div id="list"><p class="empty">불러오는 중…</p></div>
+  <button class="btn ghost hide" id="more" type="button" style="width:100%;margin-top:10px">더 보기</button>
+</section>
+<section class="card"><h2>이런 방을 올려요</h2><p class="desc" style="margin:4px 0 0"><b>계약 승계</b>: 계약 기간이 남았는데 먼저 나가야 할 때, 새 세입자가 집주인과 새로 계약해요. <b>단기 양도</b>: 방학·교환학생·인턴 기간처럼 잠깐 비는 방을, 집주인 동의를 받고 빌려줘요. 개인만 올릴 수 있고 중개업소 글은 올릴 수 없어요. 글은 30일 뒤 목록에서 자동으로 내려가요.</p></section>
+</div>
+<script src="/rooms/rooms.js?v=e33d84b9" defer></script>
+</body>
+</html>

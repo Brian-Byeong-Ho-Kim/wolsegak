@@ -8,6 +8,8 @@
 //   DELETE /api/reviews?id=                     → 내 리뷰 지우기
 // 받지 않는 것: 건물 주소·동호수·연락처. 화면에는 작성자 대신 「○○동 거주」만 보인다.
 import { json, db, currentUser, sameOrigin, sha256 } from '../../lib/auth.js';
+import { blocked } from '../../lib/filter.js';
+export { blocked };
 
 export const MIN_PUBLIC = 3;
 export const TAGS = ['역 가까움', '버스 편함', '학교 가까움', '편의점·마트 가까움', '밤길 밝음', '조용함', '언덕 있음', '채광 좋음', '수압 좋음', '방음 약함', '곰팡이·결로', '벌레', '주차 어려움', '외풍·추움', '집주인 친절', '수리 늦음'];
@@ -30,17 +32,6 @@ async function stations(env, request) {
   return STN;
 }
 
-// 연락처·동호수·광고를 막는다 (걸리면 무엇이 문제인지 알려 주고 저장하지 않음)
-export function blocked(s) {
-  const t = String(s || '');
-  if (/0\s*1\s*[016789][\s.\-]*\d{3,4}[\s.\-]*\d{4}/.test(t.replace(/[oO]/g, '0'))) return '전화번호는 적을 수 없어요';
-  if (/\d+\s*동\s*\d+\s*호|\d{3,4}\s*호(?!선)/.test(t)) return '동·호수는 적을 수 없어요';
-  if (/https?:\/\/|www\.|\.com\b|\.kr\b|@[A-Za-z0-9]/.test(t)) return '링크·이메일은 적을 수 없어요';
-  if (/카톡|카카오톡|오픈채팅|텔레그램|문의\s*주|연락\s*주/.test(t)) return '연락처·문의 안내는 적을 수 없어요';
-  if (/공인중개|중개사무소|부동산\s*(추천|소개)|[가-힣A-Za-z0-9]{2,}부동산/.test(t.replace(/(근처|주변|동네|앞)부동산/g, ''))) return '중개업소 이름·추천은 적을 수 없어요';
-  if (/\d+(-\d+)?\s*번지|[가-힣]+(로|길)\s*\d+(-\d+)?(?![\d분mM개층번년월일시초%만원])/.test(t)) return '건물 주소는 적을 수 없어요';
-  return '';
-}
 const clip = (s, n) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const int = (v, lo, hi) => { const n = Math.round(+v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
 const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), i = (s.length - 1) / 2; return (s[Math.floor(i)] + s[Math.ceil(i)]) / 2; };

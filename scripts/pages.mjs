@@ -3,6 +3,7 @@
 // 사용: node scripts/pages.mjs   (build.mjs 다음에 실행)
 import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { naverCenter } from './naver-center.mjs';
@@ -250,7 +251,7 @@ ${areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidde
 ${s.dongs.length >= 2 ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}
 ${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true"></i> 전세는? <small>· 전용 33㎡ 이하, 아파트 제외</small></h2><p>중간 전세 보증금 <b>${won(s.jm)}</b> (${s.jn.toLocaleString()}건). 전세는 가격보다 <b>안전한지</b>가 더 중요해요. 등기부등본·전세보증보험 가입 가능 여부를 꼭 확인하세요.</p></section>` : ''}
 ${vids.length ? `<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 영상으로 보기 <small>· 월세각 유튜브</small></h2><ul class="vids">${vids.map(v => `<li><a href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a> <small>${v.date.slice(0, 10).replace(/-/g, '.')}</small></li>`).join('')}</ul></section>` : ''}
-${reviewSection({ sgg: u.sgg, place: place + ' 리뷰' })}
+${reviewSection({ sgg: u.sgg, place: place + ' 리뷰', univ: u.name })}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ` : `
 <section class="card"><p>${esc(place)}는 최근 12개월 원룸형 월세 신고가 ${s.n}건으로 적어서 요약 통계를 내지 않았어요. 전체 전월세 거래는 ${s.total.toLocaleString()}건 있어요. 아래에서 집 종류·크기를 넓혀 직접 비교해 보세요.</p></section>
@@ -332,7 +333,16 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
-const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
+const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
+{ // 「방 넘겨요」 게시판 페이지의 CSS·JS 주소에 내용 해시를 붙인다 (고친 파일을 브라우저가 바로 받게)
+  const { createHash: ch } = await import('node:crypto');
+  const h = f => ch('md5').update(readFileSync(new URL('public/rooms/' + f, root))).digest('hex').slice(0, 8);
+  const cv = h('rooms.css'), jv = h('rooms.js');
+  for (const f of ['rooms/index.html', 'rooms/new/index.html', 'rooms/view/index.html']) {
+    const fp = new URL('public/' + f, root), s = readFileSync(fp, 'utf8');
+    writeFileSync(fp, s.replace(/rooms\.css\?v=[\w_]+/, 'rooms.css?v=' + cv).replace(/rooms\.js\?v=[\w_]+/, 'rooms.js?v=' + jv));
+  }
+}
 { const { buildStationPages } = await import('./station-pages.mjs'); urls.push(...await buildStationPages(index, slugOf)); }
 { const { buildDongPages } = await import('./dong-pages.mjs'); urls.push(...await buildDongPages(index, slugOf)); }
 await writeFile(new URL('sitemap.xml', pub), `<?xml version="1.0" encoding="UTF-8"?>

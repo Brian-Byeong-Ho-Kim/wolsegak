@@ -144,6 +144,19 @@ input:focus,select:focus{border-color:var(--brand)}
     <ul class="list" id="notices"></ul>
   </section>
 
+  <section class="card hide" id="myRooms">
+    <h2><i class="ic ic-key" aria-hidden="true"></i> 내가 올린 방 (방 넘겨요)</h2>
+    <p class="desc">글을 누르면 거래 완료·30일 연장·삭제를 할 수 있어요.</p>
+    <ul class="list" id="roomList"></ul>
+  </section>
+  <script>
+  fetch('/api/rooms?mine=1',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():{list:[]}}).then(function(j){
+    var l=j.list||[];if(!l.length)return;var S={open:'게시 중',done:'거래 완료',reported:'신고로 확인 중',hidden:'숨김'};
+    var e=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    document.getElementById('roomList').innerHTML=l.map(function(r){return '<li><span class="t"><b><a href="/rooms/view/?id='+r.id+'">'+e(r.title)+'</a></b><small>'+e(r.dong)+' · '+(r.status==='open'&&r.expires<j.now?'기간 지남':(S[r.status]||r.status))+' · 조회 '+(r.views||0)+'</small></span></li>'}).join('');
+    document.getElementById('myRooms').classList.remove('hide');
+  }).catch(function(){});
+  </script>
   <section class="card" id="myReviews">
     <h2><i class="ic ic-thumb" aria-hidden="true"></i> 내가 쓴 동네 리뷰</h2>
     <p class="desc">살아 본 동네의 실제 월세·관리비와 장단점이에요. 한 동네에 리뷰가 3개 이상 모이면 그 동네 페이지에 보여요.</p>
