@@ -49,7 +49,7 @@
   const sheet = document.createElement('div');
   sheet.id = 'askSheet'; sheet.hidden = true;
   sheet.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-  <header><i class="ic ic-search" aria-hidden="true" style="color:var(--brand)"></i><b id="askTitle">질문에 답하며 비교하기<small>대화하듯 답하면 30초 만에 적정가를 알려 드려요</small></b><button type="button" id="askClose" aria-label="닫기">✕</button></header>
+  <header><i class="ic ic-search" aria-hidden="true" style="color:var(--brand)"></i><b id="askTitle">질문에 답하며 비교하기<small>아래 질문에 답하거나 버튼만 누르면 바로 판정돼요 · 30초. 지도는 동네 시세를 둘러볼 때 쓰세요</small></b><button type="button" id="askClose" aria-label="닫기">✕</button></header>
   <div id="askLog" aria-live="polite"></div>
   <div id="askChips"></div>
   <form id="askForm" autocomplete="off"><input id="askIn" enterkeyhint="send"><button type="submit">보내기</button></form></div>`;
@@ -102,9 +102,10 @@
     if (!filled('dep')) return askDep();
     if (state.mode === 'wolse' && !filled('rent')) return askRent();
     if (!asked.size) return askSize();
+    if (state.mode === 'wolse' && !asked.fee) return askFee();
     return finish();
   }
-  let asked = { size: false }, needWhere = false;
+  let asked = { size: false, fee: false }, needWhere = false;
 
   async function askLink() {
     step = 'link';
@@ -189,6 +190,14 @@
     ]);
     ask('평이나 ㎡로 적어도 돼요 (예: 6평)');
   }
+  async function askFee() {
+    step = 'fee'; asked.fee = true;
+    if (filled('ckFee')) return next();
+    await bot('관리비는 얼마예요? (만원) 실거래에는 관리비가 없어서 판정은 월세로 하고, 월세+관리비 실제 부담을 따로 알려 드려요.');
+    chips([...['0', '5', '7', '10', '15'].map(x => ({ label: x === '0' ? '없음' : x, run: () => setFee(x) })), { label: '몰라요', alt: true, run: () => setFee('') }]);
+    ask('예: 7', 'numeric');
+  }
+  function setFee(v) { document.getElementById('ckFee').value = v === '' ? '' : String(money(v) >= 0 ? money(v) : ''); next(); }
   function setSize(v) { document.getElementById('myArea').value = v; try { areaHint(); } catch (e) {} next(); }
 
   async function finish() {
@@ -226,7 +235,7 @@
     document.getElementById('ckPaste').value = '';
     if (state.mode !== 'wolse') document.querySelector('[data-mode=wolse]').click();
     if (all) { state.univ = null; document.getElementById('uq').value = ''; setPlaces([], []); }
-    asked = { size: false };
+    asked = { size: false, fee: false };
     say(all ? '처음부터 다시 물어볼게요.' : '다른 방도 볼게요. 동네는 그대로 두고 금액만 다시 물어볼게요.', 'bot');
     askLink();
   }
@@ -252,6 +261,7 @@
     if (step === 'dep') return setDep(money(t));
     if (step === 'rent') return setRent(money(t));
     if (step === 'size') { const v = /\d/.test(t) ? t : ''; return setSize(v); }
+    if (step === 'fee') return setFee(/\d/.test(t) ? t : '');
   });
 
   function open() {
@@ -269,7 +279,7 @@
   // 링크·캡처에서 일부만 읽었을 때: 빠진 것만 묻는다 (입력값은 지우지 않음)
   function resume() {
     if (typeof INDEX === 'undefined' || !INDEX || !INDEX.univ || !INDEX.univ.length) { setTimeout(resume, 200); return; }
-    gen++; log.innerHTML = ''; chipsEl.innerHTML = ''; asked = { size: filled('myArea') };
+    gen++; log.innerHTML = ''; chipsEl.innerHTML = ''; asked = { size: filled('myArea'), fee: filled('ckFee') };
     needWhere = !(window.wsgLastRead && window.wsgLastRead.loc);
     sheet.hidden = false; if (!inline) document.body.style.overflow = 'hidden'; else home.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const got = (document.getElementById('ckParsed').innerText || '').replace(/은 아래에 직접 넣어 주세요\.?/, '').trim();

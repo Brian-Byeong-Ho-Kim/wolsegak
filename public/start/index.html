@@ -201,11 +201,22 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
     ask('평이나 ㎡로 적어도 돼요 (예: 6평)');
   }
   async function setSize(v) {
-    A.a = v; step = 'done'; chipsEl.innerHTML = '';
+    A.a = v;
+    if (A.m !== 'jeonse') return askFee();
+    go();
+  }
+  async function askFee() {
+    step = 'fee';
+    await bot('관리비는 얼마예요? (만원) 실거래에는 관리비가 없어서 판정은 월세로 하고, 월세+관리비 실제 부담을 따로 알려 드려요.');
+    chips([['없음', 0], ['5', 5], ['7', 7], ['10', 10], ['15', 15]].map(function (x) { return { label: x[0], run: function () { A.fee = x[1]; go(); } }; }).concat([{ label: '몰라요', alt: true, run: function () { A.fee = null; go(); } }]));
+    ask('예: 7', 'numeric');
+  }
+  async function go() {
+    step = 'done'; chipsEl.innerHTML = '';
     var t = say('실거래와 비교하러 갈게요…', 'bot'); t.classList.add('typing');
     var p = new URLSearchParams();
     p.set('from', 'start'); if (A.u) p.set('u', A.u); p.set('s', A.s); if (A.d) p.set('d', A.d);
-    p.set('m', A.m); p.set('dep', A.dep); if (A.m !== 'jeonse') p.set('rent', A.rent); if (A.a > 0) p.set('a', A.a);
+    p.set('m', A.m); p.set('dep', A.dep); if (A.m !== 'jeonse') p.set('rent', A.rent); if (A.a > 0) p.set('a', A.a); if (A.fee != null && A.fee >= 0) p.set('fee', A.fee);
     await wait(500);
     location.href = '/?' + p.toString();
   }
@@ -217,6 +228,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
     if (step === 'where') return where(t);
     if (step === 'dep') return setDep(money(t));
     if (step === 'rent') return setRent(money(t));
+    if (step === 'fee') { var fv = money(t); A.fee = fv >= 0 ? fv : null; return go(); }
     if (step === 'size') return setSize(/\d/.test(t) ? area(t) : 0);
   });
 
