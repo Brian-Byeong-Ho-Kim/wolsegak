@@ -144,6 +144,25 @@ input:focus,select:focus{border-color:var(--brand)}
     <ul class="list" id="notices"></ul>
   </section>
 
+  <section class="card" id="myReviews">
+    <h2><i class="ic ic-thumb" aria-hidden="true"></i> 내가 쓴 동네 리뷰</h2>
+    <p class="desc">살아 본 동네의 실제 월세·관리비와 장단점이에요. 한 동네에 리뷰가 3개 이상 모이면 그 동네 페이지에 보여요.</p>
+    <ul class="list" id="rvList"><li><span class="t"><small>불러오는 중…</small></span></li></ul>
+    <div class="actions"><a class="btn" href="/review/?back=/me/" style="text-decoration:none">✍️ 동네 리뷰 남기기</a></div>
+  </section>
+  <script>
+  (function(){
+    var ul=document.getElementById('rvList'),ST={ok:'공개',pending:'신고로 확인 중',hidden:'숨김'};
+    function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    function load(){fetch('/api/reviews?mine=1',{credentials:'same-origin'}).then(function(r){if(r.status===401)throw 0;return r.json()}).then(function(j){
+      var l=j.list||[];
+      ul.innerHTML=l.length?l.map(function(r){return '<li><span class="t"><b>'+esc(r.dong)+' · '+esc(r.year)+'년 계약</b><small>'+(r.rent>0?'보증금 '+r.dep+' / 월세 '+r.rent+'만원':'전세 '+r.dep+'만원')+(r.fee!=null?' + 관리비 '+r.fee+'만원':'')+' · '+(ST[r.status]||r.status)+(r.good?' · 👍 '+esc(r.good):'')+'</small></span><button class="btn ghost" type="button" data-del="'+r.id+'" style="padding:8px 12px;font-size:14px">지우기</button></li>'}).join(''):'<li><span class="t"><small>아직 쓴 리뷰가 없어요.</small></span></li>';
+    }).catch(function(){document.getElementById('myReviews').classList.add('hide')})}
+    ul.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b||!confirm('이 리뷰를 지울까요? 되돌릴 수 없어요.'))return;fetch('/api/reviews?id='+b.dataset.del,{method:'DELETE',credentials:'same-origin'}).then(load)});
+    load();
+  })();
+  </script>
+
   <section class="card">
     <h2><i class="ic ic-list" aria-hidden="true"></i> 비교한 방</h2>
     <p class="desc">「다른 방 비교」에 담아 둔 방이에요.</p>

@@ -468,6 +468,7 @@ body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .w
       <button type="button" id="copyBtn"><i class="ic ic-link" aria-hidden="true"></i> 링크 복사</button>
       <button type="button" id="againBtn"><i class="ic ic-plus" aria-hidden="true"></i> 다른 방 비교</button>
     </div>
+    <a class="rvAsk" id="rvAsk" href="/review/?from=result" style="display:block;margin:10px 2px 0;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;background:#fff;text-decoration:none;color:var(--ink);font-size:14px"><b>🏠 지금 사는 집이 있나요?</b> 실제 월세·관리비와 장단점을 30초 리뷰로 남겨 주세요. 다음에 이 동네를 보는 사람에게 큰 도움이 돼요. <u style="color:var(--brand-ink)">리뷰 남기기 →</u></a>
     <!-- 제휴: 쿠팡 파트너스(AF4024726) 단축 링크. 인터넷·이사 CPA는 발급 후 추가 -->
     <section class="card" id="moveChecklistCard" aria-label="계약·이사 준비 제휴 추천">
       <div class="aff-head">
@@ -1151,6 +1152,7 @@ async function run() {
   const meter = n >= 8 ? `<div class="vmeter" aria-label="비슷한 집 중 내 방 위치 ${p}%"><div class="track"><span class="me" style="left:${Math.min(98, Math.max(2, pct * 100))}%"></span></div><div class="ticks"><span>싼 편</span><span>적정</span><span>비싼 편</span></div></div>` : '';
   const src = `국토교통부 전월세 실거래 중 ${banded ? '보증금이 비슷한 ' : ''}${wolse ? '월세' : '전세'} ${n.toLocaleString()}건과 비교 (신규 계약${onlyNew ? '만' : '·갱신 포함'})${INDEX && INDEX.from ? ` · 계약 ${INDEX.from.slice(0, 4)}.${INDEX.from.slice(4)}~${INDEX.to.slice(0, 4)}.${INDEX.to.slice(4)}` : ''}`;
   V.innerHTML = `<div class="lab">${state.univ ? state.univ.name + ' 근처 · ' : ''}${where}${spec ? ' · ' + spec : ''} · ${wolse ? `보증금 ${won(dep)} / 월세 ${fmt(rent)}만원` : `전세 ${won(dep)}`}${fee > 0 ? ` + 관리비 ${fmt(fee)}만원` : ''}</div><span class="vbadge"><i class="ic ic-${badge[0]}" aria-hidden="true"></i>${badge[1]}</span><div class="big">${big}</div><div class="desc">${desc}</div>${meter}<div class="vsrc">${src}</div>`;
+  try { const ra = $('#rvAsk'), rp = new URLSearchParams({ from: 'result', back: '/' }); if (state.places && state.places.length === 1) { rp.set('sgg', state.places[0]); if (state.dongs && state.dongs.size === 1) rp.set('dong', [...state.dongs][0]); } if (ra) ra.href = '/review/?' + rp.toString(); } catch (e) {}
   $('#shareBtn').classList.toggle('hide', !last.share); $('#copyBtn').classList.toggle('hide', !last.share);
   $('#actions').style.gridTemplateColumns = last.share ? '' : '1fr';
   // 관리비·층 메모

@@ -3,6 +3,7 @@
 // - 역별 페이지에는 시군구 전체 원룸형 중앙값(우리 실거래 자료)만 미리 넣고,
 //   거리별 집계는 화면을 열 때 계산한다(카카오 결과는 저장하지 않음).
 // - 저장이 허용된 공공 좌표 파일로 만든 public/data/geo/*.json 이 있으면 화면에서 그걸 먼저 쓴다(브이월드 지오코더 결과는 저장 금지라 쓰지 않음).
+import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { affiliateSection } from './affiliate.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
@@ -165,7 +166,7 @@ export async function buildStationPages(index, slugOf) {
     let agg = null; try { agg = JSON.parse(await readFile(new URL(`data/sagg/${s.slug}.json`, pub), 'utf8')); } catch (e) {}
     const ac = agg && agg.r['one.all'];
     const aggHtml = ac && ac.some(c => c[0] >= 5) ? `<p class="kpi">역 중심 직선거리별 빌라·오피스텔 원룸형 월세 계약 중앙값: ${['300m 안', '300~650m', '650m~1km'].map((l, i) => `${l} <b>${ac[i][0] >= 5 ? ac[i][1] + '만원' : '거래 적음'}</b>(${ac[i][0]}건)`).join(' · ')}<small>(아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${esc(agg.period)}, 관리비 제외, 건물 위치: 행정안전부 주소정보)</small></p>` : '';
-    const intro = `<section class="card seo"><p><b>${esc(s.n)}</b>${lines ? ` (${esc(lines)})` : ''}은 ${esc(s.region)}에 있어요. 아래에서 역 중심 직선거리 <b>300m 안·300~650m·650m~1km</b> 구간별로 원룸형·투룸형 월세와 소형 전세 계약 중앙값을 비교할 수 있어요.</p>${aggHtml}${m ? `<p class="kpi">${esc(gshort)} 전체 원룸형 월세 중앙값 <b>${m}만원</b> <small>(단독·다가구 포함, 아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${per}, ${one.length.toLocaleString()}건, 관리비 제외)</small></p>` : ''}</section>${faq.length ? `<section class="card seo"><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:15px;margin:14px 0 4px">${esc(q)}</h3><p style="margin:0">${esc(a)}</p>`).join('')}</section>` : ''}`;
+    const intro = `<section class="card seo"><p><b>${esc(s.n)}</b>${lines ? ` (${esc(lines)})` : ''}은 ${esc(s.region)}에 있어요. 아래에서 역 중심 직선거리 <b>300m 안·300~650m·650m~1km</b> 구간별로 원룸형·투룸형 월세와 소형 전세 계약 중앙값을 비교할 수 있어요.</p>${aggHtml}${m ? `<p class="kpi">${esc(gshort)} 전체 원룸형 월세 중앙값 <b>${m}만원</b> <small>(단독·다가구 포함, 아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${per}, ${one.length.toLocaleString()}건, 관리비 제외)</small></p>` : ''}</section>${reviewSection({ sgg: s.sgg, stn: s.slug, place: s.n + '·' + gshort + ' 리뷰' })}${faq.length ? `<section class="card seo"><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:15px;margin:14px 0 4px">${esc(q)}</h3><p style="margin:0">${esc(a)}</p>`).join('')}</section>` : ''}`;
     const extra = `${affiliateSection()}<section class="card links"><p style="margin:0 0 10px"><a href="/station/#lines">🚇 노선도에서 다른 역 고르기 →</a></p>${near.length ? `<h2>가까운 역</h2><p class="chips">${near.map(x => `<a href="/station/${encodeURIComponent(x.o.slug)}/">${esc(x.o.n)} <small>${(x.d / 1000).toFixed(1)}km</small></a>`).join('')}</p>` : ''}${univs.length ? `<h2>${esc(gshort)} 학교별 시세</h2><p class="chips">${univs.map(u => `<a href="/u/${encodeURIComponent(slugOf ? slugOf(u) : u.name)}/">${esc(u.name)}</a>`).join('')}</p>` : ''}</section>`;
     const preset = { n: s.n, slug: s.slug, lat: s.lat, lng: s.lng, lines: s.lines, sgg: s.sgg, region: s.region };
     await mkdir(new URL(`station/${s.slug}/`, pub), { recursive: true });

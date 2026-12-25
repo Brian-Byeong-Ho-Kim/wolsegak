@@ -2,6 +2,7 @@
 // 범위: 서울, 원룸형(아파트 제외·전용 23㎡ 이하·보증금 2천만원 이하·월세 있는 신규 계약·최근 12개월) 거래 30건 이상 동.
 // 사용: node scripts/dong-pages.mjs  (동네 페이지 생성 + sitemap.xml에 동네 주소 추가)
 // pages.mjs에서도 buildDongPages()를 불러 sitemap에 합친다(station-pages 패턴).
+import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -125,6 +126,7 @@ ${extra}
 <a class="cta" href="/"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(p.dong)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
 ${p.areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· ${esc(p.dong)}, 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${p.areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
+${reviewSection({ sgg: p.code, dong: p.dong, place: p.gu + ' ' + p.dong })}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ${affiliateSection()}
 ${others.length ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> ${esc(p.gu)} 다른 동네</h2><div class="links">${others.map(x => `<a href="${x.path}">${esc(x.dong)} <small>${fmt(x.m)}만</small></a>`).join('')}</div></section>` : ''}

@@ -1,6 +1,7 @@
 // 학교별 월세 시세 페이지(public/u/…)와 sitemap.xml을 만든다. API를 호출하지 않는다.
 // 이미 받아 둔 public/data/index.json, public/data/sgg/*.json 만 읽는다.
 // 사용: node scripts/pages.mjs   (build.mjs 다음에 실행)
+import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -249,6 +250,7 @@ ${areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidde
 ${s.dongs.length >= 2 ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}
 ${s.jn >= 10 ? `<section class="card"><h2><i class="ic ic-key" aria-hidden="true"></i> 전세는? <small>· 전용 33㎡ 이하, 아파트 제외</small></h2><p>중간 전세 보증금 <b>${won(s.jm)}</b> (${s.jn.toLocaleString()}건). 전세는 가격보다 <b>안전한지</b>가 더 중요해요. 등기부등본·전세보증보험 가입 가능 여부를 꼭 확인하세요.</p></section>` : ''}
 ${vids.length ? `<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 영상으로 보기 <small>· 월세각 유튜브</small></h2><ul class="vids">${vids.map(v => `<li><a href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a> <small>${v.date.slice(0, 10).replace(/-/g, '.')}</small></li>`).join('')}</ul></section>` : ''}
+${reviewSection({ sgg: u.sgg, place: place + ' 리뷰' })}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ` : `
 <section class="card"><p>${esc(place)}는 최근 12개월 원룸형 월세 신고가 ${s.n}건으로 적어서 요약 통계를 내지 않았어요. 전체 전월세 거래는 ${s.total.toLocaleString()}건 있어요. 아래에서 집 종류·크기를 넓혀 직접 비교해 보세요.</p></section>
