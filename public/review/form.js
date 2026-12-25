@@ -66,7 +66,7 @@ function collect() {
     tags: $$('#tags [aria-pressed=true]').map(function (b) { return b.dataset.v; }), good: $('#good').value.trim(), bad: $('#bad').value.trim(),
   };
 }
-function save() { try { localStorage.setItem(DRAFT, JSON.stringify(collect())); } catch (e) {} }
+function save() { try { window.dispatchEvent(new CustomEvent('rv-place', { detail: { sgg: cur ? cur.code : '', name: cur ? cur.name : '', dong: $('#dong').value } })); } catch (e) {} try { localStorage.setItem(DRAFT, JSON.stringify(collect())); } catch (e) {} }
 function restore(o) {
   if (!o) return;
   if (o.sgg) { var s = SGG.find(function (x) { return x.code === o.sgg; }); if (s) setSgg(s, o.dong); }
@@ -128,5 +128,6 @@ $('#f').addEventListener('submit', function (e) {
     .catch(function () { $('#go').disabled = false; msg('연결이 불안정해요. 잠시 뒤 다시 시도해 주세요', true); });
 });
 fetch('/api/reviews?event=1').then(function (r) { return r.json(); }).then(function (j) { var e = j.event; if (!e) return; $('#evText').textContent = e.from.slice(5).replace('-', '/') + '~' + e.to.slice(5).replace('-', '/') + ' · ' + (e.text || '기간 안에 리뷰를 쓰면 참여돼요'); $('#evBox').classList.remove('hide'); }).catch(function () {});
+window.__rvPick = function (code, dong) { var s = SGG.find(function (x) { return x.code === code; }); if (!s) return; setSgg(s, dong); save(); $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('#again').addEventListener('click', function () { location.href = '/review/'; });
 })();

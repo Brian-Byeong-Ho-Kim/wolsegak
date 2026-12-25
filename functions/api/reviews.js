@@ -71,6 +71,11 @@ export async function onRequestGet({ request, env }) {
     const H = Object.fromEntries(hl.map(x => [x.review_id, x.n]));
     return json({ list: results.map(r => ({ ...shape(r, eventOf(env)), helpful: H[r.id] || 0 })) });
   }
+  // 지도용: 리뷰가 있는 동네와 개수 (내용은 3개 이상인 동네만 공개)
+  if (q.get('map')) {
+    const { results } = await d.prepare("SELECT sgg, dong, COUNT(*) n, ROUND(AVG(r_value), 1) v, ROUND(AVG(r_quiet), 1) qq, ROUND(AVG(r_care), 1) c FROM wsg_reviews WHERE status = 'ok' GROUP BY sgg, dong ORDER BY n DESC LIMIT 500").all();
+    return json({ min: MIN_PUBLIC, list: results.map(r => r.n >= MIN_PUBLIC ? r : { sgg: r.sgg, dong: r.dong, n: r.n }) }, 200, { 'cache-control': 'public, max-age=120' });
+  }
   if (q.get('event')) return json({ event: eventOf(env) && eventOf(env).end > Date.now() && eventOf(env).start <= Date.now() + 864e5 * 30 ? eventOf(env) : null });
   const sgg = /^\d{5}$/.test(q.get('sgg') || '') ? q.get('sgg') : '', dong = clip(q.get('dong'), 30), stn = clip(q.get('stn'), 60);
   if (!sgg && !stn) return json({ error: 'sgg 또는 stn이 필요해요' }, 400);
