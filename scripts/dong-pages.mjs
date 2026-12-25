@@ -125,10 +125,10 @@ ${extra}
 </section>
 <a class="cta" href="/"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(p.dong)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
+${affiliateSection()}
 ${p.areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· ${esc(p.dong)}, 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${p.areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
 ${reviewSection({ sgg: p.code, dong: p.dong, place: p.gu + ' ' + p.dong })}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
-${affiliateSection()}
 ${others.length ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> ${esc(p.gu)} 다른 동네</h2><div class="links">${others.map(x => `<a href="${x.path}">${esc(x.dong)} <small>${fmt(x.m)}만</small></a>`).join('')}</div></section>` : ''}
 ${schools.length ? `<section class="card"><h2><i class="ic ic-cap" aria-hidden="true"></i> ${esc(p.gu)} 학교별 월세 시세</h2><div class="links">${schools.map(u => `<a href="/u/${encodeURIComponent(slugOf(u))}/">${esc(u.name)}${u.campus !== '본교' && !/[(（]/.test(u.name) ? ' ' + esc(u.campus) : ''}</a>`).join('')}</div></section>` : ''}
 <p class="more"><a href="/dong/">서울 동네별 월세 보기 →</a></p>
