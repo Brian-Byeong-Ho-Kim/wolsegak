@@ -2440,6 +2440,27 @@ if (window.WsgTour) {
 <script src="/pinpoint.js?v=6" defer></script><script src="/safe.js?v=8" defer></script>
 <script src="/nearby.js?v=23"></script>
 <script src="/ask.js?v=9"></script>
+<script>/* 안드로이드 앱 「지도」 탭: /?appmap=1 이면 웹 지도를 그대로(매물·CCTV·버스·안전시설·주변 정보) 전체화면으로만 보여 준다 */
+(function () {
+  if (!/[?&]appmap=1(&|$)/.test(location.search)) return;
+  var st = document.createElement('style');
+  st.textContent = '#mapFs,#wtour,#wnudge{display:none!important}';
+  document.head.appendChild(st);
+  var app = window.WsgApp || { onReady: function () {} };
+  window.wsgMove = function (lat, lng, lv) { try { map.setLevel(lv || 4); map.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {} };
+  window.wsgSchool = window.wsgMove;
+  var k = 0, tabbed = false;
+  (function go() {
+    k++;
+    try {
+      var t = document.querySelector('[data-tab=map]'); if (t && !tabbed) { t.click(); tabbed = true; }
+      setMapFs(true);
+      if (typeof map === 'undefined' || !map) throw 0;
+      app.onReady();
+    } catch (e) { if (k < 80) setTimeout(go, 250); }
+  })();
+})();
+</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>
 </html>
