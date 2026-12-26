@@ -7,12 +7,12 @@ def siteHost = 'www.wolsegak.com'
 
 android {
     namespace 'com.wolsegak.app'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.wolsegak.app'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode = Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
         versionName = '1.0.0'
         manifestPlaceholders = [
