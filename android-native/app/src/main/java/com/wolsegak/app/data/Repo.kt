@@ -14,6 +14,8 @@ data class Sgg(val code: String, val name: String, val n: Int, val dongs: List<S
     val short get() = name.substringAfter(' ', name)
 }
 
+data class Station(val name: String, val lat: Double, val lng: Double, val sgg: String, val region: String, val lines: List<String>)
+
 /** 구별 실거래 (웹 data/sgg/CODE.json 과 같음). row = [type, dong, area, deposit, rent, floor, built, yymmdd, contract] */
 class SggData(val code: String, val name: String, val dongs: List<String>, val rows: List<DoubleArray>, val updated: String)
 
@@ -23,6 +25,8 @@ object Repo {
     var sggs: List<Sgg> = emptyList(); private set
     var updated: String = ""; private set
     private var univMed: Map<String, Int> = emptyMap()
+    private var univGeo: Map<String, Pair<Double, Double>> = emptyMap()
+    var stations: List<Station> = emptyList(); private set
     private val sggCache = HashMap<String, SggData>()
 
     suspend fun ensureIndex() = lock.withLock {
@@ -45,6 +49,24 @@ object Repo {
     }
 
     fun medianOf(u: Univ): Int? = univMed[u.key]?.takeIf { it > 0 }
+    fun geoOf(u: Univ): Pair<Double, Double>? = univGeo[u.key]
+
+    /** 학교 좌표·역 목록 (지도·역 주변 시세용, 처음 쓸 때 한 번 받는다) */
+    suspend fun ensureGeo() {
+        ensureIndex()
+        lock.withLock { if (stations.isNotEmpty()) return }
+        val g = runCatching { Api.obj("/data/univ_geo.json") }.getOrNull()
+        val geo = HashMap<String, Pair<Double, Double>>()
+        g?.keys()?.forEach { k -> g.optJSONArray(k)?.let { a -> if (a.length() >= 2) geo[k] = a.getDouble(0) to a.getDouble(1) } }
+        val st = runCatching { Api.obj("/data/stations.json").getJSONArray("list") }.getOrNull()
+        val list = if (st == null) emptyList() else (0 until st.length()).map { st.getJSONObject(it) }.map { o ->
+            val ln = o.optJSONArray("lines")
+            Station(o.optString("n"), o.optDouble("lat"), o.optDouble("lng"), o.optString("sgg"), o.optString("region"), (0 until (ln?.length() ?: 0)).map { ln!!.getString(it) })
+        }
+        lock.withLock { univGeo = geo; stations = list }
+    }
+
+    fun stationsIn(sgg: String) = stations.filter { it.sgg == sgg }
 
     fun searchUniv(q: String): List<Univ> {
         val t = q.replace(" ", "").replace("대학교", "대").trim()

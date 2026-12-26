@@ -26,6 +26,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="wolsegak" android:host="auth" />
             </intent-filter>
+            <!-- 메일의 로그인 링크를 앱에서 열기 (assetlinks.json 으로 확인) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.wolsegak.com" android:pathPrefix="/api/auth/email/verify" />
+                <data android:scheme="https" android:host="wolsegak.com" android:pathPrefix="/api/auth/email/verify" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

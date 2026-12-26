@@ -44,7 +44,7 @@ fun shareUrl(r: Judge.Result): String {
 }
 
 @Composable
-fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, openWeb: (String, String) -> Unit) {
+fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
     val r = Session.result
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().background(C.Bg)) {
@@ -94,6 +94,12 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, openWeb: (String, Stri
                     if (fee != null) "월세 ${r.input.rent.roundToInt()} + 관리비 ${fee.roundToInt()}" else "관리비는 따로"
                 )
             }
+            if (r.n >= 8) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // 월세를 같은 전환율(연 6%)로 보증금에 얹은 값
+                val jeonse = (r.input.deposit + r.input.rent * 12 / Judge.RATE).roundToInt()
+                Tile(Modifier.weight(1f), "전세로 환산하면", Judge.won(jeonse) + "만", "전환율 연 6% 기준")
+                Tile(Modifier.weight(1f), "적정 중간과 차이", "${if (r.diff > 0) "+" else ""}${r.diff.roundToInt()}만원", "내 보증금 기준 중간 ${r.p50.roundToInt()}만")
+            }
             if (r.recent.isNotEmpty()) CardBox {
                 Text("비슷한 최근 실거래", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
                 Spacer(Modifier.height(6.dp))
@@ -111,7 +117,7 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, openWeb: (String, Stri
         }
         Row(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("다른 방 비교", Modifier.weight(1f), onClick = onAgain)
-            PrimaryButton("동선 · CCTV 보기", Modifier.weight(1.4f)) { openWeb("동선 · CCTV", shareUrl(r)) }
+            PrimaryButton("동선 · CCTV 보기", Modifier.weight(1.4f), onClick = onMap)
         }
     }
 }

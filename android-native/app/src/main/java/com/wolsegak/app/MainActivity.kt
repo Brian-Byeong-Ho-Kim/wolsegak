@@ -104,7 +104,8 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
     // Google 로그인 후 브라우저에서 wolsegak://auth?t=... 로 돌아오면, 앱 안 웹 화면에서 세션으로 바꾼다
     LaunchedEffect(authUri) {
         val u = authUri ?: return@LaunchedEffect
-        if (u.scheme == "wolsegak" && u.host == "auth") {
+        if (u.scheme == "https" && (u.path ?: "").startsWith("/api/auth/email/verify")) openWeb("로그인", u.toString())
+        else if (u.scheme == "wolsegak" && u.host == "auth") {
             val t = u.getQueryParameter("t")
             val err = u.getQueryParameter("error")
             if (t != null) openWeb("마이페이지", Api.BASE + "/api/auth/app?t=" + Uri.encode(t))
@@ -139,11 +140,21 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                     )
                 }
                 composable("compare") { CompareScreen(store) { nav.navigate("result") } }
-                composable("result") { ResultScreen(onBack = { nav.popBackStack() }, onAgain = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("result") {
+                    ResultScreen(onBack = { nav.popBackStack() }, onAgain = { nav.popBackStack() }, onMap = {
+                        val r = Session.result
+                        com.wolsegak.app.ui.MapTarget.sgg = r?.input?.sgg
+                        com.wolsegak.app.ui.MapTarget.univKey = r?.let { x -> Repo.univs.firstOrNull { it.label == x.input.place }?.key }
+                        nav.switchTab("map")
+                    })
+                }
                 composable("prices") { PricesScreen { nav.navigate("priceDetail") } }
                 composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { nav.switchTab("compare") }) }
-                composable("map") { WebScreen("지도", Api.BASE + "/me/map/", onBack = { nav.switchTab("compare") }, showBar = false) }
-                composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, openWeb = openWeb) }
+                composable("map") { com.wolsegak.app.ui.MapScreen() }
+                composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, onWrite = { t -> nav.navigate(if (t == 0) "roomNew" else "reviewNew") }) }
+                composable("roomNew") { com.wolsegak.app.ui.RoomNewScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(); nav.navigate("room") }, needLogin = { nav.navigate("login") }) }
+                composable("reviewNew") { com.wolsegak.app.ui.ReviewNewScreen(onBack = { nav.popBackStack() }, onDone = { Toast.makeText(ctx, "리뷰가 올라갔어요. 고마워요!", Toast.LENGTH_SHORT).show(); nav.popBackStack() }, needLogin = { nav.navigate("login") }) }
+                composable("emailLogin") { com.wolsegak.app.ui.EmailLoginScreen(onBack = { nav.popBackStack() }, onDone = { Toast.makeText(ctx, "로그인했어요", Toast.LENGTH_SHORT).show(); nav.switchTab("my") }) }
                 composable("room") { RoomDetailScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
                 composable("my") {
                     MyScreen(store, openWeb, go) { s ->
@@ -160,7 +171,7 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                         }
                     }
                 }
-                composable("login") { LoginScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("login") { LoginScreen(onBack = { nav.popBackStack() }, openWeb = openWeb, onEmail = { nav.navigate("emailLogin") }) }
                 composable("checklist") { ChecklistScreen(store, onBack = { nav.popBackStack() }, openWeb = openWeb) }
                 composable("guide") { GuideScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
                 composable("youth") { YouthScreen(onBack = { nav.popBackStack() }, openWeb = openWeb, go = go) }

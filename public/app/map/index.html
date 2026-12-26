@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>월세각 지도 (앱)</title>
+<style>
+html,body,#map{margin:0;height:100%;width:100%;background:#f1ece6}
+#msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:600 14px/1.4 system-ui,sans-serif;color:#6d635c;text-align:center}
+.pin{width:40px;height:40px;border-radius:20px;background:#1f1a17;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center}
+.dst{width:28px;height:28px;border-radius:14px;border:2px solid #fff;display:grid;place-items:center;color:#fff;font:900 12px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cam{width:10px;height:10px;border-radius:5px;background:#16a34a;border:2px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<!-- 안드로이드 앱의 「지도」 화면 안에 들어가는 지도만 그린다. 검색·버튼·요약은 앱이 그린다(WsgApp 연결). -->
+<div id="map"></div>
+<div id="msg">지도 불러오는 중…</div>
+<script>
+(function () {
+  const KEY = '6c67906fb926c31e6e09524a74d819c6';
+  const AREA = 300, BUF = 100, G = 20;
+  const app = window.WsgApp || { onSummary() {}, onReady() {} };
+  const q = new URLSearchParams(location.hash.slice(1));
+  let map, home = null, school = q.get('slat') ? { lat: +q.get('slat'), lng: +q.get('slng'), name: q.get('sname') || '학교' } : null;
+  let showCam = true, layers = [], stations = null;
+  const tiles = new Map();
+  const hav = (a, b, c, d) => { const R = 6371000, r = x => x * Math.PI / 180, dl = r(c - a), dg = r(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  const key = (la, lo) => `${Math.floor(la * G)}_${Math.floor(lo * G)}`;
+  const tile = k => { if (!tiles.has(k)) tiles.set(k, fetch('/data/cctv/t/' + k + '.json').then(r => r.ok ? r.json() : { p: [] }).catch(() => ({ p: [] }))); return tiles.get(k); };
+  async function camsNear(lat, lng, pad) {
+    const ks = new Set(); for (const dy of [-pad, 0, pad]) for (const dx of [-pad, 0, pad]) ks.add(key(lat + dy, lng + dx));
+    return (await Promise.all([...ks].map(tile))).flatMap(t => t.p || []);
+  }
+  // 점과 선분 사이 거리(미터, 짧은 구간이라 평면 근사)
+  function segDist(p, a, b) {
+    const k = 111320, c = Math.cos(p[0] * Math.PI / 180);
+    const ax = (a[1] - p[1]) * k * c, ay = (a[0] - p[0]) * k, bx = (b[1] - p[1]) * k * c, by = (b[0] - p[0]) * k;
+    const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
+    return Math.hypot(ax + t * dx, ay + t * dy);
+  }
+  const LL = (a, b) => new kakao.maps.LatLng(a, b);
+  function clear() { layers.forEach(l => l.setMap(null)); layers = []; }
+  function add(l) { l.setMap(map); layers.push(l); return l; }
+  function overlay(lat, lng, html, z) { const d = document.createElement('div'); d.innerHTML = html; return add(new kakao.maps.CustomOverlay({ position: LL(lat, lng), content: d.firstChild, yAnchor: .5, zIndex: z || 1 })); }
+
+  async function route(dst) {
+    let p = null, dist = null, sec = null;
+    try {
+      const r = await fetch(`/api/walk?sx=${home.lng}&sy=${home.lat}&ex=${dst.lng}&ey=${dst.lat}`);
+      const j = r.ok ? await r.json() : null;
+      if (j && j.p && j.p.length > 1) { p = j.p; dist = j.d; sec = j.t; }
+    } catch (e) {}
+    if (!p) { p = [[home.lat, home.lng], [dst.lat, dst.lng]]; dist = Math.round(hav(home.lat, home.lng, dst.lat, dst.lng) * 1.3); sec = Math.round(dist / 1.2); }
+    return { p, dist, sec };
+  }
+
+  async function update() {
+    if (!home) return;
+    clear();
+    overlay(home.lat, home.lng, '<div class="pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg></div>', 5);
+    add(new kakao.maps.Circle({ center: LL(home.lat, home.lng), radius: AREA, strokeWeight: 2, strokeColor: '#ff6b3d', strokeOpacity: .9, strokeStyle: 'dash', fillColor: '#ff6b3d', fillOpacity: .07 }));
+    if (!stations) stations = await fetch('/data/stations.json').then(r => r.json()).then(j => j.list).catch(() => []);
+    let stn = null, best = Infinity;
+    for (const s of stations) { const d = hav(home.lat, home.lng, s.lat, s.lng); if (d < best) { best = d; stn = s; } }
+    const cams = await camsNear(home.lat, home.lng, 0.03);
+    const out = { home, area: { r: AREA, cams: 0 }, routes: [] };
+    for (const c of cams) if (hav(home.lat, home.lng, c[0], c[1]) <= AREA) {
+      out.area.cams += c[2] || 1;
+      if (showCam) overlay(c[0], c[1], '<div class="cam"></div>', 2);
+    }
+    const dsts = [];
+    if (school) dsts.push({ kind: 'school', name: school.name, lat: school.lat, lng: school.lng, color: '#2563eb' });
+    if (stn && best < 3000) dsts.push({ kind: 'station', name: stn.n, lat: stn.lat, lng: stn.lng, color: '#ff6b3d' });
+    for (const d of dsts) {
+      const r = await route(d);
+      add(new kakao.maps.Polyline({ path: r.p.map(x => LL(x[0], x[1])), strokeWeight: 6, strokeColor: d.color, strokeOpacity: .9 }));
+      overlay(d.lat, d.lng, `<div class="dst" style="background:${d.color === '#ff6b3d' ? '#cf440e' : d.color}">${d.kind === 'school' ? '학' : 'M'}</div>`, 4);
+      let n = 0;
+      for (const c of cams) {
+        let m = Infinity; for (let i = 1; i < r.p.length && m > BUF; i++) m = Math.min(m, segDist(c, r.p[i - 1], r.p[i]));
+        if (m <= BUF) { n += c[2] || 1; if (showCam && hav(home.lat, home.lng, c[0], c[1]) > AREA) overlay(c[0], c[1], '<div class="cam"></div>', 2); }
+      }
+      out.routes.push({ kind: d.kind, name: d.name, dist: r.dist, min: Math.max(1, Math.round(r.sec / 60)), cams: n });
+    }
+    try { app.onSummary(JSON.stringify(out)); } catch (e) {}
+  }
+
+  window.wsgSetHome = (lat, lng) => { home = { lat, lng }; map.panTo(LL(lat, lng)); update(); };
+  window.wsgMove = (lat, lng, level) => { map.setLevel(level || 4); map.setCenter(LL(lat, lng)); };
+  window.wsgSchool = (lat, lng, name) => { school = { lat, lng, name }; update(); };
+  window.wsgCams = on => { showCam = !!on; update(); };
+
+  const s = document.createElement('script');
+  s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KEY + '&autoload=false';
+  s.onerror = () => { document.getElementById('msg').textContent = '지도를 불러오지 못했어요'; };
+  s.onload = () => kakao.maps.load(() => {
+    document.getElementById('msg').remove();
+    const c = q.get('lat') ? [+q.get('lat'), +q.get('lng')] : school ? [school.lat, school.lng] : [37.5665, 126.978];
+    map = new kakao.maps.Map(document.getElementById('map'), { center: LL(c[0], c[1]), level: 4 });
+    kakao.maps.event.addListener(map, 'click', e => { const p = e.latLng; window.wsgSetHome(p.getLat(), p.getLng()); });
+    if (q.get('hlat')) window.wsgSetHome(+q.get('hlat'), +q.get('hlng'));
+    try { app.onReady(); } catch (e) {}
+  });
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

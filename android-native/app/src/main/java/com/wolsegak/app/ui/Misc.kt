@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -189,7 +190,7 @@ private fun Tool(m: Modifier, icon: ImageVector, label: String, onClick: () -> U
 
 // ---------- 로그인 ----------
 @Composable
-fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit) {
+fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit, onEmail: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BackBar("", onBack)
@@ -205,7 +206,7 @@ fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LoginBtn("카카오로 시작하기", Color(0xFFFEE500), Color(0xFF191600)) { openWeb("카카오 로그인", Api.BASE + "/api/auth/kakao?next=/me/") }
             LoginBtn("Google로 시작하기", Color.White, C.Ink, border = true) { openExternal(ctx, Api.BASE + "/api/auth/google?app=1") } // Google은 앱 안 웹뷰 로그인을 막아서 브라우저로 연다
-            LoginBtn("이메일로 시작하기", Color.White, C.Ink, border = true) { openWeb("이메일 로그인", Api.BASE + "/?login=1") }
+            LoginBtn("이메일로 시작하기", Color.White, C.Ink, border = true) { onEmail() }
             Text("시작하면 이용약관과 개인정보처리방침에 동의하게 돼요", style = SubStyle, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
@@ -310,34 +311,64 @@ fun GuideScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit) {
 }
 
 // ---------- 청년 첫 독립 도우미 ----------
+private val YREG = listOf("서울" to "11", "경기" to "41", "인천" to "28", "부산" to "26", "대구" to "27", "대전" to "30", "광주" to "29")
+
 @Composable
 fun YouthScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit, go: (String) -> Unit) {
-    val steps = listOf(
-        Triple("신청할 집", "청년 매입임대 · 행복주택 등 공공임대 모집 공고를 모아 봐요", "모집 공고 보기"),
-        Triple("비교할 월세", "공공임대와 주변 원룸 실거래 월세를 나란히 비교해요", "월세 비교하기"),
-        Triple("받을 수 있는 지원", "청년 월세 지원 · 전월세 대출 등 조건에 맞는 제도를 확인해요", "내 조건 확인"),
-        Triple("계약 준비", "확정일자 · 보증보험 · 전입신고까지 체크리스트로 챙겨요", "체크리스트 열기")
-    )
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var region by remember { mutableStateOf("11") }
+    var list by remember { mutableStateOf<List<JSONObject>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(region) {
+        list = null; failed = false
+        runCatching { Api.arr("/api/youth-notices?region=$region") }
+            .onSuccess { a -> list = (0 until a.length()).map { a.getJSONObject(it) } }.onFailure { failed = true }
+    }
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BackBar("청년 첫 독립 도우미", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Soft).padding(18.dp)) {
                 Text("첫 독립, 순서대로\n하나씩 챙겨요", fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Black, color = C.Ink)
-                Text("나이 · 소득 · 지역을 넣으면 받을 수 있는 것만 골라 드려요", style = SubStyle, modifier = Modifier.padding(top = 6.dp))
+                Text("공공임대 공고 → 월세 비교 → 지원 제도 → 계약 준비", style = SubStyle, modifier = Modifier.padding(top = 6.dp))
             }
-            steps.forEachIndexed { i, (t, s, cta) ->
-                CardBox(onClick = { if (i == 3) go("checklist") else if (i == 1) go("compare") else openWeb("청년 첫 독립 도우미", Api.BASE + "/youth/") }) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(30.dp).clip(CircleShape).background(C.Ink), contentAlignment = Alignment.Center) { Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Black) }
-                        Column {
-                            Text(t, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
-                            Text(s, style = SubStyle, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
-                            Text("$cta →", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            Step(1, "신청할 집", "LH 청년 매입임대 · 행복주택 모집 공고")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                YREG.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
+            }
+            val l = list
+            when {
+                failed -> ErrorBox("공고를 불러오지 못했어요.")
+                l == null -> Loading()
+                l.isEmpty() -> ErrorBox("지금 이 지역 공고가 없어요.")
+                else -> l.take(8).forEach { n ->
+                    CardBox(onClick = { openExternal(ctx, n.optString("url")) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Badge(n.optString("status").ifBlank { "공고" }, C.BrandInk, C.Soft)
+                            Text(n.optString("region"), style = SubStyle)
                         }
+                        Text(n.optString("title"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink, modifier = Modifier.padding(top = 6.dp))
+                        Text("게시 ${n.optString("posted")} · 마감 ${n.optString("end")}", style = SubStyle)
                     }
                 }
             }
+            Step(2, "비교할 월세", "공공임대와 주변 원룸 실거래 월세를 비교해요", "월세 비교하기") { go("compare") }
+            Step(3, "받을 수 있는 지원", "청년 월세 지원 · 전월세 대출 등 조건에 맞는 제도", "자세히 보기") { openWeb("청년 첫 독립 도우미", Api.BASE + "/youth/") }
+            Step(4, "계약 준비", "확정일자 · 보증보험 · 전입신고까지 챙겨요", "체크리스트 열기") { go("checklist") }
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun Step(n: Int, t: String, s: String, cta: String? = null, onClick: (() -> Unit)? = null) {
+    CardBox(onClick = onClick) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(30.dp).clip(CircleShape).background(C.Ink), contentAlignment = Alignment.Center) { Text("$n", color = Color.White, fontWeight = FontWeight.Black) }
+            Column {
+                Text(t, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                Text(s, style = SubStyle, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
+                if (cta != null) Text("$cta →", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+            }
         }
     }
 }

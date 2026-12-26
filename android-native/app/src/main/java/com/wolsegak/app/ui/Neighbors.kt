@@ -57,7 +57,7 @@ object RoomTarget { var id: Long = 0 }
 private fun JSONObject.s(k: String) = if (isNull(k)) "" else optString(k)
 
 @Composable
-fun NeighborsScreen(tab0: Int, onRoom: () -> Unit, openWeb: (String, String) -> Unit) {
+fun NeighborsScreen(tab0: Int, onRoom: () -> Unit, onWrite: (Int) -> Unit) {
     var tab by remember { mutableIntStateOf(tab0) }
     Box(Modifier.fillMaxSize().background(C.Bg)) {
         Column(Modifier.fillMaxSize()) {
@@ -66,7 +66,7 @@ fun NeighborsScreen(tab0: Int, onRoom: () -> Unit, openWeb: (String, String) -> 
             if (tab == 0) RoomsList(onRoom) else ReviewsList()
         }
         ExtendedFloatingActionButton(
-            onClick = { if (tab == 0) openWeb("방 올리기", Api.BASE + "/rooms/new/") else openWeb("동네 리뷰 쓰기", Api.BASE + "/review/") },
+            onClick = { onWrite(tab) },
             containerColor = C.BrandBtn, contentColor = Color.White, shape = RoundedCornerShape(26.dp),
             icon = { Icon(Icons.Filled.Add, null) }, text = { Text(if (tab == 0) "방 올리기" else "리뷰 쓰기", fontWeight = FontWeight.Bold) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)

@@ -35,6 +35,30 @@ object Api {
         }
     }
 
+    /** JSON POST. 서버가 준 로그인 쿠키(Set-Cookie)는 앱 안 웹 화면과 같은 쿠키 저장소에 넣는다. */
+    suspend fun post(path: String, body: JSONObject): Pair<Int, JSONObject> = withContext(Dispatchers.IO) {
+        val c = URL(BASE + path).openConnection() as HttpURLConnection
+        c.connectTimeout = 10_000
+        c.readTimeout = 30_000
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "application/json")
+        c.setRequestProperty("Origin", BASE)
+        c.setRequestProperty("User-Agent", "WolsegakApp/2 (Android)")
+        val cm = CookieManager.getInstance()
+        runCatching { cm.getCookie(BASE) }.getOrNull()?.let { if (it.isNotBlank()) c.setRequestProperty("Cookie", it) }
+        try {
+            c.outputStream.use { it.write(body.toString().toByteArray()) }
+            val code = c.responseCode
+            c.headerFields["Set-Cookie"]?.forEach { cm.setCookie(BASE, it) }
+            cm.flush()
+            val txt = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            code to runCatching { JSONObject(txt) }.getOrDefault(JSONObject())
+        } finally {
+            c.disconnect()
+        }
+    }
+
     suspend fun obj(path: String): JSONObject = JSONObject(text(path))
     suspend fun arr(path: String): JSONArray = JSONArray(text(path))
 }

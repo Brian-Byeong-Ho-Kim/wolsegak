@@ -59,12 +59,12 @@ fun PricesScreen(onOpen: () -> Unit) {
     var tab by remember { mutableStateOf(0) }
     var region by remember { mutableStateOf("11") }
     var q by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { runCatching { Repo.ensureIndex() }.onSuccess { ready = true }.onFailure { failed = true } }
+    LaunchedEffect(Unit) { runCatching { Repo.ensureGeo() }.onSuccess { ready = true }.onFailure { failed = true } }
 
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BigTitle("시세 둘러보기", "원룸 실거래 중간 월세 · 최근 12개월")
-        Segmented(listOf("학교별", "동네별"), tab) { tab = it; q = "" }
-        SearchField(q, if (tab == 0) "학교 이름 검색" else "구 · 동 이름 검색 (예: 신림동)") { q = it }
+        Segmented(listOf("학교별", "동네별", "역 주변"), tab) { tab = it; q = "" }
+        SearchField(q, when (tab) { 0 -> "학교 이름 검색"; 1 -> "구 · 동 이름 검색 (예: 신림동)"; else -> "역 이름 검색 (예: 혜화)" }) { q = it }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
         }
@@ -78,6 +78,24 @@ fun PricesScreen(onOpen: () -> Unit) {
                 val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
                 RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
                     val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; onOpen()
+                }
+            }
+            tab == 2 -> {
+                val list = Repo.stations.filter { (region.isEmpty() || it.sgg.startsWith(region)) && (q.isBlank() || it.name.contains(q.trim())) }.take(200)
+                LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+                    itemsIndexed(list) { _, st ->
+                        Row(
+                            Modifier.fillMaxWidth().background(Color.White).clickable { PriceTarget.title = st.name; PriceTarget.sgg = st.sgg; PriceTarget.dong = null; PriceTarget.univ = null; onOpen() }.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(st.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                                Text(st.region + " · " + st.lines.joinToString(", "), style = SubStyle)
+                            }
+                            Text("시세 보기", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        }
+                        HorizontalDivider(color = C.Track)
+                    }
                 }
             }
             else -> {
