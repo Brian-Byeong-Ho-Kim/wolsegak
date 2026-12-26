@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import com.wolsegak.app.data.Api
 import com.wolsegak.app.data.Repo
 import org.json.JSONObject
@@ -157,7 +159,7 @@ fun MapScreen() {
 @Composable
 fun SearchFieldBare(v: String, ph: String, onChange: (String) -> Unit, onDone: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, null, tint = C.Sub)
+        androidx.compose.material3.Icon(Icons.Filled.Search, null, tint = C.Sub)
         androidx.compose.material3.TextField(
             v, onChange, placeholder = { Text(ph, color = C.Sub) }, singleLine = true, modifier = Modifier.weight(1f),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
