@@ -231,12 +231,19 @@ body .wrap #viewTabs>*{flex:none;min-height:0;margin:0;white-space:nowrap;line-h
 body .wrap #viewTabs button[data-view]{grid-row:1;grid-column:span 2;padding:13px 8px;font-size:16px;font-weight:700;border-radius:10px;color:var(--sub);background:transparent}
 body .wrap #viewTabs button[data-view][aria-selected=true]{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 body .wrap #viewTabs button[data-view]:not([aria-selected=true]):hover{background:var(--soft);color:var(--ink)}
-body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{grid-row:2;padding:8px 4px;font-size:13.5px;font-weight:600;color:var(--sub);background:var(--soft);border:0;border-radius:9px;min-height:0}
-body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:#ffe2d1;color:var(--ink)}
-body .wrap #viewTabs .guide-tab.hot{grid-row:3;grid-column:span 2;padding:10px 4px;font-size:14px;background:#fff;color:var(--brand-ink,#c2410c);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--brand,#ff6b3d);position:relative}
-body .wrap #viewTabs .guide-tab.hot:hover{background:var(--brand,#ff6b3d);color:#fff}
-#viewTabs .guide-tab.hot .newb{position:absolute;top:-7px;right:-4px;background:var(--brand,#ff6b3d);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.03em;line-height:1;padding:3px 5px;border-radius:999px;box-shadow:0 0 0 2px #fff}
-@media (max-width:520px){body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
+body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{grid-row:2;padding:8px 4px;font-size:13px;font-weight:600;color:var(--sub);background:transparent;border:0;border-radius:999px;min-height:0}
+body .wrap #viewTabs .goHome:hover,body .wrap #viewTabs .guide-tab:hover,body .wrap #viewTabs button[data-go]:hover{background:var(--soft);color:var(--ink)}
+body .wrap #viewTabs .goHome .ic,body .wrap #viewTabs .guide-tab:not(.hot) .ic{opacity:.75}
+/* 커뮤니티 두 칸: 아이콘 + 제목 + 한 줄 설명 */
+body .wrap #viewTabs .guide-tab.hot{grid-row:3;grid-column:span 2;justify-content:flex-start;gap:10px;padding:11px 12px;margin-top:2px;border-radius:12px;background:linear-gradient(135deg,#fff7f2,#fff);box-shadow:inset 0 0 0 1px #ffd9c4;color:var(--ink);text-align:left;white-space:normal;transition:box-shadow .15s,transform .15s}
+body .wrap #viewTabs .guide-tab.hot:hover{background:linear-gradient(135deg,#ffefe5,#fff);box-shadow:inset 0 0 0 1.5px var(--brand,#ff6b3d);color:var(--ink);transform:translateY(-1px)}
+#viewTabs .guide-tab.hot .hi{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand,#ff6b3d);color:#fff;font-size:16px}
+#viewTabs .guide-tab.hot .ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#viewTabs .guide-tab.hot .ht b{font-size:14.5px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:5px}
+#viewTabs .guide-tab.hot .ht small{font-size:12px;font-weight:500;color:var(--sub);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewTabs .guide-tab.hot .newb{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:999px;background:var(--brand,#ff6b3d);color:#fff}
+#viewTabs .guide-tab.hot .ha{flex:none;font-size:20px;color:#f2a27f;line-height:1}
+@media (max-width:520px){#viewTabs .guide-tab.hot .ha{display:none}#viewTabs .guide-tab.hot{gap:8px;padding:10px}#viewTabs .guide-tab.hot .hi{width:30px;height:30px;font-size:14px}#viewTabs .guide-tab.hot .ht small{font-size:11px}body .wrap #viewTabs button[data-view]{font-size:15px;padding:12px 4px}body .wrap #viewTabs .goHome,body .wrap #viewTabs .guide-tab,body .wrap #viewTabs button[data-go]{font-size:12.5px;padding:8px 2px}}
 .updNew[hidden]{display:none!important}.updNew i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand,#ff6b3d);margin-left:4px;vertical-align:3px}
 .peak{margin:8px 0 0;font-size:14px}
 .valhero{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:#fff4ec;border:1.5px solid #ffd3bd}.valhero b{display:block;font-size:17px;line-height:1.35;color:#1f1a17;letter-spacing:-.2px}.valhero p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#57534e}.valhero em{font-style:normal;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;color:#fff;white-space:nowrap}.valhero .g{background:#16a34a}.valhero .o{background:#2563eb}.valhero .r{background:#dc2626}
@@ -306,9 +313,9 @@ body .wrap #viewTabs .guide-tab.hot:hover{background:var(--brand,#ff6b3d);color:
     <button role="tab" aria-selected="false" data-view="budget"><i class="ic ic-wallet" aria-hidden="true"></i> 내 예산으로 찾기</button>
     <a class="guide-tab" href="/youth/"><i class="ic ic-building" aria-hidden="true"></i> 청년 주거</a>
     <a class="guide-tab" href="/youth/support/"><i class="ic ic-bulb" aria-hidden="true"></i> 청년 지원</a>
-    <a class="guide-tab hot" href="/rooms/"><i class="ic ic-key" aria-hidden="true"></i> 방 넘겨요<span class="newb">NEW</span></a>
-    <a class="guide-tab hot" href="/review/?from=tab"><i class="ic ic-thumb" aria-hidden="true"></i> 동네 리뷰<span class="newb">NEW</span></a>
-    <a class="guide-tab" href="/guide/lease/">계약 가이드</a>
+    <a class="guide-tab hot" href="/rooms/"><span class="hi"><i class="ic ic-key" aria-hidden="true"></i></span><span class="ht"><b>방 넘겨요 <em class="newb">NEW</em></b><small>계약 승계·단기 양도</small></span><span class="ha" aria-hidden="true">›</span></a>
+    <a class="guide-tab hot" href="/review/?from=tab"><span class="hi"><i class="ic ic-thumb" aria-hidden="true"></i></span><span class="ht"><b>동네 리뷰 <em class="newb">NEW</em></b><small>관리비·소음 실제 후기</small></span><span class="ha" aria-hidden="true">›</span></a>
+    <a class="guide-tab" href="/guide/lease/"><i class="ic ic-list" aria-hidden="true"></i> 계약 가이드</a>
   </div>
   <a class="myTip" id="myTip" href="/me/" hidden></a>
   <div id="vCheckTop">
