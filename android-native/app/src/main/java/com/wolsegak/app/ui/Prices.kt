@@ -50,6 +50,8 @@ private val REGIONS = listOf("서울" to "11", "경기" to "41", "인천" to "28
 /** 시세 탭 → 상세로 넘길 대상 */
 object PriceTarget {
     var title = ""; var sgg = ""; var dong: String? = null; var univ: Univ? = null
+    /** 웹에 같은 상세 페이지(/u/학교/, /station/역/, /dong/서울-구-동/)가 있으면 그 주소 */
+    var web: String? = null
 }
 
 @Composable
@@ -77,7 +79,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                     .sortedByDescending { Repo.medianOf(it) }
                 val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
                 RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
-                    val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; onOpen()
+                    val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; PriceTarget.web = "/u/" + android.net.Uri.encode(u.name) + "/"; onOpen()
                 }
             }
             tab == 2 -> {
@@ -85,7 +87,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
                     itemsIndexed(list) { _, st ->
                         Row(
-                            Modifier.fillMaxWidth().background(Color.White).clickable { PriceTarget.title = st.name; PriceTarget.sgg = st.sgg; PriceTarget.dong = null; PriceTarget.univ = null; onOpen() }.padding(16.dp),
+                            Modifier.fillMaxWidth().background(Color.White).clickable { PriceTarget.title = st.name; PriceTarget.sgg = st.sgg; PriceTarget.dong = null; PriceTarget.univ = null; PriceTarget.web = "/station/" + android.net.Uri.encode(st.name) + "/"; onOpen() }.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f)) {
@@ -106,13 +108,13 @@ fun PricesScreen(onOpen: () -> Unit) {
                         val dongHit = if (q.isNotBlank()) s.dongs.filter { it.contains(q.trim()) }.take(4) else emptyList()
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(if (i == 0) 18.dp else 0.dp)).background(Color.White)
-                                .clickable { PriceTarget.title = s.short; PriceTarget.sgg = s.code; PriceTarget.dong = null; PriceTarget.univ = null; onOpen() }
+                                .clickable { PriceTarget.title = s.short; PriceTarget.sgg = s.code; PriceTarget.dong = null; PriceTarget.univ = null; PriceTarget.web = null; onOpen() }
                                 .padding(16.dp)
                         ) {
                             Text(s.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
                             Text("최근 12개월 실거래 ${"%,d".format(s.n)}건", style = SubStyle)
                             if (dongHit.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                dongHit.forEach { d -> Pill(d, false) { PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null; onOpen() } }
+                                dongHit.forEach { d -> Pill(d, false) { PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null; PriceTarget.web = if (s.code.startsWith("11")) "/dong/" + android.net.Uri.encode("서울-${s.short}-$d") + "/" else null; onOpen() } }
                             }
                         }
                         HorizontalDivider(color = C.Track)
