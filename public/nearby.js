@@ -252,6 +252,19 @@
 
   // el: 말풍선 요소, lat/lng: 건물 위치. 지도가 있으면 생활·치안 정보는 옆 패널과 지도 표시로, 말풍선에는 한 줄만 남긴다.
   // opt: { title, top, bottom, onClose } — top/bottom 은 패널 위·아래에 함께 넣을 요소
+  // 고른 곳이 아래 정보 창(휴대폰)이나 옆 창(PC)에 가리지 않게, 보이는 지도 영역 가운데로 옮긴다
+  function focusVisible(lat, lng) {
+    try {
+      if (!theMap || !panel) return;
+      const node = theMap.getNode ? theMap.getNode() : theWrap;
+      const mr = node.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+      let tx = mr.width / 2, ty = mr.height / 2;
+      if (pr.width > mr.width * 0.6 && pr.top - mr.top > mr.height * 0.25) ty = Math.max(70, (pr.top - mr.top) / 2);
+      else if (pr.left - mr.left > mr.width * 0.4) tx = (pr.left - mr.left) / 2;
+      const p = theMap.getProjection().containerPointFromCoords(new kakao.maps.LatLng(lat, lng));
+      theMap.panBy(Math.round(p.x - tx), Math.round(p.y - ty));
+    } catch (e) {}
+  }
   function attach(el, lat, lng, opt) {
     if (!el || !(window.kakao && kakao.maps && kakao.maps.services)) return;
     if (lat && typeof lat.getLat === 'function') { lng = lat.getLng(); lat = lat.getLat(); }
@@ -274,6 +287,7 @@
       if (opt.top) bd.appendChild(opt.top);
       bd.appendChild(fac);
       if (opt.bottom) bd.appendChild(opt.bottom);
+      setTimeout(() => focusVisible(lat, lng), 120);
       gather(lat, lng).then(d => { if (owner !== el) return; if (!opt.title) { const t2 = el.querySelector('.ad') || el.querySelector('b'); if (t2) panel.querySelector('.hd b').textContent = t2.textContent.trim(); } renderPanel(fac, lat, lng, d); drawMap(el, lat, lng, d); })
         .catch(() => { fac.textContent = '주변 정보를 불러오지 못했어요.'; });
       return;
