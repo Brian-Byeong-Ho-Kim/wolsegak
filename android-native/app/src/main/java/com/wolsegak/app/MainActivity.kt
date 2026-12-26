@@ -1,0 +1,179 @@
+package com.wolsegak.app
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.wolsegak.app.data.Api
+import com.wolsegak.app.data.Judge
+import com.wolsegak.app.data.Repo
+import com.wolsegak.app.data.Store
+import com.wolsegak.app.ui.C
+import com.wolsegak.app.ui.ChecklistScreen
+import com.wolsegak.app.ui.CompareScreen
+import com.wolsegak.app.ui.GuideScreen
+import com.wolsegak.app.ui.LoginScreen
+import com.wolsegak.app.ui.MyScreen
+import com.wolsegak.app.ui.NeighborsScreen
+import com.wolsegak.app.ui.OnboardingScreen
+import com.wolsegak.app.ui.PriceDetailScreen
+import com.wolsegak.app.ui.PricesScreen
+import com.wolsegak.app.ui.ResultScreen
+import com.wolsegak.app.ui.RoomDetailScreen
+import com.wolsegak.app.ui.Session
+import com.wolsegak.app.ui.WebScreen
+import com.wolsegak.app.ui.WolsegakTheme
+import com.wolsegak.app.ui.YouthScreen
+import kotlinx.coroutines.launch
+
+/** 앱 안 웹 화면으로 열 주소 (화면 사이에 넘김) */
+object WebTarget { var title = ""; var url = "" }
+
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val TABS = listOf(
+    Tab("compare", "비교", Icons.AutoMirrored.Outlined.Chat),
+    Tab("prices", "시세", Icons.Outlined.BarChart),
+    Tab("map", "지도", Icons.Outlined.Map),
+    Tab("neighbors", "이웃", Icons.Outlined.Home),
+    Tab("my", "MY", Icons.Outlined.Person),
+)
+
+class MainActivity : ComponentActivity() {
+    private var pendingAuth by mutableStateOf<Uri?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val store = Store(this)
+        pendingAuth = intent?.data
+        setContent { WolsegakTheme { App(store, pendingAuth) { pendingAuth = null } } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        pendingAuth = intent.data
+    }
+}
+
+@Composable
+private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
+    val nav = rememberNavController()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val back by nav.currentBackStackEntryAsState()
+    val route = back?.destination?.route
+    val openWeb: (String, String) -> Unit = { t, u -> WebTarget.title = t; WebTarget.url = u; nav.navigate("web") }
+    val go: (String) -> Unit = { r -> if (TABS.any { it.route == r }) nav.switchTab(r) else nav.navigate(r) }
+
+    LaunchedEffect(Unit) { if (!store.onboarded) nav.navigate("onboarding") }
+    androidx.activity.compose.BackHandler(enabled = route == "onboarding") { store.onboarded = true; nav.popBackStack() }
+
+    // Google 로그인 후 브라우저에서 wolsegak://auth?t=... 로 돌아오면, 앱 안 웹 화면에서 세션으로 바꾼다
+    LaunchedEffect(authUri) {
+        val u = authUri ?: return@LaunchedEffect
+        if (u.scheme == "wolsegak" && u.host == "auth") {
+            val t = u.getQueryParameter("t")
+            val err = u.getQueryParameter("error")
+            if (t != null) openWeb("마이페이지", Api.BASE + "/api/auth/app?t=" + Uri.encode(t))
+            else if (err != null) Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
+        }
+        consumed()
+    }
+
+    Scaffold(
+        containerColor = C.Bg,
+        bottomBar = {
+            if (TABS.any { it.route == route }) NavigationBar(containerColor = Color.White) {
+                TABS.forEach { t ->
+                    NavigationBarItem(
+                        selected = route == t.route, onClick = { nav.switchTab(t.route) },
+                        icon = { Icon(t.icon, null) }, label = { Text(t.label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = C.BrandInk, selectedTextColor = C.BrandInk, indicatorColor = C.Soft,
+                            unselectedIconColor = Color(0xFF7A6F68), unselectedTextColor = Color(0xFF7A6F68)
+                        )
+                    )
+                }
+            }
+        }
+    ) { pad ->
+        Box(Modifier.fillMaxSize().padding(bottom = pad.calculateBottomPadding())) {
+            NavHost(nav, startDestination = "compare") {
+                composable("onboarding") {
+                    OnboardingScreen(
+                        onStart = { store.onboarded = true; nav.popBackStack() },
+                        onLogin = { store.onboarded = true; nav.popBackStack(); nav.navigate("login") }
+                    )
+                }
+                composable("compare") { CompareScreen(store) { nav.navigate("result") } }
+                composable("result") { ResultScreen(onBack = { nav.popBackStack() }, onAgain = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("prices") { PricesScreen { nav.navigate("priceDetail") } }
+                composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { nav.switchTab("compare") }) }
+                composable("map") { WebScreen("지도", Api.BASE + "/me/map/", onBack = { nav.switchTab("compare") }, showBar = false) }
+                composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, openWeb = openWeb) }
+                composable("room") { RoomDetailScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("my") {
+                    MyScreen(store, openWeb, go) { s ->
+                        // 최근 비교를 다시 계산해서 결과로
+                        val scope = kotlinx.coroutines.MainScope()
+                        scope.launch {
+                            runCatching {
+                                Repo.ensureIndex()
+                                val u = Repo.univs.firstOrNull { it.label == s.place }
+                                val a = if (u == null) Repo.searchArea(s.place) else null
+                                val code = u?.sgg ?: a?.first?.code ?: return@launch
+                                Judge.run(Repo.sgg(code), Judge.Input(code, a?.second, s.place, s.dep.toDouble(), s.rent.toDouble(), null, null))
+                            }.onSuccess { r -> if (r != null) { Session.result = r; nav.navigate("result") } }
+                        }
+                    }
+                }
+                composable("login") { LoginScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("checklist") { ChecklistScreen(store, onBack = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("guide") { GuideScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
+                composable("youth") { YouthScreen(onBack = { nav.popBackStack() }, openWeb = openWeb, go = go) }
+                composable("web") { WebScreen(WebTarget.title, WebTarget.url, onBack = { nav.popBackStack() }) }
+            }
+        }
+    }
+}
+
+private fun NavHostController.switchTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

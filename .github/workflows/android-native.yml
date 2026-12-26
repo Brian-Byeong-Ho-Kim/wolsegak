@@ -1,0 +1,55 @@
+name: 안드로이드 네이티브 앱 빌드
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: 시험용 앱(APK) 만들기
+        working-directory: android-native
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wolsegak-native-debug-apk
+          path: android-native/app/build/outputs/apk/debug/*.apk
+      - name: 스토어 등록용 앱(AAB) 만들기
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALT1: ${{ secrets.ANDROID }}
+          ALT2: ${{ secrets.ANDROID2 }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          # 시크릿 이름이 ANDROID / ANDROID2 로 등록된 경우: 긴 쪽이 키 파일(base64), 짧은 쪽이 비밀번호
+          if [ -z "$KEYSTORE_B64" ] && [ -n "$ALT1" ] && [ -n "$ALT2" ]; then
+            if [ ${#ALT1} -gt ${#ALT2} ]; then KEYSTORE_B64="$ALT1"; KEYSTORE_PASSWORD="$ALT2"; else KEYSTORE_B64="$ALT2"; KEYSTORE_PASSWORD="$ALT1"; fi
+            export KEYSTORE_PASSWORD
+          fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "서명 키 시크릿이 없어 AAB는 건너뜁니다 (docs/android-release.md 참고)"; exit 0; fi
+          # 붙여넣을 때 섞인 공백·줄바꿈 제거
+          KEYSTORE_B64=$(printf %s "$KEYSTORE_B64" | tr -d '[:space:]')
+          if ! printf %s "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks" 2>/dev/null; then
+            echo "키 파일 값을 base64로 읽지 못했습니다. (길이 ${#KEYSTORE_B64}자, 비밀번호 길이 ${#KEYSTORE_PASSWORD}자)"; exit 1
+          fi
+          echo "키 파일 크기: $(stat -c %s "$RUNNER_TEMP/upload.jks") bytes"
+          export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          cd android-native && gradle --no-daemon bundleRelease
+          echo "AAB_BUILT=1" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: env.AAB_BUILT == '1'
+        with:
+          name: wolsegak-native-release-aab
+          path: android-native/app/build/outputs/bundle/release/*.aab

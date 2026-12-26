@@ -1,0 +1,210 @@
+package com.wolsegak.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wolsegak.app.data.Judge
+import com.wolsegak.app.data.Repo
+import com.wolsegak.app.data.Univ
+import kotlin.math.roundToInt
+
+private val REGIONS = listOf("서울" to "11", "경기" to "41", "인천" to "28", "부산" to "26", "대구" to "27", "대전" to "30", "광주" to "29", "전체" to "")
+
+/** 시세 탭 → 상세로 넘길 대상 */
+object PriceTarget {
+    var title = ""; var sgg = ""; var dong: String? = null; var univ: Univ? = null
+}
+
+@Composable
+fun PricesScreen(onOpen: () -> Unit) {
+    var ready by remember { mutableStateOf(Repo.univs.isNotEmpty()) }
+    var failed by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(0) }
+    var region by remember { mutableStateOf("11") }
+    var q by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) { runCatching { Repo.ensureIndex() }.onSuccess { ready = true }.onFailure { failed = true } }
+
+    Column(Modifier.fillMaxSize().background(C.Bg)) {
+        BigTitle("시세 둘러보기", "원룸 실거래 중간 월세 · 최근 12개월")
+        Segmented(listOf("학교별", "동네별"), tab) { tab = it; q = "" }
+        SearchField(q, if (tab == 0) "학교 이름 검색" else "구 · 동 이름 검색 (예: 신림동)") { q = it }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
+        }
+        when {
+            failed -> ErrorBox("데이터를 불러오지 못했어요.") { failed = false }
+            !ready -> Loading()
+            tab == 0 -> {
+                val list = Repo.univs.filter { (region.isEmpty() || it.sgg.startsWith(region)) && Repo.medianOf(it) != null }
+                    .filter { q.isBlank() || it.name.contains(q.trim()) }
+                    .sortedByDescending { Repo.medianOf(it) }
+                val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
+                RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
+                    val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; onOpen()
+                }
+            }
+            else -> {
+                val list = Repo.sggs.filter { (region.isEmpty() || it.code.startsWith(region)) && (q.isBlank() || it.name.contains(q.trim()) || it.dongs.any { d -> d.contains(q.trim()) }) }
+                    .sortedByDescending { it.n }
+                LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+                    itemsIndexed(list) { i, s ->
+                        val dongHit = if (q.isNotBlank()) s.dongs.filter { it.contains(q.trim()) }.take(4) else emptyList()
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(if (i == 0) 18.dp else 0.dp)).background(Color.White)
+                                .clickable { PriceTarget.title = s.short; PriceTarget.sgg = s.code; PriceTarget.dong = null; PriceTarget.univ = null; onOpen() }
+                                .padding(16.dp)
+                        ) {
+                            Text(s.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                            Text("최근 12개월 실거래 ${"%,d".format(s.n)}건", style = SubStyle)
+                            if (dongHit.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                dongHit.forEach { d -> Pill(d, false) { PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null; onOpen() } }
+                            }
+                        }
+                        HorizontalDivider(color = C.Track)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchField(v: String, ph: String, onChange: (String) -> Unit) {
+    Row(
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(start = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.Search, null, tint = C.Sub)
+        TextField(
+            v, onChange, placeholder = { Text(ph, color = C.Sub) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+    }
+}
+
+@Composable
+private fun RankList(rows: List<Triple<String, String, Int>>, top: Int, onClick: (Int) -> Unit) {
+    if (rows.isEmpty()) { ErrorBox("검색 결과가 없어요."); return }
+    LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        itemsIndexed(rows) { i, (name, sub, m) ->
+            Row(
+                Modifier.fillMaxWidth().background(Color.White).clickable { onClick(i) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("${i + 1}", fontWeight = FontWeight.Black, fontSize = 15.sp, color = if (i < 3) C.BrandInk else C.Sub, modifier = Modifier.width(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                    Text(sub, style = SubStyle)
+                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(C.Track)) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(m.toFloat() / top).clip(RoundedCornerShape(3.dp)).background(C.Brand))
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("${m}만", fontWeight = FontWeight.Black, fontSize = 18.sp, color = C.Ink)
+                    Text("중간 월세", style = SubStyle, fontSize = 12.sp)
+                }
+            }
+            HorizontalDivider(color = C.Track)
+        }
+    }
+}
+
+@Composable
+fun PriceDetailScreen(onBack: () -> Unit, onCompare: () -> Unit) {
+    var st by remember { mutableStateOf<Judge.Stats?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var dongs by remember { mutableStateOf<List<String>>(emptyList()) }
+    var dong by remember { mutableStateOf(PriceTarget.dong) }
+    LaunchedEffect(dong) {
+        st = null
+        runCatching { Repo.sgg(PriceTarget.sgg) }.onSuccess { d ->
+            dongs = d.dongs
+            st = Judge.stats(d, dong)
+        }.onFailure { failed = true }
+    }
+    Column(Modifier.fillMaxSize().background(C.Bg)) {
+        BackBar(PriceTarget.title + " 시세", onBack)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val s = st
+            when {
+                failed -> ErrorBox("데이터를 불러오지 못했어요.")
+                s == null -> Loading()
+                else -> {
+                    CardBox(padding = androidx.compose.foundation.layout.PaddingValues(18.dp)) {
+                        Text((dong ?: "구 전체") + " · 원룸(7평 이하) · 보증금 2천 이하", style = SubStyle)
+                        val uMed = PriceTarget.univ?.let { Repo.medianOf(it) }
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(if (s.p50.isNaN()) "-" else "${(if (dong == null && uMed != null) uMed.toDouble() else s.p50).roundToInt()}", fontSize = 40.sp, fontWeight = FontWeight.Black, color = C.Ink)
+                            Text("만원", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                            Spacer(Modifier.weight(1f))
+                            Text("거래 ${"%,d".format(s.n)}건", style = SubStyle, modifier = Modifier.padding(bottom = 10.dp))
+                        }
+                        if (!s.p25.isNaN()) Text("가운데 절반이 ${s.p25.roundToInt()}~${s.p75.roundToInt()}만원 사이예요", fontSize = 14.sp, color = C.Ink)
+                    }
+                    if (s.byType.isNotEmpty()) CardBox {
+                        Text("집 종류별 중간 월세", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                        val mx = s.byType.maxOf { it.second }
+                        s.byType.forEach { (n, v) ->
+                            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(n, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.width(92.dp))
+                                Box(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(C.Track)) {
+                                    Box(Modifier.fillMaxHeight().fillMaxWidth((v / mx).toFloat()).clip(RoundedCornerShape(6.dp)).background(C.Brand))
+                                }
+                                Text("${v.roundToInt()}만", fontSize = 15.sp, fontWeight = FontWeight.Black, color = C.Ink, modifier = Modifier.padding(start = 10.dp))
+                            }
+                        }
+                    }
+                    if (dongs.size > 1) {
+                        Text("동네별로 보기", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Pill("구 전체", dong == null, dark = true) { dong = null }
+                            dongs.take(40).forEach { d -> Pill(d, dong == d, dark = true) { dong = d } }
+                        }
+                    }
+                    Text("국토교통부 전월세 실거래가 · 신규 월세 계약 기준", style = SubStyle, fontSize = 12.sp)
+                }
+            }
+        }
+        PrimaryButton("이 근처 방 비교하기", Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), onClick = onCompare)
+    }
+}

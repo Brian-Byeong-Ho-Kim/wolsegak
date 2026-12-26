@@ -5,10 +5,15 @@
 //   POST /api/auth/email {email,next}→ 로그인 링크 메일 발송 (15분 유효, 한 번만)
 //   GET  /api/auth/email/verify?t=   → 링크 확인 → 세션 발급
 //   POST /api/auth/logout
+//   GET  /api/auth/google?next=/     → Google 로그인 화면으로 (&app=1: 안드로이드 앱에서 시작, 끝나면 wolsegak://auth 로 돌아감)
+//   GET  /api/auth/google/callback   → Google에서 돌아옴 → 세션 발급
+//   GET  /api/auth/app?t=            → 앱이 받은 일회용 토큰(2분)을 앱 안 웹 화면의 로그인 세션으로 바꿈
 //   GET|POST /api/auth/kakao/unlink  → 카카오 「연결 끊기」 알림(웹훅). 사용자가 카카오에서 앱 연결을 끊으면 계정을 지운다
 // 필요한 환경변수(Cloudflare Pages → Settings → Variables and Secrets):
 //   KAKAO_REST_KEY, KAKAO_CLIENT_SECRET(비밀)  — 카카오 로그인
 //   KAKAO_ADMIN_KEY(비밀), KAKAO_APP_ID        — 연결 끊기 알림 검증, 탈퇴 시 카카오 연결 끊기
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET(비밀) — Google 로그인 (Google Cloud Console의 「웹 애플리케이션」 OAuth 클라이언트,
+//     승인된 리디렉션 URI: https://www.wolsegak.com/api/auth/google/callback)
 //   RESEND_API_KEY(비밀), MAIL_FROM("월세각 <noreply@wolsegak.com>") — 이메일 로그인
 import { json, rand, sha256, cookies, setCookie, isLocal, db, upsertUser, startSession, currentUser, safeNext, sameOrigin, deleteUser, COOKIE } from '../../../lib/auth.js';
 
@@ -35,7 +40,7 @@ export async function onRequest(ctx) {
   if (request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
 
   if (path === 'config') {
-    return json({ kakao: !!env.KAKAO_REST_KEY, email: !!(env.RESEND_API_KEY && env.MAIL_FROM) || env.DEV_MAIL === '1' });
+    return json({ kakao: !!env.KAKAO_REST_KEY, google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), email: !!(env.RESEND_API_KEY && env.MAIL_FROM) || env.DEV_MAIL === '1' });
   }
 
   // ---------- 카카오 ----------
@@ -67,6 +72,49 @@ export async function onRequest(ctx) {
     const userId = await upsertUser(d, { provider: 'kakao', providerId: String(me.id), email, emailVerified: !!email, nickname: ka.profile?.nickname || me.properties?.nickname || null });
     // 카카오 토큰은 저장하지 않는다(로그인 확인에만 쓰고 버림)
     return redirect(back(next), [clear, await startSession(d, userId, request)]);
+  }
+
+  // ---------- Google ----------
+  if (path === 'google' && request.method === 'GET') {
+    const app = url.searchParams.get('app') === '1';
+    if (!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)) return app ? redirect('wolsegak://auth?error=' + encodeURIComponent('Google 로그인이 아직 준비 중이에요')) : redirect(back(url.searchParams.get('next'), 'Google 로그인이 아직 준비 중이에요'));
+    const site = env.SITE_ORIGIN || 'https://www.wolsegak.com';
+    if (!isLocal(request) && url.origin !== site) return redirect(`${site}${url.pathname}${url.search}`);
+    const state = rand(16);
+    const q = new URLSearchParams({ response_type: 'code', client_id: env.GOOGLE_CLIENT_ID, redirect_uri: `${url.origin}/api/auth/google/callback`, scope: 'openid email profile', state, prompt: 'select_account' });
+    return redirect(`https://accounts.google.com/o/oauth2/v2/auth?${q}`, [
+      setCookie('wsg_gst', `${state}|${app ? 1 : 0}|${safeNext(url.searchParams.get('next'))}`, { maxAge: 600, secure, path: '/api/auth' }),
+    ]);
+  }
+  if (path === 'google/callback') {
+    const [state, app, next] = (cookies(request).wsg_gst || '').split('|');
+    const clear = setCookie('wsg_gst', '', { maxAge: 0, secure, path: '/api/auth' });
+    const fail = msg => app === '1' ? redirect('wolsegak://auth?error=' + encodeURIComponent(msg), [clear]) : redirect(back(next, msg), [clear]);
+    if (!state || state !== url.searchParams.get('state')) return fail('로그인 요청이 만료됐어요. 다시 시도해 주세요');
+    if (url.searchParams.get('error')) return fail(url.searchParams.get('error') === 'access_denied' ? '로그인을 취소했어요' : 'Google 로그인을 완료하지 못했어요');
+    const tok = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code') || '', client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: `${url.origin}/api/auth/google/callback` }),
+    }).then(r => r.json()).catch(() => null);
+    if (!tok?.access_token) return fail('Google 로그인을 완료하지 못했어요');
+    const me = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${tok.access_token}` } }).then(r => r.json()).catch(() => null);
+    if (!me?.sub) return fail('Google 사용자 정보를 받지 못했어요');
+    const email = me.email && me.email_verified ? String(me.email).toLowerCase() : null;
+    const userId = await upsertUser(d, { provider: 'google', providerId: String(me.sub), email, emailVerified: !!email, nickname: me.name || null });
+    if (app === '1') {
+      // 앱: 브라우저에서 로그인했으므로, 일회용 토큰을 앱으로 넘기고 앱이 자기 웹 화면에서 세션으로 바꾼다
+      const t = rand(32);
+      await d.prepare('INSERT INTO wsg_login_tokens (token_hash, email, ip, expires, created) VALUES (?, ?, ?, ?, ?)').bind(await sha256(t), 'app:' + userId, '', Date.now() + 2 * 6e4, Date.now()).run();
+      return redirect(`wolsegak://auth?t=${t}`, [clear]);
+    }
+    return redirect(back(next), [clear, await startSession(d, userId, request)]);
+  }
+  if (path === 'app' && request.method === 'GET') {
+    const th = await sha256((url.searchParams.get('t') || '').replace(/[^A-Za-z0-9_-]/g, ''));
+    const row = await d.prepare('SELECT email, expires FROM wsg_login_tokens WHERE token_hash = ?').bind(th).first();
+    if (!row || !String(row.email).startsWith('app:') || row.expires < Date.now()) return redirect(back('/me/', '로그인이 만료됐어요. 다시 시도해 주세요'));
+    await d.prepare('DELETE FROM wsg_login_tokens WHERE token_hash = ?').bind(th).run();   // 한 번만
+    return redirect('/me/', [await startSession(d, String(row.email).slice(4), request)]);
   }
 
   // ---------- 카카오 연결 끊기 알림 (3초 안에 200으로 답해야 함) ----------
