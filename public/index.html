@@ -2365,6 +2365,15 @@ async function sendLink() {
   try {
     const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, next: nextHere() }) });
     const j = await r.json();
+    if (r.ok && j.code) {   // 앱 스토어 심사용 계정: 코드 입력
+      $('#acctMsg').innerHTML = '<span>심사용 로그인 코드를 넣어 주세요.</span><div class="erow" style="margin-top:8px"><input id="loginCode" autocomplete="one-time-code" placeholder="로그인 코드"><button type="button" id="codeGo">로그인</button></div>';
+      $('#codeGo').onclick = async () => {
+        const cr = await fetch('/api/auth/email/code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code: $('#loginCode').value, next: nextHere() }) }).catch(() => null);
+        const cj = cr ? await cr.json().catch(() => ({})) : {};
+        if (cr && cr.ok) location.href = cj.next || '/me/'; else $('#acctMsg').insertAdjacentHTML('beforeend', `<p>${escH(cj.error || '로그인하지 못했어요.')}</p>`);
+      };
+      $('#emailGo').disabled = false; return;
+    }
     $('#acctMsg').innerHTML = r.ok ? `<b>${escH(email)}</b>로 로그인 링크를 보냈어요. 15분 안에 메일의 버튼을 눌러 주세요.${j.dev_link ? `<br><a id="devLink" href="${escH(j.dev_link)}">[개발용] 링크 열기</a>` : ''}` : escH(j.error || '보내지 못했어요.');
   } catch (e) { $('#acctMsg').textContent = '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
   $('#emailGo').disabled = false;

@@ -4,6 +4,7 @@
 //   GET  /api/auth/kakao/callback    → 카카오에서 돌아옴 → 세션 발급
 //   POST /api/auth/email {email,next}→ 로그인 링크 메일 발송 (15분 유효, 한 번만)
 //   GET  /api/auth/email/verify?t=   → 링크 확인 → 세션 발급
+//   POST /api/auth/email/code {email,code,next} → 스토어 심사용 계정만: 메일 대신 코드로 로그인 (REVIEW_EMAIL, REVIEW_CODE)
 //   POST /api/auth/logout
 //   GET  /api/auth/google?next=/     → Google 로그인 화면으로 (&app=1: 안드로이드 앱에서 시작, 끝나면 wolsegak://auth 로 돌아감)
 //   GET  /api/auth/google/callback   → Google에서 돌아옴 → 세션 발급
@@ -14,6 +15,7 @@
 //   KAKAO_ADMIN_KEY(비밀), KAKAO_APP_ID        — 연결 끊기 알림 검증, 탈퇴 시 카카오 연결 끊기
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET(비밀) — Google 로그인 (Google Cloud Console의 「웹 애플리케이션」 OAuth 클라이언트,
 //     승인된 리디렉션 URI: https://www.wolsegak.com/api/auth/google/callback)
+//   REVIEW_EMAIL, REVIEW_CODE(비밀) — 앱 스토어 심사용 계정 (그 이메일만 메일 대신 코드로 로그인)
 //   RESEND_API_KEY(비밀), MAIL_FROM("월세각 <noreply@wolsegak.com>") — 이메일 로그인
 import { json, rand, sha256, cookies, setCookie, isLocal, db, upsertUser, startSession, currentUser, safeNext, sameOrigin, deleteUser, COOKIE } from '../../../lib/auth.js';
 
@@ -141,6 +143,8 @@ export async function onRequest(ctx) {
     const body = await request.json().catch(() => ({}));
     const email = String(body.email || '').trim().toLowerCase();
     if (!EMAIL.test(email)) return json({ error: '이메일 주소를 확인해 주세요' }, 400);
+    // 앱 스토어 심사용 계정은 메일함에 들어갈 수 없으니 코드로 로그인한다
+    if (env.REVIEW_EMAIL && env.REVIEW_CODE && email === String(env.REVIEW_EMAIL).trim().toLowerCase()) return json({ ok: true, code: true });
     const devMail = env.DEV_MAIL === '1' && isLocal(request);
     if (!(env.RESEND_API_KEY && env.MAIL_FROM) && !devMail) return json({ error: '이메일 로그인이 아직 준비 중이에요' }, 503);
     const ip = request.headers.get('cf-connecting-ip') || '';
@@ -163,6 +167,17 @@ export async function onRequest(ctx) {
     if (!r.ok) return json({ error: '메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요' }, 502);
     return json({ ok: true });
   }
+  if (path === 'email/code' && request.method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const email = String(body.email || '').trim().toLowerCase(), code = String(body.code || '').trim();
+    const okEmail = env.REVIEW_EMAIL && env.REVIEW_CODE && email === String(env.REVIEW_EMAIL).trim().toLowerCase();
+    // 길이가 달라도 같은 시간이 걸리게 해시끼리 비교
+    const same = okEmail && (await sha256(code)) === (await sha256(String(env.REVIEW_CODE).trim()));
+    if (!same) { await new Promise(r => setTimeout(r, 800)); return json({ error: '코드가 맞지 않아요' }, 401); }
+    const userId = await upsertUser(d, { provider: 'email', providerId: email, email, emailVerified: true, nickname: '심사용' });
+    return json({ ok: true, next: safeNext(body.next) }, 200, { 'set-cookie': await startSession(d, userId, request) });
+  }
+
   // 메일 보안 검사기가 링크를 미리 열어 일회용 링크를 써 버리지 않도록, GET은 확인 화면만 보여 주고 POST로 로그인한다
   if (path === 'email/verify' && request.method === 'GET') {
     const t = (url.searchParams.get('t') || '').replace(/[^A-Za-z0-9_-]/g, ''), next = safeNext(url.searchParams.get('next'));
