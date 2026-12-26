@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* 휴대폰은 앱과 같은 대화형 첫 화면으로 (PC 버전을 고른 경우·주소에 조건이 붙은 경우 제외). 서버(_middleware.js)와 같은 규칙 */(function(){try{if(location.pathname!=='/'||location.hash.length>1)return;var q=location.search.replace(/^\?/,'').split('&').filter(function(p){return p&&!/^(t|ref|source|fbclid|gclid|utm_[a-z_]+)=/.test(p)});if(q.length)return;if(/(?:^|;\s*)wsg_view=pc(?:;|$)/.test(document.cookie))return;if(/iPhone|iPod|Android.+Mobile|Windows Phone|\bMobi\b/i.test(navigator.userAgent))location.replace('/start/'+location.search)}catch(e){}})();</script>
-<script>/* 앱 지도 탭(/?appmap=1): 지도가 전체화면이 되기 전까지 PC 메인 화면이 비치지 않게 가린다 */if(/[?&]appmap=1(&|$)/.test(location.search)){document.documentElement.classList.add('appmap');var s=document.createElement('style');s.textContent='html.appmap,html.appmap body{background:#f1ece6}html.appmap body{visibility:hidden}html.appmap #mapWrap.fs{visibility:visible}html.appmap .wzoom{display:flex!important}';document.head.appendChild(s)}</script>
+<script>/* 앱 지도 탭(/?appmap=1): 지도가 전체화면이 되기 전까지 PC 메인 화면이 비치지 않게 가린다 */if(/[?&]appmap=1(&|$)/.test(location.search)){document.documentElement.classList.add('appmap');var s=document.createElement('style');s.textContent='html.appmap,html.appmap body{background:#f1ece6}html.appmap body{visibility:hidden}html.appmap #mapWrap.fs{visibility:visible}';document.head.appendChild(s)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#ff6b3d">
