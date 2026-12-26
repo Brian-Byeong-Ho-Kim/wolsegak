@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wolsegak.app.data.Judge
+import com.wolsegak.app.data.Listing
 import com.wolsegak.app.data.Repo
 import com.wolsegak.app.data.Store
 import kotlinx.coroutines.delay
@@ -97,6 +98,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
     askWhere = {
         step = Step.WHERE
         bot("어느 학교나 동네 근처예요?")
+        bot("직방·다방 매물 링크를 붙여 넣어도 돼요. 링크에서 가격·위치를 읽어 올게요.")
         chips = listOf("성균관대", "고려대", "연세대", "관악구 신림동").map { s -> Chip(s) { input = ""; handleWhere(s, ::me, ::bot, { c -> chips = c }) { code, d, label -> sgg = code; dong = d; place = label; bot("$label 근처로 볼게요."); askDep() } } }
     }
     askDep = {
@@ -145,9 +147,45 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
         }
     }
 
+    // 매물 링크·공유 문구: 읽은 값은 채우고, 못 읽은 것만 이어서 묻는다
+    fun fromLink(t: String) {
+        me(t)
+        val url = Listing.link(t)
+        scope.launch {
+            var text = t
+            if (url != null) {
+                if (Listing.isNaver(url)) { bot("네이버 부동산 링크는 가격·위치를 읽을 수 없어요. 보증금·월세를 직접 알려 주세요."); if (step == Step.WHERE) askWhere(); return@launch }
+                bot("링크를 읽는 중이에요…")
+                val pv = Listing.preview(url)
+                if (pv.isFailure) { bot((pv.exceptionOrNull()?.message ?: "링크를 읽지 못했어요") + " 직접 알려 주세요."); if (step == Step.WHERE) askWhere(); return@launch }
+                text = t.replace(url, " ") + " " + pv.getOrNull().orEmpty()
+            }
+            runCatching { Repo.ensureIndex() }
+            val r = Listing.parse(text)
+            val a = Repo.searchArea(r.text)
+            val got = mutableListOf<String>()
+            if (a != null) { sgg = a.first.code; dong = a.second; place = a.first.short + (a.second?.let { " $it" } ?: ""); got += "📍 $place" }
+            r.dep?.let { dep = it; got += "보증금 ${Judge.won(it.toInt())}" }
+            if (r.jeonse) { bot("전세는 아직 앱에서 비교하지 못해요. 웹에서 확인해 주세요."); return@launch }
+            r.rent?.let { rent = it; got += "월세 ${it.toInt()}만원" }
+            r.area?.let { area = it; got += "${it}㎡" }
+            r.fee?.let { got += "관리비 ${it}만원" }
+            bot(if (got.isEmpty()) "링크에서 조건을 읽지 못했어요. 하나씩 여쭤볼게요." else "읽은 내용: " + got.joinToString(" · "))
+            when {
+                a == null -> { bot("위치는 링크에 없어서 직접 알려 주세요."); step = Step.WHERE; chips = emptyList() }
+                r.dep == null -> askDep()
+                r.rent == null -> askRent()
+                r.fee != null -> finish(r.fee)
+                r.area == null -> askSize()
+                else -> askFee()
+            }
+        }
+    }
+
     fun submit() {
         val t = input.trim(); if (t.isEmpty()) return
         input = ""
+        if (Listing.link(t) != null || (step == Step.WHERE && Regex("보증금|월세").containsMatchIn(t))) { fromLink(t); return }
         when (step) {
             Step.WHERE -> handleWhere(t, ::me, ::bot, { c -> chips = c }) { code, d, label -> sgg = code; dong = d; place = label; bot("$label 근처로 볼게요."); askDep() }
             Step.DEP -> { me(t); val v = Judge.money(t); if (v == null) bot("숫자로 적어 주세요. 예: 500 또는 1천") else { dep = v; askRent() } }
@@ -202,7 +240,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
         ) {
             TextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f),
-                placeholder = { Text(if (step == Step.WHERE) "학교 이름이나 동네 (예: 성균관대)" else "직접 입력 (예: 500)", color = C.Sub) },
+                placeholder = { Text(if (step == Step.WHERE) "학교·동네 또는 매물 링크 붙여넣기" else "직접 입력 (예: 500)", color = C.Sub) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = if (step == Step.WHERE) KeyboardType.Text else KeyboardType.Text, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit() }),
