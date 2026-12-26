@@ -98,7 +98,7 @@ export async function onRequest(ctx) {
       method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ grant_type: 'authorization_code', code: url.searchParams.get('code') || '', client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: `${url.origin}/api/auth/google/callback` }),
     }).then(r => r.json()).catch(() => null);
-    if (!tok?.access_token) return fail('Google 로그인을 완료하지 못했어요');
+if (!tok?.access_token) { console.log('google token error', tok?.error, tok?.error_description); return fail(`Google 로그인을 완료하지 못했어요 (${String(tok?.error || 'network').replace(/[^a-z_]/g, '')})`); }
     const me = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${tok.access_token}` } }).then(r => r.json()).catch(() => null);
     if (!me?.sub) return fail('Google 사용자 정보를 받지 못했어요');
     const email = me.email && me.email_verified ? String(me.email).toLowerCase() : null;
