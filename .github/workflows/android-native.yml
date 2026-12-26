@@ -16,14 +16,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: 릴리즈 번호 정하기
+        run: echo "VC=$((1000 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
       - name: 시험용 앱(APK) 만들기
         working-directory: android-native
         env:
           VERSION_CODE: ${{ github.run_number }}
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon assembleDebug
+          mv app/build/outputs/apk/debug/*.apk "app/build/outputs/apk/debug/wolsegak-$VC.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: wolsegak-native-debug-apk
+          name: wolsegak-${{ env.VC }}-debug-apk
           path: android-native/app/build/outputs/apk/debug/*.apk
       - name: 스토어 등록용 앱(AAB) 만들기
         env:
@@ -47,9 +51,10 @@ jobs:
           echo "키 파일 크기: $(stat -c %s "$RUNNER_TEMP/upload.jks") bytes"
           export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           cd android-native && gradle --no-daemon bundleRelease
+          mv app/build/outputs/bundle/release/*.aab "app/build/outputs/bundle/release/wolsegak-$VC.aab"
           echo "AAB_BUILT=1" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         if: env.AAB_BUILT == '1'
         with:
-          name: wolsegak-native-release-aab
+          name: wolsegak-${{ env.VC }}-release-aab
           path: android-native/app/build/outputs/bundle/release/*.aab
