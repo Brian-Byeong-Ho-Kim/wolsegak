@@ -243,8 +243,9 @@
     const safe = ITEMS.map((it, i) => it[6] === 's' ? row(i) : '').join('');
     const cam = cctv ? `<div class="it s" style="--c:${C_CAM};cursor:default"><span class="dt"></span><span class="lb">CCTV</span><span class="nm">300m 안 공공 CCTV</span><span class="d">${cctv.cams}대</span></div>` : '';
     const life = ITEMS.map((it, i) => it[6] !== 's' ? row(i) : '').join('');
-    h += `<h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
-    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 실제 걷는 길로(카카오 도보 경로) · 누르면 지도에서 보여요</div>';
+    // 처음에는 정문까지 거리만 보여 주고, 치안·생활편의는 눌러서 펼친다
+    h += `<details class="nbmore"><summary style="cursor:pointer;margin:10px 0 2px;font-weight:700;font-size:13px;color:#57534e">주변 치안·생활편의 보기${cctv ? ` · CCTV ${cctv.cams}대` : ''}</summary><h4>치안·안전</h4>${safe + cam || '<div style="opacity:.6">찾지 못했어요</div>'}<h4>생활편의</h4>${life || '<div style="opacity:.6">찾지 못했어요</div>'}`;
+    h += '<div class="src">카카오 장소 정보' + (cctv ? ' · CCTV는 행정안전부 공공데이터' : '') + ' · 거리는 직선, 도보 시간은 추정 · 정문·지하철·버스는 실제 걷는 길로(카카오 도보 경로) · 누르면 지도에서 보여요</div></details>';
     bd.innerHTML = h;
     bd.querySelectorAll('button.it').forEach(b => b.onclick = () => { const r = found[+b.dataset.i]; if (r && theMap) theMap.panTo(new kakao.maps.LatLng(r.lat, r.lng)); });
   }
