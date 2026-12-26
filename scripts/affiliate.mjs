@@ -31,6 +31,7 @@ export const affiliateSection = ({ heading = '이 방 계약했다면, 이사 �
   <p class="aff-note">자취방 계약 직후 많이 찾는 것들만 골랐어요. 눌러서 쿠팡에서 바로 살펴보세요.</p>
 
   <p class="aff-ftc">${AFFILIATE_FTC}</p>
+  <p class="aff-note" style="margin-top:4px"><a href="/checklist/"><b>📋 자취방 입주 체크리스트 전체 보기 →</b></a> 계약 직후·입주 날·첫 주에 챙길 것 26가지</p>
 
   <div class="aff-grid">
 ${AFFILIATE_ITEMS.map(it => `    <a class="aff-item" href="${it.href}" target="_blank" rel="sponsored noopener noreferrer">

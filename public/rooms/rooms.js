@@ -230,7 +230,7 @@ if (page === 'view') {
     var expired = r.expires < j.now, closed = r.status === 'done' || expired;
     var gal = r.photos ? '<div class="gal">' + Array.from({ length: r.photos }, function (_, i) { return '<img src="/rooms/photo/?id=' + r.id + '&i=' + i + '" alt="방 사진 ' + (i + 1) + '" loading="lazy">'; }).join('') + '</div>' : '';
     var opts = (r.opts || '').split(',').filter(Boolean);
-    var contact = closed ? '<p class="empty" style="margin-top:12px">' + (r.status === 'done' ? '거래가 끝난 글이에요.' : '게시 기간(30일)이 지난 글이에요.') + '</p>'
+    var contact = closed ? '<p class="empty" style="margin-top:12px">' + (r.status === 'done' ? '거래가 끝난 글이에요.' + (j.mine ? ' 새 집 입주 준비는 <a href="/checklist/">입주 체크리스트</a>에서 챙겨 보세요.' : '') : '게시 기간(30일)이 지난 글이에요.') + '</p>'
       : r.contact ? '<a class="contact" href="' + esc(r.contact) + '" target="_blank" rel="noopener nofollow">💬 카카오 오픈채팅으로 문의하기</a><p class="hint">문의할 때도 보증금·계약금은 집주인과 계약할 때만 내세요.</p>'
       : '<a class="contact" href="/api/auth/kakao?next=' + encodeURIComponent(location.pathname + location.search) + '">로그인하고 연락처 보기</a><p class="hint">연락처는 로그인한 사람에게만 보여요. <a href="/?login=1&next=' + encodeURIComponent(location.pathname + location.search) + '">이메일로 로그인</a></p>';
     var mine = j.mine ? '<div class="mine" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><b>내 글 관리</b> <small style="color:var(--sub)">조회 ' + (r.views || 0) + ' · ' + (expired ? '기간 지남' : new Date(r.expires).toLocaleDateString('ko-KR') + '까지 게시') + '</small><div class="acts">'

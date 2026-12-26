@@ -128,7 +128,7 @@ li:last-child{border-bottom:0}
   $('cmkpis').innerHTML = [['공개 리뷰', c.reviews, '개'], ['게시 중인 방', c.roomsOpen, '개'], ['방 구해요 알림', c.wants, '명'], ['동네 질문', c.questions, '개'], ['신고로 확인 중', c.reported, '건']].map(function (k) {
     return '<div class="kpi"><span>' + k[0] + '</span><b>' + fmt(k[1] || 0) + '</b><em>' + k[2] + '</em></div>';
   }).join('');
-  $('cmnote').textContent = '최근 30일: 새 리뷰 ' + fmt(c.reviews30 || 0) + ' · 오픈채팅 클릭 ' + fmt(e.room_contact || 0) + ' · 방 글 공유 ' + fmt((e.room_share_native || 0) + (e.room_share_copy || 0) + (e.room_text_copy || 0)) + ' · 거래 완료 누적 ' + fmt(c.roomsDone || 0) + ' · 관심 지역 알림 ' + fmt(c.areas || 0) + '명 · 답변 ' + fmt(c.answers || 0) + ' · 도움돼요 ' + fmt(c.helpful || 0);
+  $('cmnote').textContent = '최근 30일: 새 리뷰 ' + fmt(c.reviews30 || 0) + ' · 오픈채팅 클릭 ' + fmt(e.room_contact || 0) + ' · 방 글 공유 ' + fmt((e.room_share_native || 0) + (e.room_share_copy || 0) + (e.room_text_copy || 0)) + ' · 체크리스트 쿠팡 클릭 ' + fmt(e.checklist_click || 0) + ' · 거래 완료 누적 ' + fmt(c.roomsDone || 0) + ' · 관심 지역 알림 ' + fmt(c.areas || 0) + '명 · 답변 ' + fmt(c.answers || 0) + ' · 도움돼요 ' + fmt(c.helpful || 0);
   var refs = s.topRefs || [];
   $('refs').innerHTML = refs.length ? refs.map(function (r) {
     return '<li><span>' + String(r.label).replace(/[<>&"]/g, '') + '</span><b>' + fmt(r.n) + '회</b></li>';
