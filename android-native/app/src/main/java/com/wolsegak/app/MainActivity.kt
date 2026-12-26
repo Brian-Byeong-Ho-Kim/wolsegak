@@ -148,7 +148,16 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                         nav.switchTab("map")
                     })
                 }
-                composable("prices") { PricesScreen { nav.navigate("priceDetail") } }
+                composable("prices") {
+                    // 학교·역·동을 고르면 웹과 같은 상세 시세 페이지를 바로 띄우고, 웹 페이지가 없는 곳만 앱 화면으로 보여 준다
+                    PricesScreen {
+                        val w = com.wolsegak.app.ui.PriceTarget.web
+                        if (w == null) nav.navigate("priceDetail")
+                        else kotlinx.coroutines.MainScope().launch {
+                            if (runCatching { Api.text(w) }.isSuccess) openWeb(com.wolsegak.app.ui.PriceTarget.title + " 시세", Api.BASE + w) else nav.navigate("priceDetail")
+                        }
+                    }
+                }
                 composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { nav.switchTab("compare") }) }
                 composable("map") { com.wolsegak.app.ui.MapScreen() }
                 composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, onWrite = { t -> nav.navigate(if (t == 0) "roomNew" else "reviewNew") }) }
