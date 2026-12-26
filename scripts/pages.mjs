@@ -175,9 +175,14 @@ async function univPage(u, all) {
   const aka = (u.a || []).slice(0, 2).join('·');            // 예: KAIST·카이스트
   const fullT = aka ? (/[()]/.test(full) ? `${full} · ${aka}` : `${full}(${aka})`) : full;
   const enough = s.n >= 15;
-  const title = enough ? `${fullT} 자취방 월세 시세 — 원룸 중간 월세 ${fmt(s.m)}만원 | 월세각` : `${fullT} 자취방 월세 시세 | 월세각`;
+  // 검색어("○○대 근처 원룸 월세")에 맞춘 제목: 약칭 + 캠퍼스 + 연도 + 중간값·건수
+  const ko = (u.a || []).find(a => /^[가-힣]+$/.test(a) && a.length <= 5);
+  const shortN = /대학교$/.test(u.name) ? u.name.replace(/대학교$/, '대') : (ko || u.name);
+  const shortT = shortN + (u.campus !== '본교' && !/[(（]/.test(u.name) ? ` ${u.campus}` : '');
+  const yr = String(index.to || '').slice(0, 4) || String(new Date().getFullYear());
+  const title = enough ? `${shortT} 근처 원룸 월세 시세 ${yr} · 중간 ${fmt(s.m)}만원(${s.n.toLocaleString()}건) | 월세각` : `${shortT} 근처 원룸 월세 시세 ${yr} | 월세각`;
   const desc = enough
-    ? `${fullT} 근처(${place}) 원룸 실거래 ${s.n.toLocaleString()}건 기준 보증금 2천만원 이하 중간 월세 ${fmt(s.m)}만원, 보통 ${fmt(s.p25)}~${fmt(s.p75)}만원. 국토교통부 실거래가로 본 동네별·크기별 시세와 계약 전 확인사항.`
+    ? `${fullT} 근처(${place}) 원룸 월세 중간 ${fmt(s.m)}만원, 보통 ${fmt(s.p25)}~${fmt(s.p75)}만원. ${yr}년 1년치 국토교통부 실거래 ${s.n.toLocaleString()}건 전체 기준(보증금 2천만원 이하). 하위 25% 가격, 동네별 시세, 근처 더 싼 지역, 본 방 적정가 판정까지.`
     : `${full} 근처(${place}) 전월세 실거래 시세. 국토교통부 실거래가로 같은 동네 비슷한 집과 보증금·월세를 비교해 보세요.`;
   const hash = new URLSearchParams({ u: u.name, s: u.sgg }).toString();
   const same = all.filter(x => x.sgg === u.sgg && x !== u).slice(0, 12);

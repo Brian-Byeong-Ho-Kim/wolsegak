@@ -148,7 +148,9 @@ export async function buildStationPages(index, slugOf) {
     const lines = s.lines.length ? s.lines.join('·') : '';
     const near = list.filter(o => o !== s).map(o => ({ o, d: dist(s, o) })).sort((a, b) => a.d - b.d).slice(0, 6);
     const univs = (index.univ || []).filter(u => u.sgg === s.sgg).slice(0, 8);
-    const title = `${s.n} 원룸 월세 시세 — 역에서 5·10·15분 거리별 실거래 | 월세각`;
+    const yr = (d.to || '').slice(0, 4) || BUILT.slice(0, 4);
+    const sn = /역$/.test(s.n) ? s.n : s.n + '역';
+    const title = m ? `${sn} 근처 원룸 월세 시세 ${yr} · ${gshort} 중간 ${m}만원 | 월세각` : `${sn} 근처 원룸 월세 시세 ${yr} — 역에서 거리별 실거래 | 월세각`;
     const desc = `${s.n}${lines ? '(' + lines + ')' : ''} 주변 원룸·투룸 월세와 소형 전세 실거래를 역에서 직선 300m·650m·1km 구간별 계약 중앙값으로 비교해요.${m ? ` ${gshort} 원룸형 월세 중앙값 ${m}만원(${per}, ${one.length.toLocaleString()}건).` : ''} 본 방 보증금·월세로 바로 판정해 보세요.`;
     const canon = `${SITE}/station/${encodeURIComponent(s.slug)}/`;
     const cheap = m ? cheaper(s.sgg, s.lat, s.lng) : [];
