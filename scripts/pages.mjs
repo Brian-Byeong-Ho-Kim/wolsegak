@@ -85,14 +85,14 @@ async function stats(code) {
 }
 
 // ---- 공통 조각 ----
-const head = ({ title, desc, path, extra = '' }) => `<!doctype html>
+const head = ({ title, desc, path, extra = '', noindex = false }) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${SITE}${path}">
+${noindex ? '<meta name="robots" content="noindex,follow">\n' : ''}<link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="월세각">
 <meta property="og:url" content="${SITE}${path}">
@@ -214,7 +214,7 @@ async function univPage(u, all) {
       ...(enough ? [dataset({ name: `${full} 근처(${place}) 원룸 월세 실거래 통계`, description: answer, url: SITE + path, period, place: s.name, n: s.n, dateModified: BUILT })] : []),
       ...vids.map(v => videoLd(v, full))] },
   ];
-  const html = head({ title, desc, path, extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` }).replace('<div class="wrap">', '<div class="wrap split">') + `
+  const html = head({ title, desc, path, noindex: !enough, extra: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` }).replace('<div class="wrap">', '<div class="wrap split">') + `
 <nav class="crumb"><a href="/">월세각</a> › <a href="/u/">학교별 월세 시세</a> › ${esc(full)}</nav>
 <h1>${esc(full)} 자취방 월세 시세</h1>${aka ? `\n<p class="aka">${esc((u.a || []).join(' · '))}</p>` : ''}
 <p class="lead">${esc(u.addr)} · <b>${esc(s.name)}</b> 실거래 기준 · ${period}</p>${answer ? `\n<p class="answer">${esc(answer)}</p>` : ''}
@@ -339,7 +339,7 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
-const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.map(p => [p.path, '0.7', 'weekly'])];
+const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.filter(p => p.s.n >= 15).map(p => [p.path, '0.7', 'weekly'])]  // 거래가 적어 내용이 얇은 학교는 noindex·사이트맵 제외;
 { // 「방 넘겨요」 게시판 페이지의 CSS·JS 주소에 내용 해시를 붙인다 (고친 파일을 브라우저가 바로 받게)
   const { createHash: ch } = await import('node:crypto');
   const h = f => ch('md5').update(readFileSync(new URL('public/rooms/' + f, root))).digest('hex').slice(0, 8);

@@ -102,14 +102,14 @@ ${preset ? `<script>window.__ST=${JSON.stringify(preset).replace(/</g, '\\u003c'
 `;
 }
 
-function head({ title, desc, canon, ld, v }) {
+function head({ title, desc, canon, ld, v, noindex = false }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(desc)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:image" content="${SITE}/og/default.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -173,8 +173,8 @@ export async function buildStationPages(index, slugOf) {
     const extra = `<section class="card links"><p style="margin:0 0 10px"><a href="/station/#lines">🚇 노선도에서 다른 역 고르기 →</a></p>${near.length ? `<h2>가까운 역</h2><p class="chips">${near.map(x => `<a href="/station/${encodeURIComponent(x.o.slug)}/">${esc(x.o.n)} <small>${(x.d / 1000).toFixed(1)}km</small></a>`).join('')}</p>` : ''}${univs.length ? `<h2>${esc(gshort)} 학교별 시세</h2><p class="chips">${univs.map(u => `<a href="/u/${encodeURIComponent(slugOf ? slugOf(u) : u.name)}/">${esc(u.name)}</a>`).join('')}</p>` : ''}</section>`;
     const preset = { n: s.n, slug: s.slug, lat: s.lat, lng: s.lng, lines: s.lines, sgg: s.sgg, region: s.region };
     await mkdir(new URL(`station/${s.slug}/`, pub), { recursive: true });
-    await writeFile(new URL(`station/${s.slug}/index.html`, pub), head({ title, desc, canon, ld, v }) + body({ h1: `${s.n} 주변 원룸 월세`, sub: `${s.region}${lines ? ' · ' + lines : ''}`, intro, extra, preset, v }));
-    urls.push([`/station/${encodeURIComponent(s.slug)}/`, s.lines.length ? '0.6' : '0.4', 'weekly']);
+    await writeFile(new URL(`station/${s.slug}/index.html`, pub), head({ title, desc, canon, ld, v, noindex: !m }) + body({ h1: `${s.n} 주변 원룸 월세`, sub: `${s.region}${lines ? ' · ' + lines : ''}`, intro, extra, preset, v }));
+    if (m) urls.push([`/station/${encodeURIComponent(s.slug)}/`, s.lines.length ? '0.6' : '0.4', 'weekly']);  // 구 원룸 거래가 15건 미만이면 noindex·사이트맵 제외
   }
   console.log(`역별 페이지 ${urls.length}곳`);
   return urls;
