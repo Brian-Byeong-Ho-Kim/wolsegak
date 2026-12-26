@@ -4,12 +4,15 @@ import android.annotation.SuppressLint
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
+import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +41,13 @@ fun MapScreen() {
     var web by remember { mutableStateOf<WebView?>(null) }
     var ready by remember { mutableStateOf(false) }
     val main = remember { Handler(Looper.getMainLooper()) }
+    // 웹 지도의 「내 위치」: 페이지가 위치를 물으면 안드로이드 위치 권한을 받아서 넘겨 준다
+    var geoAsk by remember { mutableStateOf<Pair<String, GeolocationPermissions.Callback>?>(null) }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        val ok = r.values.any { it }
+        geoAsk?.let { (origin, cb) -> cb.invoke(origin, ok, false) }
+        geoAsk = null
+    }
 
     BackHandler(enabled = web?.canGoBack() == true) { web?.goBack() }
 
@@ -57,7 +67,15 @@ fun MapScreen() {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                webChromeClient = WebChromeClient()
+                settings.setGeolocationEnabled(true)
+                webChromeClient = object : WebChromeClient() {
+                    override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                        main.post {
+                            geoAsk = origin to callback
+                            permLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }
+                    }
+                }
                 webViewClient = WebViewClient()
                 addJavascriptInterface(object {
                     @JavascriptInterface fun onReady() { main.post { ready = true } }
