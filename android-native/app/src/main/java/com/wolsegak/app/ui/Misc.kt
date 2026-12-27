@@ -407,4 +407,4 @@ fun OnboardingScreen(onStart: () -> Unit, onLogin: () -> Unit) {
 fun openExternal(ctx: android.content.Context, url: String) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
 
 /** 앱 안 웹 화면 공통 손질: 머리글·바닥글 감춤, 버튼 누르는 영역 넓힘 */
-const val APP_WEB_CSS = "if(!/appmap=1/.test(location.search)&&!document.getElementById('wsgAppCss')){var s=document.createElement('style');s.id='wsgAppCss';s.textContent='body>header,header:first-of-type,footer{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}"
+const val APP_WEB_CSS = "if(!/appmap=1/.test(location.search)&&!document.getElementById('wsgAppCss')){var s=document.createElement('style');s.id='wsgAppCss';s.textContent='body>header,header:first-of-type,footer,#umapWrap{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}"
