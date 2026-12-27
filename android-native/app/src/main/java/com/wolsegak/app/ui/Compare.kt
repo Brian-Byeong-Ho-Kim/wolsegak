@@ -162,14 +162,14 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             else -> finish(fee)
         }
     }
-    finish = { fee ->
+    finish = { f ->
         step = Step.WORKING
         chips = emptyList()
         bot("실거래와 비교하는 중이에요…")
         scope.launch {
             runCatching {
                 val data = Repo.sgg(sgg!!)
-                Judge.run(data, Judge.Input(sgg!!, dong, place, dep, rent, fee, area))
+                Judge.run(data, Judge.Input(sgg!!, dong, place, dep, rent, f, area))
             }.onSuccess { r ->
                 Session.result = r
                 store.addRecent(Store.Saved(r.level.label, r.level.name, place, dep.toInt(), rent.toInt(), System.currentTimeMillis()))
@@ -179,7 +179,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
                 chips = listOf(Chip("결과 다시 보기") { onResult() }, Chip("다른 방 비교", alt = true) { msgs.clear(); sgg = null; dong = null; place = ""; hasDep = false; hasRent = false; fee = null; area = null; askWhere() })
             }.onFailure {
                 bot("데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")
-                chips = listOf(Chip("다시 시도") { finish(fee) })
+                chips = listOf(Chip("다시 시도") { finish(f) })
             }
         }
     }
