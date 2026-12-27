@@ -45,7 +45,7 @@ object C {
     val Bg = Color(0xFFFFF8F3)
     val Card = Color.White
     val Ink = Color(0xFF1F1A17)
-    val Sub = Color(0xFF6D635C)
+    val Sub = Color(0xFF5A514B)   // 안내 글씨: 연한 배경에서도 읽히게 조금 진하게
     val Line = Color(0xFFEFE3DA)
     val Soft = Color(0xFFFFF1E8)
     val Track = Color(0xFFF4EBE4)

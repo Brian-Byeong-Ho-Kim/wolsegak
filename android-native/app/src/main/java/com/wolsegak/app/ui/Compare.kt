@@ -275,6 +275,15 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.White).padding(start = 6.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // 📋 클립보드의 직방·다방 링크를 바로 붙여 넣어 판정
+            if (step == Step.WHERE) {
+                val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+                androidx.compose.material3.TextButton(onClick = {
+                    val t = clip.getText()?.text?.trim().orEmpty()
+                    if (Listing.link(t) != null || Regex("보증금|월세").containsMatchIn(t)) fromLink(t)
+                    else bot("복사된 매물 링크가 없어요. 직방·다방 앱에서 「공유 → 링크 복사」 후 다시 눌러 주세요.")
+                }) { Text("📋 링크", fontWeight = FontWeight.Bold, color = C.BrandInk) }
+            }
             TextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f),
                 placeholder = { Text(if (step == Step.WHERE) "학교·동네 또는 매물 링크 붙여넣기" else "직접 입력 (예: 500)", color = C.Sub) },

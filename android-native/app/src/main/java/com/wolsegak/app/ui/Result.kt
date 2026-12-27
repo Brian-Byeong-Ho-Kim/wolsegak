@@ -22,6 +22,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -100,18 +103,27 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
                 Tile(Modifier.weight(1f), "전세로 환산하면", Judge.won(jeonse) + "만", "전환율 연 6% 기준")
                 Tile(Modifier.weight(1f), "적정 중간과 차이", "${if (r.diff > 0) "+" else ""}${r.diff.roundToInt()}만원", "내 보증금 기준 중간 ${r.p50.roundToInt()}만")
             }
-            if (r.recent.isNotEmpty()) CardBox {
-                Text("비슷한 최근 실거래", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
-                Spacer(Modifier.height(6.dp))
+            // 협상 도우미: 중간보다 비싸면 보낼 문자를 바로 복사
+            if (r.n >= 8 && r.diff >= 1) {
+                val msg = "안녕하세요, ${r.input.place} 방 문의드린 사람입니다. 국토부 실거래가를 보니 비슷한 방이 보증금 ${Judge.won(r.input.deposit.roundToInt())}에 월세 ${r.p50.roundToInt()}만원 정도에 계약되던데, 월세를 ${r.p50.roundToInt()}만원으로 조정 가능할까요?"
+                SecondaryButton("💬 협상 문자 복사 (월세 ${r.p50.roundToInt()}만원 제안)", Modifier.fillMaxWidth()) {
+                    (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("협상 문자", msg))
+                    android.widget.Toast.makeText(ctx, "복사했어요. 문자나 카톡에 붙여 넣으세요.", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            if (r.recent.isNotEmpty()) Fold("🧾 최근 비슷한 실거래 ${r.recent.size}건") {
+                Text("신고된 계약만 있어요. 같은 건물이라도 층·방향·옵션·관리비에 따라 달라요.", style = SubStyle, fontSize = 12.sp)
                 r.recent.forEachIndexed { i, x ->
                     if (i > 0) HorizontalDivider(color = C.Track)
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         val ym = x.yymmdd.toString().padStart(6, '0')
-                        Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}", fontSize = 14.sp, color = C.Ink)
+                        Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}.${ym.takeLast(2)}", fontSize = 14.sp, color = C.Ink)
                         Text("${Judge.won(x.deposit)} / ${x.rent}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.Ink)
                     }
                 }
             }
+            Fold("🧮 중개보수(복비) 상한") { Brokerage(r.input.deposit, r.input.rent) }
             Text("국토교통부 전월세 실거래가 · ${r.updated} 업데이트 · 보증금 차이는 연 6%로 환산", style = SubStyle, fontSize = 12.sp)
             Spacer(Modifier.height(4.dp))
         }
@@ -144,4 +156,33 @@ private fun Meter(pct: Double) {
             drawRoundRect(C.Ink, Offset(x - 3.dp.toPx(), y - 6.dp.toPx()), Size(6.dp.toPx(), h + 12.dp.toPx()), CornerRadius(3.dp.toPx()))
         }
     }
+}
+
+/** 처음엔 제목만 보이고, 누르면 펼쳐지는 카드 */
+@Composable
+private fun Fold(title: String, content: @Composable () -> Unit) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    CardBox {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.weight(1f))
+            Text(if (open) "접기 ▲" else "보기 ▼", style = SubStyle)
+        }
+        if (open) { Spacer(Modifier.height(8.dp)); content() }
+    }
+}
+
+/** 주택 임대차 중개보수 상한 (공인중개사법 시행규칙 제20조, 2021.10 개정 요율) */
+@Composable
+private fun Brokerage(dep: Double, rent: Double) {
+    var base = dep + rent * 100
+    val months = if (base < 5000) 70 else 100
+    if (base < 5000) base = dep + rent * 70
+    val (rate, cap) = when {
+        base < 5000 -> 0.005 to 20.0; base < 10000 -> 0.004 to 30.0; base < 60000 -> 0.003 to null
+        base < 120000 -> 0.004 to null; base < 150000 -> 0.005 to null; else -> 0.006 to null
+    }
+    val max = (base * rate).let { v -> if (cap != null) minOf(v, cap) else v }
+    Text("%,d원까지".format((max * 10000).roundToInt()), fontSize = 24.sp, fontWeight = FontWeight.Black, color = C.Ink)
+    Text("거래금액 = 보증금 + 월세 × ${months}개월 = ${Judge.won(base.roundToInt())}만 × 상한요율 ${"%.1f".format(rate * 100)}%" + (cap?.let { ", 한도 ${it.roundToInt()}만원 중 작은 금액" } ?: ""), style = SubStyle, modifier = Modifier.padding(top = 4.dp))
+    Text("· 상한 안에서 협의할 수 있어요. 부가세 포함 최종 금액을 계약 전에 확인하세요.\n· 오피스텔은 기준이 달라요.\n· 현금·계좌이체로 10만원 이상 냈다면 현금영수증을 받으세요.", style = SubStyle, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
 }
