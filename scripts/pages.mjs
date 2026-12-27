@@ -1,6 +1,7 @@
 // 학교별 월세 시세 페이지(public/u/…)와 sitemap.xml을 만든다. API를 호출하지 않는다.
 // 이미 받아 둔 public/data/index.json, public/data/sgg/*.json 만 읽는다.
 // 사용: node scripts/pages.mjs   (build.mjs 다음에 실행)
+import { trendSvg } from './trend.mjs';   // 월별 그래프(올해·작년 같은 달) — 동네 페이지와 같이 쓴다
 import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -139,47 +140,6 @@ function peakMonths(mo) {
   return hi.m > lo.m ? { hi, lo } : null;
 }
 const monthName = k => `20${k.slice(0, 2)}년 ${+k.slice(2)}월`;
-function trendSvg(mo) {
-  const pts = mo.filter(m => m.m != null && m.n >= 3);
-  if (pts.length < 3) return '';
-  const pk = peakMonths(mo);
-  const W = 680, H = 300, L = 40, Rg = 12, T = 22, B = 46, bw = (W - L - Rg) / mo.length;
-  const okP = m => m.pm != null && m.pn >= 3, okM = m => m.m != null && m.n >= 3;
-  const pv = mo.filter(okP).map(m => m.pm);
-  const vals = pts.map(m => m.m), all = vals.concat(pv);
-  const step = (Math.max(...all) - Math.min(...all)) > 20 ? 10 : 5;
-  const lo = Math.max(0, Math.floor(Math.min(...all) / step) * step - step), hi = Math.ceil(Math.max(...all) / step) * step + step;
-  const maxN = Math.max(...mo.map(m => m.n)), ch = H - T - B;
-  const x = i => L + bw * i + bw / 2, y = v => T + ch - (v - lo) / ((hi - lo) || 1) * ch;
-  const ticks = []; for (let v = lo; v <= hi + 0.01; v += step) ticks.push(v);
-  const poly = (f, ok) => mo.map((m, i) => ok(m) ? `${x(i).toFixed(1)},${y(f(m)).toFixed(1)}` : null).filter(Boolean).join(' ');
-  const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="월별 원룸 중간 월세 (올해·작년 같은 달)">
-${ticks.map(v => `<line x1="${L}" x2="${W - Rg}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#eee6df" stroke-width="1"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="11" fill="#8a817a" text-anchor="end">${v}</text>`).join('')}
-${mo.map((m, i) => { const h = m.n / maxN * ch * 0.45; return `<rect x="${(L + bw * i + 4).toFixed(1)}" y="${(T + ch - h).toFixed(1)}" width="${(bw - 8).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#fde5cf"><title>${ym(m.k)} 거래 ${m.n}건</title></rect>`; }).join('')}
-${pv.length > 1 ? `<polyline points="${poly(m => m.pm, okP)}" fill="none" stroke="#a8a29e" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round"/>` : ''}
-${mo.map((m, i) => okP(m) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(m.pm).toFixed(1)}" r="3.2" fill="#a8a29e"><title>작년 ${ym(lastYear(m.k))} 중간 월세 ${fmt(m.pm)}만원 (${m.pn}건)</title></circle><text x="${x(i).toFixed(1)}" y="${(y(m.pm) + (okM(m) && m.m < m.pm ? -8 : 15)).toFixed(1)}" font-size="10.5" fill="#8a817a" text-anchor="middle">${fmt(m.pm)}</text>` : '').join('')}
-<polyline points="${poly(m => m.m, okM)}" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
-${mo.map((m, i) => okM(m) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(m.m).toFixed(1)}" r="4.2" fill="#c2410c"><title>${ym(m.k)} 중간 월세 ${fmt(m.m)}만원 (${m.n}건)</title></circle><text x="${x(i).toFixed(1)}" y="${(y(m.m) + (okP(m) && m.m < m.pm ? 16 : -9)).toFixed(1)}" font-size="12" font-weight="700" fill="#c2410c" text-anchor="middle">${fmt(m.m)}</text>` : '').join('')}
-${mo.map((m, i) => `<text x="${x(i).toFixed(1)}" y="${H - B + 18}" font-size="12.5" fill="#4a423c" text-anchor="middle">${i === 0 || m.k.slice(2) === '01' ? `<tspan font-size="10.5" fill="#8a817a">'${m.k.slice(0, 2)}.</tspan>` : ''}${+m.k.slice(2)}월</text><text x="${x(i).toFixed(1)}" y="${H - 14}" font-size="10" fill="#b5aaa1" text-anchor="middle">${m.n}건</text>`).join('')}
-${pk ? [['hi', '최고', -24], ['lo', '최저', 30]].map(([w, t, dy]) => { const i = mo.indexOf(pk[w]); return `<text x="${x(i).toFixed(1)}" y="${(y(pk[w].m) + dy).toFixed(1)}" font-size="11" font-weight="700" fill="${w === 'hi' ? '#b91c1c' : '#1d4ed8'}" text-anchor="middle">${t}</text>`; }).join('') : ''}
-</svg>`;
-  // 월별 표: 올해 · 작년 같은 달 · 차이 (가로로 밀어 보기)
-  const diffs = mo.map(m => okM(m) && okP(m) ? Math.round(m.m) - Math.round(m.pm) : null);
-  const cell = v => `<td style="padding:5px 8px;text-align:center;white-space:nowrap">${v}</td>`;
-  const table = `<div style="overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch"><table style="border-collapse:collapse;font-size:13px;min-width:100%">
-<tr style="color:#8a817a"><th style="padding:5px 8px;text-align:left;white-space:nowrap;font-weight:600">월</th>${mo.map(m => cell(`${+m.k.slice(2)}월`)).join('')}</tr>
-<tr style="border-top:1px solid #eee6df"><th style="padding:5px 8px;text-align:left;white-space:nowrap;color:#c2410c">올해</th>${mo.map(m => cell(okM(m) ? `<b>${fmt(m.m)}</b>` : '–')).join('')}</tr>
-${pv.length ? `<tr style="border-top:1px solid #eee6df"><th style="padding:5px 8px;text-align:left;white-space:nowrap;color:#8a817a">작년</th>${mo.map(m => cell(okP(m) ? fmt(m.pm) : '–')).join('')}</tr>
-<tr style="border-top:1px solid #eee6df"><th style="padding:5px 8px;text-align:left;white-space:nowrap">차이</th>${diffs.map(d => cell(d == null ? '–' : `<span style="color:${d > 0 ? '#b91c1c' : d < 0 ? '#1d4ed8' : '#4a423c'};font-weight:700">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '0'}</span>`)).join('')}</tr>` : ''}
-<tr style="border-top:1px solid #eee6df;color:#8a817a"><th style="padding:5px 8px;text-align:left;white-space:nowrap;font-weight:600">거래</th>${mo.map(m => cell(m.n + '건')).join('')}</tr>
-</table></div>`;
-  const dd = diffs.filter(d => d != null), avg = dd.length >= 3 ? dd.reduce((a, b) => a + b, 0) / dd.length : null;
-  return svg + `
-<div class="legend"><span><i style="background:#c2410c"></i>올해 월별 중간 월세(만원)</span>${pv.length > 1 ? '<span><i style="background:#a8a29e"></i>작년 같은 달</span>' : ''}<span><i style="background:#fde5cf"></i>거래 건수</span><span>최근 달은 신고가 덜 들어와 적게 보여요</span></div>
-${avg != null ? `<p class="peak">작년 같은 달과 비교하면 평균 <b class="${avg > 0 ? 'hi' : 'lo'}">${avg > 0 ? '+' : ''}${avg.toFixed(1)}만원</b> ${avg > 0.4 ? '올랐어요' : avg < -0.4 ? '내렸어요' : '비슷해요'}. <small>(두 해 모두 거래 3건 이상인 ${dd.length}개 달 기준)</small></p>` : ''}
-${pk ? `<p class="peak">가장 비싼 달은 <b class="hi">${monthName(pk.hi.k)} 중간 ${fmt(pk.hi.m)}만원</b>, 가장 싼 달은 <b class="lo">${monthName(pk.lo.k)} ${fmt(pk.lo.m)}만원</b>이에요. 차이 ${fmt(Math.round(pk.hi.m) - Math.round(pk.lo.m))}만원. <small>거래 10건 이상인 달만, 신고가 덜 들어온 이번 달은 빼고 비교했어요.</small></p>` : ''}
-${table}`;
-}
 
 const bar = (v, max) => `<span class="bar"><i style="width:${Math.max(4, Math.round(v / max * 100))}%"></i></span>`;
 
@@ -267,7 +227,8 @@ ${enough ? `
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
 <div id="umapWrap" data-name="${esc(u.name)}" data-s="${esc(u.sgg)}" data-addr="${esc(u.addr)}"${GEO[u.name + '|' + u.campus] ? ` data-lat="${GEO[u.name + '|' + u.campus][0]}" data-lng="${GEO[u.name + '|' + u.campus][1]}"` : ''}><div id="umap" role="application" aria-label="${esc(u.name)} 주변 실거래 지도"></div><p class="hint" id="umapHint"><i class="ic ic-cap" aria-hidden="true"></i> 학교 주변 최근 12개월 실거래예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요.</p><script src="/cctv.js?v=7" defer></script><script src="/zoom.js?v=1" defer></script><script src="/bus.js?v=1" defer></script><script src="/nearby.js?v=23" defer></script><script src="/pinpoint.js?v=6" defer></script><script src="/safe.js?v=8" defer></script><script src="/u/smap.js?v=${ASSET_V.sj}" defer></script></div>
 <p class="mytip"><i class="ic ic-bulb" aria-hidden="true"></i> <a href="/?login=1">가입(로그인)</a>하고 <a href="/me/">마이페이지</a>에 <b>내 예산·지역</b>을 저장해 두면, <a href="/me/map/">내 조건 지도</a>에서 조건에 맞는 월세를 한 번에 찾을 수 있어요.</p>
-<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세</h2>${trendSvg(s.mo)}</section>
+<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세 <small>· 작년 같은 달과 비교</small></h2>${trendSvg(s.mo)}</section>
+<a class="cta" href="/?appmap=1&amp;kw=${encodeURIComponent(u.name)}&amp;budget=1"><i class="ic ic-pin" aria-hidden="true"></i> 💰 내 예산으로 ${esc(u.name)} 근처 매물 찾기 (지도)</a>
 ${typeRows.length ? `<section class="card"><h2><i class="ic ic-home" aria-hidden="true"></i> 집 종류별 <small>· 원룸형, 보증금 2천↓</small></h2><table><tr><th>종류</th><th>중간 월세</th><th>거래</th></tr>${typeRows.map(t => `<tr><td>${TYPE_NAMES[t.t]}</td><td><b>${fmt(t.m)}만원</b></td><td>${t.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
 ${areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
 ${s.dongs.length >= 2 ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> 동네별 원룸 중간 월세 <small>· 거래 많은 순</small></h2><table><tr><th>동</th><th>중간 월세</th><th></th><th>거래</th></tr>${s.dongs.map(d => `<tr><td>${esc(d.k)}</td><td><b>${fmt(d.m)}만원</b></td><td>${bar(d.m, maxD)}</td><td>${d.n}건</td></tr>`).join('')}</table></section>` : ''}

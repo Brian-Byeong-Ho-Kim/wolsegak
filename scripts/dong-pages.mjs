@@ -6,7 +6,8 @@ import { reviewSection } from './review-snip.mjs';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { affiliateSection } from './affiliate.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
+import { affiliateSection } from './affiliate.mjs';
+import { trendSvg, lastYear } from './trend.mjs';   // 쿠팡 파트너스 3종 제휴(메인과 같은 섹션)
 
 const SITE = 'https://www.wolsegak.com';
 const root = new URL('../', import.meta.url);
@@ -33,6 +34,9 @@ export async function buildDongPages(index, slugOf = slugOfDefault) {
     const d = JSON.parse(await readFile(new URL(`data/sgg/${s.code}.json`, pub), 'utf8'));
     const R = d.rows.filter(r => r[8] !== 2);
     const w = R.filter(r => r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000);
+    // 작년 같은 달 비교용 (public/data/prev/ 가 있을 때)
+    let pw = [];
+    try { const pv = JSON.parse(await readFile(new URL(`data/prev/${s.code}.json`, pub), 'utf8')); pw = pv.rows.filter(r => r[8] !== 2 && r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000).map(r => [pv.dongs[r[1]], r[4], String(r[7]).padStart(6, '0').slice(0, 4)]); } catch {}
     const byDong = new Map();
     for (const r of w) { const k = d.dongs[r[1]]; if (!byDong.has(k)) byDong.set(k, []); byDong.get(k).push(r); }
     for (const [dong, rows] of byDong) {
@@ -44,10 +48,15 @@ export async function buildDongPages(index, slugOf = slugOfDefault) {
         const a = dongRows.filter(r => r[0] !== 3 && r[2] > lo && r[2] <= hi && r[4] > 0 && r[3] <= (hi <= 23 ? 2000 : 5000)).map(r => r[4]);
         return { l, n: a.length, m: med(a), dep: hi <= 23 ? 2000 : 5000 };
       }).filter(a => a.n >= 5);
+      const months = {};
+      for (const r of rows) { const k = String(r[7]).padStart(6, '0').slice(0, 4); (months[k] ||= []).push(r[4]); }
+      const pmon = {};
+      for (const [dn, rent, k] of pw) if (dn === dong) (pmon[k] ||= []).push(rent);
+      const mo = Object.keys(months).sort().map(k => { const a = pmon[lastYear(k)] || []; return { k, n: months[k].length, m: med(months[k]), pn: a.length, pm: a.length >= 3 ? med(a) : null }; });
       const slug = `서울-${gu}-${dong}`;
       all.push({ gu, dong, slug, path: `/dong/${encodeURIComponent(slug)}/`, code: s.code,
         n: rows.length, m: med(rents), p25: q(rents, .25), p75: q(rents, .75),
-        dep: med(rows.map(r => r[3])), guM: s.m1, guN: s.c1, areaRows });
+        dep: med(rows.map(r => r[3])), guM: s.m1, guN: s.c1, areaRows, mo, sggName: s.name });
     }
   }
   all.sort((a, b) => a.gu.localeCompare(b.gu, 'ko') || b.n - a.n);
@@ -125,8 +134,10 @@ ${extra}
 </section>
 <a class="cta" href="/"><i class="ic ic-search" aria-hidden="true"></i> 내가 본 방, ${esc(p.dong)} 실거래와 비교하기</a>
 <p class="hint">보증금·월세·면적을 넣으면 같은 동·같은 종류·비슷한 크기의 실제 계약 사이에서 몇 % 위치인지 알려 드려요.</p>
-${affiliateSection()}
+<section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세 <small>· 작년 같은 달과 비교</small></h2>${trendSvg(p.mo)}</section>
+<a class="cta" href="/?appmap=1&amp;go=${encodeURIComponent(p.sggName + ' ' + p.dong)}&amp;budget=1"><i class="ic ic-pin" aria-hidden="true"></i> 💰 내 예산으로 ${esc(p.dong)} 매물 찾기 (지도)</a>
 ${p.areaRows.length ? `<section class="card"><h2><i class="ic ic-ruler" aria-hidden="true"></i> 크기별 <small>· ${esc(p.dong)}, 아파트 제외</small></h2><table><tr><th>크기</th><th>중간 월세</th><th>거래</th></tr>${p.areaRows.map(a => `<tr><td>${a.l}<br><small>보증금 ${won(a.dep)} 이하</small></td><td><b>${fmt(a.m)}만원</b></td><td>${a.n.toLocaleString()}건</td></tr>`).join('')}</table></section>` : ''}
+${affiliateSection()}
 ${reviewSection({ sgg: p.code, dong: p.dong, place: p.gu + ' ' + p.dong })}
 <section class="card"><h2><i class="ic ic-bulb" aria-hidden="true"></i> 자주 묻는 질문</h2>${faq.map(([qq, a]) => `<h3>${esc(qq)}</h3><p>${esc(a)}</p>`).join('')}</section>
 ${others.length ? `<section class="card"><h2><i class="ic ic-pin" aria-hidden="true"></i> ${esc(p.gu)} 다른 동네</h2><div class="links">${others.map(x => `<a href="${x.path}">${esc(x.dong)} <small>${fmt(x.m)}만</small></a>`).join('')}</div></section>` : ''}
