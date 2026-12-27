@@ -19,7 +19,7 @@ struct PricesView: View {
     private var shown: [Row] {
         let all = rows[kind] ?? []
         let q = PlaceSearch.norm(query)
-        if !q.isEmpty { return all.filter { PlaceSearch.norm($0.row.place.label + $0.row.place.detail).contains(q) }.map(\.row) }
+        if !q.isEmpty { return all.filter { PlaceSearch.norm($0.row.place.label + $0.row.place.detail).contains(q) || PlaceSearch.autoAlias($0.row.place.label).contains { PlaceSearch.norm($0).contains(q) } }.map(\.row) }
         return all.filter { region == "전체" || $0.sido == region }.map(\.row)
     }
 
