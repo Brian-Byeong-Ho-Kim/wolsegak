@@ -76,7 +76,10 @@ fun MapScreen() {
                         }
                     }
                 }
-                webViewClient = WebViewClient()
+                webViewClient = object : WebViewClient() {
+                    // 지도 아래 카드의 「이 동네에서 내 방 비교하기」 → 앱 비교 화면으로
+                    override fun shouldOverrideUrlLoading(view: WebView, req: android.webkit.WebResourceRequest): Boolean = CompareStart.fromUrl(req.url)
+                }
                 addJavascriptInterface(object {
                     @JavascriptInterface fun onReady() { main.post { ready = true } }
                     @JavascriptInterface fun onSummary(json: String) {}
