@@ -120,7 +120,7 @@ enum Judge {
             input: input, verdict: verdict, count: n, percentile: pct,
             low: back(quantile(values, 0.25)), mid: back(quantile(values, 0.5)), high: back(quantile(values, 0.75)),
             band: band, dongFallback: fallback,
-            recent: Array(selected.sorted { $0.date > $1.date }.prefix(5)))
+            recent: Array(selected.sorted { $0.date > $1.date }.prefix(25)))
     }
 }
 
