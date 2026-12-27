@@ -41,7 +41,7 @@
       + 'html.wtab .gobar{bottom:var(--tabh)!important}'
       + 'html.wtab .autosave{bottom:calc(var(--tabh) + 10px)!important}'
       + 'html.wtab #amCard{padding-bottom:10px!important}'
-      + '#wtab{position:fixed;left:0;right:0;bottom:0;z-index:4000;padding:4px 14px calc(8px + env(safe-area-inset-bottom));pointer-events:none}'
+      + '#wtab{visibility:visible;position:fixed;left:0;right:0;bottom:0;z-index:4000;padding:4px 14px calc(8px + env(safe-area-inset-bottom));pointer-events:none}'
       + '#wtab nav{pointer-events:auto;display:flex;gap:2px;height:64px;padding:6px;border-radius:32px;background:rgba(255,255,255,.97);border:1px solid #EFE3DA;box-shadow:0 8px 24px rgba(31,26,23,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
       + '#wtab a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:26px;color:#3A332E;text-decoration:none;font:500 11.5px/1.2 "Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}'
       + '#wtab a[aria-current=page]{background:#FFF1E8;color:#C2410C;font-weight:700}'
