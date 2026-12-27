@@ -70,3 +70,36 @@ struct PriceWebDetail: View {
         }
     }
 }
+
+/// 웹 페이지 한 장을 앱 화면으로 (청년 도우미·가이드·리뷰 등)
+struct WebScreen: View {
+    let title: String
+    let path: String
+    var body: some View {
+        WebPage(url: URL(string: "https://www.wolsegak.com" + path)!)
+            .background(Theme.bg)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// 이웃 탭: 동네 리뷰·방 넘겨요 (웹과 같은 화면)
+struct NeighborsView: View {
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    NavigationLink { WebScreen(title: "동네 리뷰", path: "/review/") } label: {
+                        Label { VStack(alignment: .leading, spacing: 2) { Text("동네 리뷰").bold(); Text("살아 본 사람이 남긴 동네·집 이야기").font(.footnote).foregroundStyle(Theme.sub) } } icon: { Image(systemName: "text.bubble") }
+                    }
+                    NavigationLink { WebScreen(title: "방 넘겨요", path: "/rooms/") } label: {
+                        Label { VStack(alignment: .leading, spacing: 2) { Text("방 넘겨요").bold(); Text("계약 중간에 방을 넘기거나 이어받기").font(.footnote).foregroundStyle(Theme.sub) } } icon: { Image(systemName: "arrow.left.arrow.right") }
+                    }
+                } footer: { Text("글 쓰기·댓글은 MY에서 로그인한 뒤에 할 수 있어요.") }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg)
+            .navigationTitle("이웃")
+        }
+    }
+}
