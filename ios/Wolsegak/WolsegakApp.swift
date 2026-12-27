@@ -6,6 +6,19 @@ enum AppTab: String { case compare, prices, map, neighbors, my }
 final class Router: ObservableObject {
     @Published var tab: AppTab = .compare
     @Published var startPlace: Place?     // 시세·지도에서 「이 근처 방 비교하기」
+    var startDeal: Listing.Parsed?        // 웹에서 넘어온 보증금·월세·관리비(있으면 바로 판정)
+
+    /// 웹 「판정하기」 주소(/?s=구코드&d=동&dep=&rent=&fee=&stn=역) → 앱 비교
+    func judge(from url: URL) {
+        let q = Dictionary((URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+        guard let sgg = q["s"]?.split(separator: ",").first.map(String.init) else { return }
+        let dong = q["d"]?.split(separator: ",").first.map(String.init)
+        var deal = Listing.Parsed()
+        deal.deposit = q["dep"].flatMap(Double.init); deal.rent = q["rent"].flatMap(Double.init); deal.fee = q["fee"].flatMap(Double.init)
+        if q["m"] == "jeonse" { deal.jeonse = true }
+        startDeal = deal
+        compare(Place(label: q["stn"].map { "\($0) 주변" } ?? (dong ?? "이 지역"), detail: "", sgg: sgg, dong: (q["d"]?.contains(",") ?? false) ? nil : dong))
+    }
 
     func compare(_ place: Place) { startPlace = place; tab = .compare }
 }
@@ -35,6 +48,9 @@ struct RootView: View {
             SchoolMapView().tabItem { Label("지도", systemImage: "map") }.tag(AppTab.map)
             NeighborsView().tabItem { Label("이웃", systemImage: "person.2") }.tag(AppTab.neighbors)
             MyView().tabItem { Label("MY", systemImage: "person") }.tag(AppTab.my)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .wsgJudge)) { n in
+            if let u = n.userInfo?["url"] as? URL { router.judge(from: u) }
         }
         .onAppear {
             // 화면 캡처용: -tab prices
