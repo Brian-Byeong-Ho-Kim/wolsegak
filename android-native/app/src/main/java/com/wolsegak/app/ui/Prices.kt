@@ -40,6 +40,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import com.wolsegak.app.data.Api
 import com.wolsegak.app.data.Judge
 import com.wolsegak.app.data.Repo
 import com.wolsegak.app.data.Univ
@@ -66,11 +71,15 @@ fun PricesScreen(onOpen: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BigTitle("시세 둘러보기", "원룸 실거래 중간 월세 · 최근 12개월")
         PriceKindTabs(tab) { tab = it; q = "" }
-        SearchField(q, when (tab) { 0 -> "학교 이름 검색"; 1 -> "구 · 동 이름 검색 (예: 신림동)"; else -> "역 이름 검색 (예: 혜화)" }) { q = it }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
+        if (tab != 2) {
+            SearchField(q, when (tab) { 0 -> "학교 이름 검색"; else -> "구 · 동 이름 검색 (예: 신림동)" }) { q = it }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
+            }
         }
         when {
+            // 역 주변은 웹의 역 시세 페이지(노선도·거리별 시세)를 그대로 보여 준다
+            tab == 2 -> StationWeb()
             failed -> ErrorBox("데이터를 불러오지 못했어요.") { failed = false }
             !ready -> Loading()
             tab == 0 -> {
@@ -246,4 +255,20 @@ private fun PriceKindTabs(selected: Int, onSelect: (Int) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun StationWeb() {
+    AndroidView(
+        modifier = Modifier.fillMaxSize().padding(top = 8.dp),
+        factory = { ctx ->
+            WebView(ctx).apply {
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                webViewClient = WebViewClient()
+                loadUrl(Api.BASE + "/station/")
+            }
+        }
+    )
 }
