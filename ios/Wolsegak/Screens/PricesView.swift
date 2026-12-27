@@ -27,8 +27,13 @@ struct PricesView: View {
         NavigationStack {
             VStack(spacing: 10) {
                 kindTabs
-                if query.isEmpty { regionChips }
-                list
+                if kind == .station {
+                    // 역 주변은 웹의 역 시세 페이지(노선도·거리별 시세)를 그대로 보여 준다
+                    WebPage(url: URL(string: "https://www.wolsegak.com/station/")!)
+                } else {
+                    if query.isEmpty { regionChips }
+                    list
+                }
             }
             .padding(.top, 8)
             .background(Theme.bg)
