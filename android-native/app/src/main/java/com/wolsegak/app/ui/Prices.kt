@@ -182,7 +182,7 @@ private fun RankList(rows: List<Triple<String, String, Int>>, top: Int, onClick:
 }
 
 @Composable
-fun PriceDetailScreen(onBack: () -> Unit, onCompare: () -> Unit) {
+fun PriceDetailScreen(onBack: () -> Unit, onCompare: () -> Unit, onMap: () -> Unit = {}) {
     var st by remember { mutableStateOf<Judge.Stats?>(null) }
     var failed by remember { mutableStateOf(false) }
     var dongs by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -237,7 +237,10 @@ fun PriceDetailScreen(onBack: () -> Unit, onCompare: () -> Unit) {
                 }
             }
         }
-        PrimaryButton("이 근처 방 비교하기", Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), onClick = onCompare)
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SecondaryButton("이 근처 방 비교", Modifier.weight(1f), onClick = onCompare)
+            PrimaryButton("🗺 지도에서 매물 찾기", Modifier.weight(1.4f), onClick = onMap)
+        }
     }
 }
 

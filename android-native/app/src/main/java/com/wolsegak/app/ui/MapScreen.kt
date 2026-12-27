@@ -37,12 +37,16 @@ object MapTarget {
     var kw: String? = null
     /** 실거래 한 건: 지번까지 찾아 🏠로 표시 (구 코드, 동, 면적, 보증금, 월세, 계약일) */
     var deal: String? = null
+    /** 지도로 옮긴 뒤 「내 예산으로 알아보기」를 펼친다 */
+    var budget = false
     /** 바뀔 때마다 지도가 새 위치로 이동 */
     val seq = androidx.compose.runtime.mutableIntStateOf(0)
     fun go() { seq.intValue++ }
     fun js(): String? {
-        deal?.let { return "wsgDeal($it)" }
-        if (addr != null || kw != null) return "wsgGo(${q(addr)},${q(kw)},3)"
+        val open = if (budget) ";setTimeout(function(){var b=document.getElementById('amBtn');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();},1500)" else ""
+        budget = false
+        deal?.let { return "wsgDeal($it)$open" }
+        if (addr != null || kw != null) return "wsgGo(${q(addr)},${q(kw)},3)$open"
         return null
     }
     private fun q(v: String?) = if (v == null) "null" else org.json.JSONObject.quote(v)

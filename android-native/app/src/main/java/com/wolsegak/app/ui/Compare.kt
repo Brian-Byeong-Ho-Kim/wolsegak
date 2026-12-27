@@ -297,6 +297,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             )
             Text("월세각", fontWeight = FontWeight.Black, fontSize = 20.sp, color = C.Ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
             IconButton(onClick = { msgs.clear(); bot("처음부터 다시 볼게요."); askWhere() }) { Icon(Icons.Filled.Refresh, "새로 시작", tint = C.Ink) }
+            HomeButton()
         }
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             LinearProgressIndicator(

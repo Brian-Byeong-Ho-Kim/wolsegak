@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -83,10 +84,22 @@ fun Badge(text: String, fg: Color, bg: Color, big: Boolean = false) {
 
 @Composable
 fun BigTitle(title: String, sub: String? = null) {
-    Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)) {
-        Text(title, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Ink)
-        if (sub != null) Text(sub, fontSize = 14.sp, color = C.Sub, modifier = Modifier.padding(top = 4.dp))
+    Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.Top) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 26.sp, fontWeight = FontWeight.Black, color = C.Ink)
+            if (sub != null) Text(sub, fontSize = 14.sp, color = C.Sub, modifier = Modifier.padding(top = 4.dp))
+        }
+        HomeButton()
     }
+}
+
+/** 어느 화면에서든 첫 화면(지도)으로 가는 🏠 버튼. MainActivity가 LocalGoHome을 넣어 준다 */
+val LocalGoHome = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+@Composable
+fun HomeButton() {
+    val home = LocalGoHome.current ?: return
+    IconButton(onClick = home) { Icon(Icons.Filled.Home, "첫 화면으로", tint = C.Ink) }
 }
 
 @Composable
@@ -94,6 +107,7 @@ fun BackBar(title: String, onBack: () -> Unit, right: @Composable () -> Unit = {
     Row(Modifier.statusBarsPadding().fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "뒤로", tint = C.Ink) }
         Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.weight(1f))
+        HomeButton()
         right()
     }
 }
