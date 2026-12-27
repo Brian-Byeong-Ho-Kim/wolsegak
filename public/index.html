@@ -647,7 +647,7 @@ const LEGAL_CAP = Math.min(10, BASE_RATE + 2) / 100; // 주택임대차보호법
 const DEFAULT_RATE = 0.06;       // 보증금 차이를 월세로 환산할 때 쓰는 기본 전환율(연). 화면에서 바꿀 수 있음
 // 국토부 건물 유형 코드: 0 단독·다가구, 1 연립·다세대, 2 오피스텔, 3 아파트.
 const TYPE_NAMES = ['단독·다가구', '연립-다세대', '오피스텔', '아파트'];
-const DATA = './data/';
+const DATA = '/data/';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const fl = f => f == null ? '-' : f < 0 ? '지하' : f;

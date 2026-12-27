@@ -8,7 +8,7 @@ export async function onRequestGet({ request, env }) {
   if (url.pathname === '/map') return Response.redirect(url.origin + '/map/' + url.search, 301);
   const res = await env.ASSETS.fetch(new Request(new URL('/', url)));
   const out = new HTMLRewriter()
-    .on('head', { element(e) { e.prepend('<script>window.WSG_WEB_MAP=1</script>', { html: true }); } })
+    .on('head', { element(e) { e.prepend('<base href="/"><script>window.WSG_WEB_MAP=1</script>', { html: true }); } })
     .on('title', { element(e) { e.setInnerContent(TITLE); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', DESC); } })
     .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', TITLE); } })
