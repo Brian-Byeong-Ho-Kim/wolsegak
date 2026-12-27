@@ -2626,7 +2626,7 @@ if (window.WsgTour) {
             var c2 = (await kFind(ad.name + ' ' + ad.dongs[r[1]] + ' ' + r[9])) || (r[10] >= 0 && ad.names ? await kFind(ad.name + ' ' + ad.dongs[r[1]] + ' ' + ad.names[r[10]], 'kw') : null);
             if (my !== cardSeq) return;
             var bt = R.querySelector('.rc button[data-i="' + i + '"]');
-            if (!c2) { if (bt) bt.querySelector('em').textContent = '위치를 못 찾았어요'; return; }
+            if (!c2) { if (bt) bt.style.opacity = '.5'; return; }
             var ll = new kakao.maps.LatLng(c2.lat, c2.lng); pos[i] = ll;
             var el = document.createElement('div'); el.className = 'ampin'; el.innerHTML = '<b>🏠 ' + r[3].toLocaleString() + '/' + r[4] + '</b><i>로드뷰</i>';
             el.onclick = function (ev) { ev.stopPropagation(); R.querySelectorAll('.rc button').forEach(function (x) { x.classList.toggle('on', x === bt); }); openRoad(ll); };
@@ -2666,6 +2666,37 @@ if (window.WsgTour) {
   var app = window.WsgApp || { onReady: function () {} };
   window.wsgMove = function (lat, lng, lv) { try { map.setLevel(lv || 4); map.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {} };
   window.wsgSchool = window.wsgMove;
+  // 앱(판정 결과·최근 거래)에서 「지도에서 보기」: 주소(구 동 지번)나 장소 이름으로 찾아 그 자리를 누른 것처럼 보여 준다
+  // 앱의 「최근 비슷한 실거래」 한 줄 → 그 거래 건물 위치(지번)를 찾아 🏠로 표시
+  window.wsgDeal = async function (code, dong, area, dep, rent, ymd) {
+    var ad = await loadAddr(code).catch(function () { return null; }), p = null, r = null;
+    if (ad) {
+      var di = ad.dongs.indexOf(dong);
+      r = ad.rows.find(function (x) { return x[1] === di && Math.abs(x[2] - area) < 0.06 && x[3] === dep && x[4] === rent && x[7] === ymd && x[9]; });
+      if (r) p = (await kFind(ad.name + ' ' + dong + ' ' + r[9])) || (r[10] >= 0 && ad.names ? await kFind(ad.name + ' ' + dong + ' ' + ad.names[r[10]], 'kw') : null);
+      if (!p) p = await kFind(ad.name + ' ' + dong);
+    }
+    if (!p) return;
+    window.wsgMove(p.lat, p.lng, r ? 2 : 4);
+    var ll = new kakao.maps.LatLng(p.lat, p.lng);
+    if (window.__dealMk) window.__dealMk.setMap(null);
+    if (r) {
+      var el = document.createElement('div'); el.className = 'ampin';
+      el.innerHTML = '<b>🏠 ' + dep.toLocaleString() + '/' + rent + '</b><i>로드뷰</i>';
+      el.onclick = function (ev) { ev.stopPropagation(); if (window.__rvOpen) window.__rvOpen(ll); };
+      window.__dealMk = new kakao.maps.CustomOverlay({ content: el, position: ll, yAnchor: 1, zIndex: 61, clickable: true, map: map });
+    }
+    setTimeout(function () { try { pickAt(ll); } catch (e) {} }, 300);
+  };
+  window.wsgGo = function (addr, kw, lv) {
+    var mark = function (p) {
+      if (!p) return false; window.wsgMove(p.lat, p.lng, lv || 3);
+      setTimeout(function () { try { pickAt(new kakao.maps.LatLng(p.lat, p.lng)); } catch (e) {} }, 300); return true;
+    };
+    (addr ? kFind(addr) : Promise.resolve(null)).then(function (p) {
+      if (mark(p)) return; if (kw) kFind(kw, 'kw').then(mark);
+    });
+  };
   var k = 0, tabbed = false;
   (function go() {
     k++;
@@ -2676,7 +2707,9 @@ if (window.WsgTour) {
       app.onReady();
       // 다른 페이지에 넣은 지도(/?appmap=1&lat=..&lng=..): 그 위치로 연다
       var q = new URLSearchParams(location.search);
-      if (q.get('lat') && q.get('lng')) window.wsgMove(+q.get('lat'), +q.get('lng'), +(q.get('lv') || 4));
+      if (q.get('deal')) { var dp = q.get('deal').split('|'); setTimeout(function () { window.wsgDeal(dp[0], dp[1], +dp[2], +dp[3], +dp[4], +dp[5]); }, 400); }
+      else if (q.get('go') || q.get('kw')) setTimeout(function () { window.wsgGo(q.get('go'), q.get('kw'), 3); }, 400);
+      else if (q.get('lat') && q.get('lng')) window.wsgMove(+q.get('lat'), +q.get('lng'), +(q.get('lv') || 4));
       else {
         // 앱 지도 탭: 마지막으로 본 곳에서 다시 시작한다 (전국 지도 대신)
         try { var c = JSON.parse(localStorage.getItem('wsg-appmap') || 'null'); if (c) window.wsgMove(c[0], c[1], c[2]); } catch (e) {}
