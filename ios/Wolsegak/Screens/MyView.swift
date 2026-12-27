@@ -28,9 +28,10 @@ struct MyView: View {
                 }
                 Section("자취 도구") {
                     NavigationLink { WebScreen(title: "청년 첫 독립 도우미", path: "/youth/") } label: { Label("청년 첫 독립 도우미 · 월세 지원", systemImage: "graduationcap") }
-                    NavigationLink { WebScreen(title: "계약 가이드", path: "/guide/") } label: { Label("계약 가이드", systemImage: "doc.text") }
+                    NavigationLink { GuideListView() } label: { Label("계약·자취 가이드", systemImage: "doc.text") }
                     NavigationLink { ChecklistView() } label: { Label("입주 체크리스트", systemImage: "checklist") }
                     NavigationLink { WebScreen(title: "역 주변 시세", path: "/station/") } label: { Label("역 주변 시세", systemImage: "tram") }
+                    NavigationLink { WebScreen(title: "동네별 시세", path: "/dong/") } label: { Label("서울 동네별 시세", systemImage: "building.2") }
                 }
                 Section("월세각") {
                     NavigationLink { WebScreen(title: "업데이트 소식", path: "/updates/") } label: { Label("업데이트 소식", systemImage: "sparkles") }

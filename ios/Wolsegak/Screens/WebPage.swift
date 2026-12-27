@@ -103,3 +103,22 @@ struct NeighborsView: View {
         }
     }
 }
+
+/// 계약·자취 가이드 목록 (사이트 /guide/의 글들)
+struct GuideListView: View {
+    private let guides: [(String, String)] = [
+        ("lease", "전월세 계약 가이드"), ("first-month-cost", "자취 첫 달 비용 총정리"),
+        ("brokerage-fee", "원룸 중개수수료 계산법"), ("maintenance-fee", "관리비 포함 항목 확인법"),
+        ("deposit", "전월세 보증보험 · 126% 계산기"), ("deposit-conversion", "전월세 전환 계산법"),
+        ("dorm-rejected", "기숙사 떨어지면 어디서 살까"), ("how-to-judge", "이 월세 비싼 걸까: 판정 보는 법"),
+        ("seoul-ranking", "서울 대학가 원룸 월세 순위"), ("types", "집 종류 구분 안내"), ("how", "월세각 사용법"),
+    ]
+    var body: some View {
+        List(guides, id: \.0) { g in
+            NavigationLink { WebScreen(title: g.1, path: "/guide/\(g.0)/") } label: { Text(g.1) }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.bg)
+        .navigationTitle("계약·자취 가이드")
+    }
+}
