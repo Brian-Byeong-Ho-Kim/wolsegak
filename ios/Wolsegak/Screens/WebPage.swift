@@ -85,11 +85,17 @@ struct PriceWebDetail: View {
             else {
                 WebPage(url: SiteData.site.appendingPathComponent(String(place.web!.dropFirst()))) { missing = true }
                     .background(Theme.bg)
-                    .navigationTitle("\(place.label) 시세")
+                    .navigationTitle("\(place.label) 시세").homeButton()
                     .navigationBarTitleDisplayMode(.inline)
                     .safeAreaInset(edge: .bottom) {
-                        Button("이 근처 방 비교하기") { router.compare(place) }
-                            .buttonStyle(PrimaryButton()).padding(.horizontal, 20).padding(.vertical, 10).background(Theme.bg)
+                        HStack(spacing: 10) {
+                            Button("이 근처 방 비교") { router.compare(place) }
+                                .font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 50)
+                                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1.5))
+                            Button("🗺 지도에서 매물 찾기") { router.priceToMap(place) }.buttonStyle(PrimaryButton())
+                        }
+                        .padding(.horizontal, 20).padding(.vertical, 10).background(Theme.bg)
                     }
             }
         }
@@ -103,7 +109,7 @@ struct WebScreen: View {
     var body: some View {
         WebPage(url: URL(string: "https://www.wolsegak.com" + path)!)
             .background(Theme.bg)
-            .navigationTitle(title)
+            .navigationTitle(title).homeButton()
             .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -120,7 +126,7 @@ struct NeighborsView: View {
             }
             .padding(.top, 8)
             .background(Theme.bg)
-            .navigationTitle("이웃")
+            .navigationTitle("이웃").homeButton()
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -141,7 +147,7 @@ struct GuideListView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.bg)
-        .navigationTitle("계약·자취 가이드")
+        .navigationTitle("계약·자취 가이드").homeButton()
     }
 }
 

@@ -31,7 +31,7 @@ struct ResultView: View {
             .padding(20)
         }
         .background(Theme.bg)
-        .navigationTitle("판정 결과")
+        .navigationTitle("판정 결과").homeButton()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

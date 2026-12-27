@@ -45,7 +45,7 @@ struct ChecklistView: View {
             .padding(20)
         }
         .background(Theme.bg)
-        .navigationTitle("입주 체크리스트")
+        .navigationTitle("입주 체크리스트").homeButton()
         .navigationBarTitleDisplayMode(.inline)
     }
 

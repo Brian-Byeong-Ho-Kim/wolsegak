@@ -48,7 +48,7 @@ struct MyView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.bg)
-            .navigationTitle("MY")
+            .navigationTitle("MY").homeButton()
             .navigationDestination(item: $opened) { ResultView(result: $0) }
             .alert("데이터를 불러오지 못했어요", isPresented: $failed) { Button("확인", role: .cancel) {} }
         }

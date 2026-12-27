@@ -54,7 +54,7 @@ struct PricesView: View {
             }
             .padding(.top, 8)
             .background(Theme.bg)
-            .navigationTitle("시세 둘러보기")
+            .navigationTitle("시세 둘러보기").homeButton()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "학교·동 이름 검색 (예: 신림동)")
             .navigationDestination(for: Place.self) { PriceWebDetail(place: $0) }
         }
@@ -213,11 +213,17 @@ struct PriceDetailView: View {
             .padding(20)
         }
         .background(Theme.bg)
-        .navigationTitle("\(place.label) 시세")
+        .navigationTitle("\(place.label) 시세").homeButton()
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            Button("이 근처 방 비교하기") { router.compare(place) }
-                .buttonStyle(PrimaryButton()).padding(.horizontal, 20).padding(.vertical, 10).background(Theme.bg)
+            HStack(spacing: 10) {
+                Button("이 근처 방 비교") { router.compare(place) }
+                    .font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 50)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1.5))
+                Button("🗺 지도에서 매물 찾기") { router.priceToMap(place) }.buttonStyle(PrimaryButton())
+            }
+            .padding(.horizontal, 20).padding(.vertical, 10).background(Theme.bg)
         }
         .task { await load() }
     }

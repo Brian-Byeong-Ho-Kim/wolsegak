@@ -277,7 +277,7 @@ struct CompareView: View {
                 if model.step != .done { inputBar }
             }
             .background(Theme.bg)
-            .navigationTitle("월세각")
+            .navigationTitle("월세각").homeButton()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
