@@ -14,7 +14,8 @@ struct MyView: View {
             List {
 
                 Section("내 계정") {
-                    NavigationLink { WebScreen(title: "마이페이지", path: "/me/") } label: { Label("로그인 · 마이페이지", systemImage: "person.crop.circle") }
+                    NavigationLink { LoginView() } label: { Label("로그인", systemImage: "person.crop.circle") }
+                    NavigationLink { WebScreen(title: "마이페이지", path: "/me/") } label: { Label("마이페이지", systemImage: "person.text.rectangle") }
                     NavigationLink { WebScreen(title: "내 조건 지도", path: "/me/map/") } label: { Label("내 조건 지도", systemImage: "map") }
                 }
                 Section("자취 도구") {

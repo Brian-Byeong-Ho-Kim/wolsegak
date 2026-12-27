@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import AuthenticationServices
 
 /// 월세각 웹 페이지를 앱 안에서 보여 준다. 페이지가 없으면(404 등) onMissing을 부른다.
 struct WebPage: UIViewRepresentable {
@@ -55,7 +56,7 @@ struct WebPage: UIViewRepresentable {
                 NotificationCenter.default.post(name: .wsgJudge, object: nil, userInfo: ["url": u])
                 decisionHandler(.cancel); return
             }
-            if let u = a.request.url, a.navigationType == .linkActivated, let h = u.host, !h.hasSuffix("wolsegak.com") {
+            if let u = a.request.url, a.navigationType == .linkActivated, let h = u.host, !h.hasSuffix("wolsegak.com"), !["kakao.com", "daum.net", "naver.com"].contains(where: { h.hasSuffix($0) }) {
                 UIApplication.shared.open(u); decisionHandler(.cancel); return
             }
             decisionHandler(.allow)
@@ -141,3 +142,72 @@ struct GuideListView: View {
 }
 
 extension Notification.Name { static let wsgJudge = Notification.Name("wsgJudge") }
+
+
+/// 로그인: 카카오·네이버는 앱 안 웹 화면, Google은 앱 안 웹 화면 로그인을 막아서 시스템 로그인 창으로 연다
+struct LoginView: View {
+    @State private var webPath: String?
+    @State private var error: String?
+    @State private var session: ASWebAuthenticationSession?
+    private let anchor = LoginAnchor()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Image("Logo").resizable().scaledToFit().frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 16)).accessibilityHidden(true)
+            Text("로그인하면\n기록이 사라지지 않아요").font(.system(size: 26, weight: .black)).padding(.top, 20)
+            ForEach(["비교 기록 · 관심 방 저장", "동네 리뷰 · 방 넘겨요 글쓰기", "원하는 조건의 방 알림"], id: \.self) { t in
+                Label(t, systemImage: "checkmark").font(.system(size: 15)).padding(.top, 12)
+            }
+            Spacer()
+            VStack(spacing: 10) {
+                btn("카카오로 시작하기", bg: Color(red: 254/255, green: 229/255, blue: 0), fg: Color(red: 25/255, green: 22/255, blue: 0)) { webPath = "/api/auth/kakao?next=/me/" }
+                btn("네이버로 시작하기", bg: Color(red: 3/255, green: 199/255, blue: 90/255), fg: .white) { webPath = "/api/auth/naver?next=/me/" }
+                btn("Google로 시작하기", bg: .white, fg: .primary, border: true) { google() }
+                btn("이메일로 시작하기", bg: .white, fg: .primary, border: true) { webPath = "/me/" }
+                if let error { Text(error).font(.footnote).foregroundStyle(.red) }
+                Text("시작하면 이용약관과 개인정보처리방침에 동의하게 돼요").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(24)
+        .background(Theme.bg)
+        .navigationTitle("로그인")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $webPath) { p in WebScreen(title: "마이페이지", path: p) }
+    }
+
+    private func btn(_ t: String, bg: Color, fg: Color, border: Bool = false, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Text(t).font(.system(size: 16, weight: .bold)).foregroundStyle(fg)
+                .frame(maxWidth: .infinity).frame(height: 54)
+                .background(bg, in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.gray.opacity(border ? 0.35 : 0)))
+        }
+    }
+
+    private func google() {
+        error = nil
+        let s = ASWebAuthenticationSession(url: URL(string: "https://www.wolsegak.com/api/auth/google?app=1")!, callbackURLScheme: "wolsegak") { url, err in
+            DispatchQueue.main.async {
+                guard let url, let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+                    if (err as? ASWebAuthenticationSessionError)?.code != .canceledLogin { error = "Google 로그인을 완료하지 못했어요" }
+                    return
+                }
+                if let t = c.queryItems?.first(where: { $0.name == "t" })?.value {
+                    webPath = "/api/auth/app?t=" + (t.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? t)
+                } else {
+                    error = c.queryItems?.first(where: { $0.name == "error" })?.value ?? "Google 로그인을 완료하지 못했어요"
+                }
+            }
+        }
+        s.presentationContextProvider = anchor
+        session = s
+        s.start()
+    }
+}
+
+final class LoginAnchor: NSObject, ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
+    }
+}
