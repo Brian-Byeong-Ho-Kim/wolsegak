@@ -280,8 +280,18 @@ struct CompareView: View {
             .navigationTitle("월세각")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 8) {
+                        Image("Logo").resizable().scaledToFit().frame(width: 28, height: 28)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .accessibilityHidden(true)
+                        Text("월세각").font(.headline.weight(.black))
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                 Button { model.restart(); text = "" } label: { Image(systemName: "arrow.counterclockwise") }
                     .accessibilityLabel("새로 시작")
+                }
             }
             .navigationDestination(item: $model.result) { r in
                 ResultView(result: r) { model.restart() }
