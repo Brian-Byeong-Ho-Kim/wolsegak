@@ -91,7 +91,7 @@ object Judge {
             if (n < 30) desc += " (거래가 적어서 참고만 하세요)"
             if (fallback) desc += " ${inp.dong} 거래가 적어 ${data.name.substringAfter(' ')} 전체와 비교했어요."
         }
-        val recent = sel.sortedByDescending { it[7] }.take(5).map {
+        val recent = sel.sortedByDescending { it[7] }.take(25).map {
             Recent(data.dongs.getOrElse(it[1].toInt()) { "" }, it[2], it[3].roundToInt(), it[4].roundToInt(), it[7].toInt())
         }
         return Result(
