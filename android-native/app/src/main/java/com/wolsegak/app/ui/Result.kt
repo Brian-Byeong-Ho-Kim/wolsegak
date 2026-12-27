@@ -118,7 +118,10 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
                     if (i > 0) HorizontalDivider(color = C.Track)
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         val ym = x.yymmdd.toString().padStart(6, '0')
-                        Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}.${ym.takeLast(2)}", fontSize = 14.sp, color = C.Ink)
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}.${ym.takeLast(2)}", fontSize = 14.sp, color = C.Ink)
+                            x.built?.let { Text("건물 연식 ${Judge.age(it)}", style = SubStyle, fontSize = 12.sp) }
+                        }
                         Text("${Judge.won(x.deposit)} / ${x.rent}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.Ink)
                     }
                 }

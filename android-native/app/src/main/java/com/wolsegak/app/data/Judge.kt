@@ -20,7 +20,7 @@ object Judge {
         val deposit: Double, val rent: Double, val fee: Double?, val areaM2: Double?
     )
 
-    data class Recent(val dong: String, val area: Double, val deposit: Int, val rent: Int, val yymmdd: Int)
+    data class Recent(val dong: String, val area: Double, val deposit: Int, val rent: Int, val yymmdd: Int, val built: Int?)
 
     data class Result(
         val input: Input, val level: Level, val n: Int, val pct: Double, val desc: String,
@@ -92,7 +92,8 @@ object Judge {
             if (fallback) desc += " ${inp.dong} 거래가 적어 ${data.name.substringAfter(' ')} 전체와 비교했어요."
         }
         val recent = sel.sortedByDescending { it[7] }.take(25).map {
-            Recent(data.dongs.getOrElse(it[1].toInt()) { "" }, it[2], it[3].roundToInt(), it[4].roundToInt(), it[7].toInt())
+            Recent(data.dongs.getOrElse(it[1].toInt()) { "" }, it[2], it[3].roundToInt(), it[4].roundToInt(), it[7].toInt(),
+                if (it[6] > 0) it[6].toInt() else null) // 준공연도 (값 없으면 NaN → null)
         }
         return Result(
             inp, level, n, pct, desc,
@@ -123,6 +124,12 @@ object Judge {
         val (a, b, c) = m.destructured
         if (a.isEmpty() && b.isEmpty() && c.isEmpty()) return null
         return (a.toDoubleOrNull() ?: 0.0) * 10000 + (b.toDoubleOrNull() ?: 0.0) * 1000 + (c.toDoubleOrNull() ?: 0.0)
+    }
+
+    /** 건물 연식: "12년(2014)", 올해 준공이면 "신축(2026)" */
+    fun age(built: Int): String {
+        val y = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR) - built
+        return (if (y <= 0) "신축" else "${y}년") + "($built)"
     }
 
     fun won(man: Int): String = when {
