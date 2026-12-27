@@ -4,6 +4,7 @@ struct ResultView: View {
     let result: JudgeResult
     var onAnother: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @State private var allDeals = false
 
     private var input: JudgeInput { result.input }
     private var enough: Bool { result.count >= 8 }
@@ -15,6 +16,7 @@ struct ResultView: View {
                 if result.verdict == .bait { baitCard }
                 if enough { numbers }
                 if !result.recent.isEmpty { deals }
+                brokerage
                 basis
             }
             .padding(20)
@@ -120,17 +122,67 @@ struct ResultView: View {
     }
 
     private var deals: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("비슷한 최근 실거래").font(.headline).padding(.bottom, 8)
-            ForEach(Array(result.recent.enumerated()), id: \.offset) { _, d in
+        let list = allDeals ? result.recent : Array(result.recent.prefix(8))
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("🧾 최근 비슷한 실거래").font(.headline)
+            Text("신고된 계약만 있어요. 같은 건물이라도 층·방향·옵션·관리비에 따라 달라요.").font(.caption).foregroundStyle(Theme.sub).padding(.bottom, 8)
+            ForEach(Array(list.enumerated()), id: \.offset) { _, d in
                 Divider()
-                HStack {
-                    Text("\(d.dong) · \(d.pyeong)평 · \(d.month % 100)월")
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(d.dong) · \(d.typeName)").font(.subheadline.bold())
+                        Text("\(Self.date(d.date)) · \(Fmt.n(d.area))㎡(\(d.pyeong)평)" + (d.floor.map { " · \($0 < 0 ? "지하" : "\($0)층")" } ?? ""))
+                            .font(.caption).foregroundStyle(Theme.sub)
+                    }
                     Spacer()
-                    Text(input.jeonse ? Fmt.won(d.deposit) : "\(Fmt.n(d.deposit)) / \(Fmt.n(d.rent))").bold()
+                    Text(input.jeonse ? Fmt.won(d.deposit) : "\(Fmt.n(d.deposit)) / \(Fmt.n(d.rent))").font(.subheadline.bold())
                 }
-                .font(.subheadline).padding(.vertical, 11)
+                .padding(.vertical, 9)
             }
+            if result.recent.count > 8 {
+                Button(allDeals ? "접기" : "\(result.recent.count)건 모두 보기") { withAnimation { allDeals.toggle() } }
+                    .font(.subheadline.bold()).padding(.top, 8)
+            }
+        }
+        .card()
+    }
+
+    private static func date(_ n: Int) -> String {
+        let s = String(format: "%06d", n)
+        return "\(s.prefix(2)).\(s.dropFirst(2).prefix(2)).\(s.suffix(2))"
+    }
+
+    /// 주택 임대차 중개보수 상한 (공인중개사법 시행규칙 제20조, 2021.10 개정 요율)
+    private var fee: (base: Double, rate: Double, cap: Double?, max: Double) {
+        var base = input.deposit + input.rent * 100
+        if base < 5000 { base = input.deposit + input.rent * 70 }
+        let (rate, cap): (Double, Double?) =
+            base < 5000 ? (0.005, 20) : base < 10000 ? (0.004, 30) : base < 60000 ? (0.003, nil)
+            : base < 120000 ? (0.004, nil) : base < 150000 ? (0.005, nil) : (0.006, nil)
+        let v = base * rate
+        return (base, rate, cap, cap.map { min(v, $0) } ?? v)
+    }
+
+    private var brokerage: some View {
+        let f = fee
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("🧮 중개보수(복비) 상한").font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(Fmt.n((f.max * 10000).rounded())).font(.title2.weight(.black))
+                Text("원까지").font(.subheadline)
+                Spacer()
+                Text("부가세 별도일 수 있어요").font(.caption).foregroundStyle(Theme.sub)
+            }
+            Text(input.jeonse
+                 ? "거래금액 \(Fmt.won(f.base)) × 상한요율 \(String(format: "%.1f", f.rate * 100))%" + (f.cap.map { " (한도 \(Fmt.n($0))만원)" } ?? "")
+                 : "거래금액 = 보증금 + 월세 × \(input.deposit + input.rent * 100 < 5000 ? "70" : "100")개월 = \(Fmt.won(f.base))\n× 상한요율 \(String(format: "%.1f", f.rate * 100))%" + (f.cap.map { ", 한도 \(Fmt.n($0))만원 중 작은 금액" } ?? ""))
+                .font(.footnote).foregroundStyle(Theme.sub)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("· 상한 안에서 중개사와 금액을 협의할 수 있어요. 계약 전에 부가세 포함 최종 금액을 확인하세요.")
+                Text("· 오피스텔은 기준이 달라요(전용 85㎡ 이하 등 요건을 갖추면 0.4%).")
+                Text("· 현금·계좌이체로 10만원 이상 냈다면 현금영수증을 받으세요.")
+            }
+            .font(.caption).foregroundStyle(Theme.sub)
         }
         .card()
     }
