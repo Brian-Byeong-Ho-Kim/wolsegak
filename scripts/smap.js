@@ -16,7 +16,7 @@
       f.setAttribute('allow', 'geolocation');
       f.style.cssText = 'width:100%;border:0;display:block;background:#f1ece6';
       old.replaceWith(f);
-      if (hint) hint.innerHTML = '첫 화면과 같은 지도예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요. <a href="/?appmap=1&lat=' + la + '&lng=' + ln + '&lv=5">지도만 크게 보기</a>';
+      if (hint) { hint.classList.add('emb'); hint.innerHTML = '숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 시세가 보여요. <a href="/map/?lat=' + la + '&lng=' + ln + '&lv=5">💰 예산 지도로 크게 보기 →</a>'; }
       return;
     }
   }

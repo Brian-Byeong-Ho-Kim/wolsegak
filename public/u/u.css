@@ -215,3 +215,6 @@ body.mapfs{overflow:hidden}
 /* AEO: 첫 문장 요약 답변 */
 .answer{background:var(--soft,#fff1e8);border-left:4px solid var(--brand,#ff6b3d);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:15px;line-height:1.6}
 .vids{margin:0;padding-left:18px;line-height:1.9}
+
+/* 넣은 지도(iframe)의 아래 카드(시세·예산 추천)를 가리지 않게: 안내는 지도 오른쪽 위 작은 상자로 */
+@media (min-width:1024px){#umapHint.emb{top:62px;bottom:auto;left:auto;right:12px;max-width:300px;font-size:12.5px}}
