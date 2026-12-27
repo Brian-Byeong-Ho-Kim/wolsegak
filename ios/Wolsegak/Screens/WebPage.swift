@@ -13,7 +13,7 @@ struct WebPage: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         // 앱 안에서는 웹 페이지 맨 위 머리글(로고·제목·홈 버튼)을 감춘다. 앱 화면에 이미 제목과 탭이 있다.
         cfg.userContentController.addUserScript(WKUserScript(
-            source: "if(!/appmap=1/.test(location.search)){var s=document.createElement('style');s.textContent='body>header,header:first-of-type,footer{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}",
+            source: "if(!/appmap=1/.test(location.search)){var s=document.createElement('style');s.textContent='body>header,header:first-of-type,footer,#umapWrap{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}",
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let w = WKWebView(frame: .zero, configuration: cfg)
         w.navigationDelegate = context.coordinator
