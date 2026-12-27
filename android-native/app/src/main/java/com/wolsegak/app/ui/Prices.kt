@@ -268,6 +268,8 @@ private fun StationWeb() {
                 settings.domStorageEnabled = true
                 // 앱 안에서는 웹 페이지 맨 위 머리글(로고·제목·홈 버튼)을 감춘다
                 webViewClient = object : WebViewClient() {
+                    // 「판정하기」(/?…from=station)는 앱의 비교 화면으로
+                    override fun shouldOverrideUrlLoading(v: WebView, req: android.webkit.WebResourceRequest): Boolean = CompareStart.fromUrl(req.url)
                     override fun onPageFinished(v: WebView, url: String?) {
                         v.evaluateJavascript("var h=document.querySelector('header');if(h)h.style.display='none'", null)
                     }

@@ -111,6 +111,8 @@ fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean =
                         override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                             val u = req.url
                             val host = u.host ?: ""
+                            // 웹(역 시세 등)의 「판정하기」는 앱의 비교 화면으로
+                            if (com.wolsegak.app.ui.CompareStart.fromUrl(u)) return true
                             // 월세각·카카오 로그인은 앱 안에서, 그 밖의 사이트·전화·카톡 링크는 밖에서 연다
                             if (u.scheme == "https" && (host.endsWith("wolsegak.com") || host.endsWith("kakao.com") || host.endsWith("accounts.google.com") || host.endsWith("daum.net"))) return false
                             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u)) }

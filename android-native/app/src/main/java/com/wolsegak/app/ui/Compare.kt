@@ -65,8 +65,23 @@ object Session {
 /** 시세 화면의 「이 근처 방 비교하기」: 위치를 정해 둔 채로 비교를 시작한다 */
 object CompareStart {
     var sgg: String? = null; var dong: String? = null; var label = ""
+    var dep: Double? = null; var rent: Double? = null; var fee: Double? = null
     var token by mutableStateOf(0)
-    fun set(sgg: String, dong: String?, label: String) { this.sgg = sgg; this.dong = dong; this.label = label; token++ }
+    fun set(sgg: String, dong: String?, label: String) { this.sgg = sgg; this.dong = dong; this.label = label; dep = null; rent = null; fee = null; token++ }
+
+    /** 웹 「판정하기」 주소(/?s=구코드&d=동&dep=&rent=&fee=&stn=역&from=station) → 앱 비교. 해당하면 true */
+    fun fromUrl(u: android.net.Uri): Boolean {
+        if ((u.host ?: "").endsWith("wolsegak.com").not() || !(u.path.isNullOrEmpty() || u.path == "/")) return false
+        if (u.getQueryParameter("from") == null) return false
+        val s = u.getQueryParameter("s")?.split(",")?.firstOrNull() ?: return false
+        val ds = u.getQueryParameter("d")?.split(",")
+        val stn = u.getQueryParameter("stn")
+        sgg = s; dong = if (ds != null && ds.size == 1) ds[0] else null
+        label = if (stn != null) "$stn 주변" else ds?.firstOrNull() ?: "이 지역"
+        dep = u.getQueryParameter("dep")?.toDoubleOrNull(); rent = u.getQueryParameter("rent")?.toDoubleOrNull(); fee = u.getQueryParameter("fee")?.toDoubleOrNull()
+        token++
+        return true
+    }
 }
 
 private data class Msg(val bot: Boolean, val text: String)
@@ -215,8 +230,15 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
         CompareStart.sgg = null
         msgs.clear()
         sgg = s; dong = CompareStart.dong; place = CompareStart.label
-        bot("${CompareStart.label} 근처 방을 비교할게요. 내 조건을 알려 주세요.")
-        askDep()
+        val d0 = CompareStart.dep; val r0 = CompareStart.rent; val f0 = CompareStart.fee
+        if (d0 != null && r0 != null && r0 > 0) {
+            dep = d0; rent = r0
+            bot("${CompareStart.label} · 보증금 ${Judge.won(d0.toInt())} · 월세 ${r0.toInt()}만원으로 비교할게요.")
+            if (f0 != null) finish(f0) else askSize()
+        } else {
+            bot("${CompareStart.label} 근처 방을 비교할게요. 내 조건을 알려 주세요.")
+            askDep()
+        }
     }
     LaunchedEffect(msgs.size, chips) { if (msgs.isNotEmpty()) list.animateScrollToItem(msgs.size) }
 
