@@ -10,6 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.BarChart
@@ -60,7 +63,7 @@ import com.wolsegak.app.ui.YouthScreen
 import kotlinx.coroutines.launch
 
 /** 앱 안 웹 화면으로 열 주소 (화면 사이에 넘김) */
-object WebTarget { var title = ""; var url = "" }
+object WebTarget { var title = ""; var url = ""; var compare = false }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
@@ -95,7 +98,11 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val back by nav.currentBackStackEntryAsState()
     val route = back?.destination?.route
-    val openWeb: (String, String) -> Unit = { t, u -> WebTarget.title = t; WebTarget.url = u; nav.navigate("web") }
+    val openWeb: (String, String) -> Unit = { t, u -> WebTarget.title = t; WebTarget.url = u; WebTarget.compare = false; nav.navigate("web") }
+    val startCompare: () -> Unit = {
+        val t = com.wolsegak.app.ui.PriceTarget
+        com.wolsegak.app.ui.CompareStart.set(t.sgg, t.dong, t.univ?.label ?: t.title)
+    }
     val go: (String) -> Unit = { r -> if (TABS.any { it.route == r }) nav.switchTab(r) else nav.navigate(r) }
 
     LaunchedEffect(Unit) { if (!store.onboarded) nav.navigate("onboarding") }
@@ -154,11 +161,11 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                         val w = com.wolsegak.app.ui.PriceTarget.web
                         if (w == null) nav.navigate("priceDetail")
                         else kotlinx.coroutines.MainScope().launch {
-                            if (runCatching { Api.text(w) }.isSuccess) openWeb(com.wolsegak.app.ui.PriceTarget.title + " 시세", Api.BASE + w) else nav.navigate("priceDetail")
+                            if (runCatching { Api.text(w) }.isSuccess) { openWeb(com.wolsegak.app.ui.PriceTarget.title + " 시세", Api.BASE + w); WebTarget.compare = true } else nav.navigate("priceDetail")
                         }
                     }
                 }
-                composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { nav.switchTab("compare") }) }
+                composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { startCompare(); nav.switchTab("compare") }) }
                 composable("map") { com.wolsegak.app.ui.MapScreen() }
                 composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, onWrite = { t -> nav.navigate(if (t == 0) "roomNew" else "reviewNew") }) }
                 composable("roomNew") { com.wolsegak.app.ui.RoomNewScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(); nav.navigate("room") }, needLogin = { nav.navigate("login") }) }
@@ -184,7 +191,14 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                 composable("checklist") { ChecklistScreen(store, onBack = { nav.popBackStack() }, openWeb = openWeb) }
                 composable("guide") { GuideScreen(onBack = { nav.popBackStack() }, openWeb = openWeb) }
                 composable("youth") { YouthScreen(onBack = { nav.popBackStack() }, openWeb = openWeb, go = go) }
-                composable("web") { WebScreen(WebTarget.title, WebTarget.url, onBack = { nav.popBackStack() }) }
+                composable("web") {
+                    WebScreen(WebTarget.title, WebTarget.url, onBack = { nav.popBackStack() }, bottom = if (!WebTarget.compare) null else ({
+                        // 시세 상세 아래: 이 지역으로 정해 둔 채 앱 비교 화면에서 내 조건을 묻는다
+                        com.wolsegak.app.ui.PrimaryButton("이 근처 방 비교하기", Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).navigationBarsPadding()) {
+                            startCompare(); nav.popBackStack(); nav.switchTab("compare")
+                        }
+                    }))
+                }
             }
         }
     }
