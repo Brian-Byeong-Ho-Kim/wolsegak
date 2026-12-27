@@ -19,7 +19,7 @@ const ONE = r => r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !=
 
 const LOGO = '<svg width="24" height="24" viewBox="0 0 64 64"><path d="M10 32 32 13l22 19v19a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z" fill="#fff"/><path d="m22 37 7 7 13-14" stroke="#ff6b3d" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function body({ h1, sub, intro = '', extra = '', preset = null, v, lines = false }) {
+function body({ h1, sub, intro = '', extra = '', tail = '', preset = null, v, lines = false }) {
   const search = (bottom) => `<section class="card${bottom ? ' other' : ''}">
   ${bottom ? '<h2>다른 역 보기</h2>' : ''}<form class="srch srchw" id="f" role="search">
     <div class="acw"><input id="q" placeholder="역 이름 (예: 신림, ㅅㄹ)" autocomplete="off" enterkeyhint="search" aria-label="역 이름" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac"><ul id="ac" class="ac hide" role="listbox"></ul></div>
@@ -91,7 +91,7 @@ ${lines ? `<section class="card" id="lines" data-v="${v.dv}">
   <p class="lead" style="font-size:13.5px;margin:0">단독·다가구는 주소가 공개되지 않아 건물 위치를 알 수 없어요. 그래서 역 1km 안에 걸친 동네(법정동) 전체 거래로 따로 보여 드려요.</p>
   <table><thead><tr><th>동네</th><th>역에서</th><th id="dongCol">원룸형 월세 중앙값</th><th>거래</th></tr></thead><tbody id="dongs"></tbody></table>
 </section>
-${intro}${extra}${preset ? search(true) : ''}
+${intro}${extra}${preset ? search(true) : ''}${tail}
 <footer>${socialLine}<br><a href="/">이 방 월세 판정하기</a> · <a href="/station/">역 주변 시세</a> · <a href="/u/">학교별 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a><br><small>역 위치: © OpenStreetMap contributors (ODbL) · 실거래: 국토교통부</small><br><small>이티컴퍼니 · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></small></footer>
 </div>
 ${preset ? `<script>window.__ST=${JSON.stringify(preset).replace(/</g, '\\u003c')};</script>` : ''}
@@ -168,11 +168,13 @@ export async function buildStationPages(index, slugOf) {
     let agg = null; try { agg = JSON.parse(await readFile(new URL(`data/sagg/${s.slug}.json`, pub), 'utf8')); } catch (e) {}
     const ac = agg && agg.r['one.all'];
     const aggHtml = ac && ac.some(c => c[0] >= 5) ? `<p class="kpi">역 중심 직선거리별 빌라·오피스텔 원룸형 월세 계약 중앙값: ${['300m 안', '300~650m', '650m~1km'].map((l, i) => `${l} <b>${ac[i][0] >= 5 ? ac[i][1] + '만원' : '거래 적음'}</b>(${ac[i][0]}건)`).join(' · ')}<small>(아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${esc(agg.period)}, 관리비 제외, 건물 위치: 행정안전부 주소정보)</small></p>` : '';
-    const intro = `<section class="card seo"><p><b>${esc(s.n)}</b>${lines ? ` (${esc(lines)})` : ''}은 ${esc(s.region)}에 있어요. 아래에서 역 중심 직선거리 <b>300m 안·300~650m·650m~1km</b> 구간별로 원룸형·투룸형 월세와 소형 전세 계약 중앙값을 비교할 수 있어요.</p>${aggHtml}${m ? `<p class="kpi">${esc(gshort)} 전체 원룸형 월세 중앙값 <b>${m}만원</b> <small>(단독·다가구 포함, 아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${per}, ${one.length.toLocaleString()}건, 관리비 제외)</small></p>` : ''}</section>${affiliateSection()}${reviewSection({ sgg: s.sgg, stn: s.slug, place: s.n + '·' + gshort + ' 리뷰' })}${faq.length ? `<section class="card seo"><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:15px;margin:14px 0 4px">${esc(q)}</h3><p style="margin:0">${esc(a)}</p>`).join('')}</section>` : ''}`;
+    const intro = `<section class="card seo"><p><b>${esc(s.n)}</b>${lines ? ` (${esc(lines)})` : ''}은 ${esc(s.region)}에 있어요. 아래에서 역 중심 직선거리 <b>300m 안·300~650m·650m~1km</b> 구간별로 원룸형·투룸형 월세와 소형 전세 계약 중앙값을 비교할 수 있어요.</p>${aggHtml}${m ? `<p class="kpi">${esc(gshort)} 전체 원룸형 월세 중앙값 <b>${m}만원</b> <small>(단독·다가구 포함, 아파트 제외 전용 23㎡ 이하·보증금 2천만원 이하·신규 계약, ${per}, ${one.length.toLocaleString()}건, 관리비 제외)</small></p>` : ''}</section>`;
+    // 쿠팡 추천은 시세 표를 다 본 뒤 아래쪽(리뷰 바로 위)에
+    const tail = `${affiliateSection()}${reviewSection({ sgg: s.sgg, stn: s.slug, place: s.n + '·' + gshort + ' 리뷰' })}${faq.length ? `<section class="card seo"><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<h3 style="font-size:15px;margin:14px 0 4px">${esc(q)}</h3><p style="margin:0">${esc(a)}</p>`).join('')}</section>` : ''}`;
     const extra = `<section class="card links"><p style="margin:0 0 10px"><a href="/station/#lines">🚇 노선도에서 다른 역 고르기 →</a></p>${near.length ? `<h2>가까운 역</h2><p class="chips">${near.map(x => `<a href="/station/${encodeURIComponent(x.o.slug)}/">${esc(x.o.n)} <small>${(x.d / 1000).toFixed(1)}km</small></a>`).join('')}</p>` : ''}${univs.length ? `<h2>${esc(gshort)} 학교별 시세</h2><p class="chips">${univs.map(u => `<a href="/u/${encodeURIComponent(slugOf ? slugOf(u) : u.name)}/">${esc(u.name)}</a>`).join('')}</p>` : ''}</section>`;
     const preset = { n: s.n, slug: s.slug, lat: s.lat, lng: s.lng, lines: s.lines, sgg: s.sgg, region: s.region };
     await mkdir(new URL(`station/${s.slug}/`, pub), { recursive: true });
-    await writeFile(new URL(`station/${s.slug}/index.html`, pub), head({ title, desc, canon, ld, v, noindex: !m }) + body({ h1: `${s.n} 주변 원룸 월세`, sub: `${s.region}${lines ? ' · ' + lines : ''}`, intro, extra, preset, v }));
+    await writeFile(new URL(`station/${s.slug}/index.html`, pub), head({ title, desc, canon, ld, v, noindex: !m }) + body({ h1: `${s.n} 주변 원룸 월세`, sub: `${s.region}${lines ? ' · ' + lines : ''}`, intro, extra, tail, preset, v }));
     if (m) urls.push([`/station/${encodeURIComponent(s.slug)}/`, s.lines.length ? '0.6' : '0.4', 'weekly']);  // 구 원룸 거래가 15건 미만이면 noindex·사이트맵 제외
   }
   console.log(`역별 페이지 ${urls.length}곳`);
