@@ -15,6 +15,23 @@ struct PricesView: View {
     @State private var rows: [Kind: [(sido: String, row: Row)]] = [:]
     @State private var regions: [String] = []
     @State private var failed = false
+    @State private var sggs: [Sgg] = []
+    @EnvironmentObject private var router: Router
+
+    /// 검색어에 맞는 동 (예: 신림 → 관악구 신림동). 학교·동네 탭 모두에서 보여 준다.
+    private var dongHits: [Place] {
+        let q = PlaceSearch.norm(query).replacingOccurrences(of: "동", with: "", options: .anchored.union(.backwards))
+        guard !q.isEmpty, kind != .station else { return [] }
+        var out: [(Place, Bool, Int)] = []
+        for g in sggs {
+            let gu = Fmt.shortSgg(g.name)
+            for d in g.dongs where PlaceSearch.norm(d).contains(q) {
+                let web: String? = g.code.hasPrefix("11") ? "/dong/서울-\(gu)-\(d)/" : nil
+                out.append((Place(label: d, detail: g.name, sgg: g.code, dong: d, web: web), d.hasPrefix(q), g.c1 ?? 0))
+            }
+        }
+        return out.sorted { $0.1 != $1.1 ? $0.1 : $0.2 > $1.2 }.prefix(40).map(\.0)
+    }
 
     private var shown: [Row] {
         let all = rows[kind] ?? []
@@ -38,7 +55,7 @@ struct PricesView: View {
             .padding(.top, 8)
             .background(Theme.bg)
             .navigationTitle("시세 둘러보기")
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "학교·동네·역 이름 검색")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "학교·동 이름 검색 (예: 신림동)")
             .navigationDestination(for: Place.self) { PriceWebDetail(place: $0) }
         }
         .task { await load() }
@@ -87,18 +104,34 @@ struct PricesView: View {
             Spacer()
         } else if rows.isEmpty {
             ProgressView().frame(maxHeight: .infinity)
-        } else if shown.isEmpty {
+        } else if shown.isEmpty && dongHits.isEmpty {
             Text("찾는 곳이 없어요").foregroundStyle(Theme.sub).frame(maxHeight: .infinity)
         } else {
             let top = shown.map(\.rent).max() ?? 1
             List {
-                Section {
+                if !dongHits.isEmpty {
+                    Section("동") {
+                        ForEach(dongHits) { p in
+                            HStack {
+                                Button { router.showOnMap(addr: "\(p.detail) \(p.label)", kw: p.label) } label: {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(p.label).font(.body.bold())
+                                        Text(p.detail + " · 누르면 지도로").font(.footnote).foregroundStyle(Theme.sub)
+                                    }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                                }.buttonStyle(.plain)
+                                Image(systemName: "map").foregroundStyle(Theme.brandInk)
+                                NavigationLink(value: p) { Text("시세").font(.subheadline.bold()).foregroundStyle(Theme.sub) }.fixedSize()
+                            }
+                        }
+                    }
+                }
+                if !shown.isEmpty { Section {
                     ForEach(Array(shown.enumerated()), id: \.element.id) { i, r in
                         NavigationLink(value: r.place) { rowView(i + 1, r, top) }
                     }
                 } footer: {
                     Text(kind == .station ? "역이 있는 시·군·구의 원룸 중간 월세예요." : "원룸(7평 이하) 신규 계약의 중간 월세 · 최근 12개월 · 국토교통부 실거래")
-                }
+                } }
             }
             .scrollContentBackground(.hidden)
         }
@@ -148,6 +181,7 @@ struct PricesView: View {
             let big = ["서울", "경기", "인천", "부산"]
             let rest = Set(index.sgg.map { sido($0.code) }).subtracting(big).sorted()
             regions = big + rest + ["전체"]
+            sggs = index.sgg
             rows = [.school: school, .area: area, .station: station]
         } catch { failed = true }
     }

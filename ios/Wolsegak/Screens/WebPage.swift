@@ -33,12 +33,16 @@ struct WebPage: UIViewRepresentable {
         w.load(URLRequest(url: url))
         return w
     }
-    func updateUIView(_ w: WKWebView, context: Context) {}
+    func updateUIView(_ w: WKWebView, context: Context) {
+        // 지도에서 볼 곳이 바뀌면(주소가 바뀌면) 새로 연다
+        if context.coordinator.loaded != url { context.coordinator.loaded = url; if w.url != nil { w.load(URLRequest(url: url)) } }
+    }
 
     final class Coord: NSObject, WKNavigationDelegate, WKUIDelegate {
         let onMissing: (() -> Void)?
         init(_ m: (() -> Void)?) { onMissing = m }
         weak var spin: UIActivityIndicatorView?
+        var loaded: URL?
         func webView(_ w: WKWebView, didFinish n: WKNavigation!) { spin?.stopAnimating() }
         func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { spin?.stopAnimating() }
 

@@ -4,6 +4,7 @@ struct ResultView: View {
     let result: JudgeResult
     var onAnother: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var router: Router
     @State private var allDeals = false
     @State private var showDeals = false
     @State private var showFee = false
@@ -16,6 +17,10 @@ struct ResultView: View {
         ScrollView {
             VStack(spacing: 14) {
                 verdictCard
+                Button { openMap() } label: {
+                    Label("\(input.place) 지도에서 보기", systemImage: "map").font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .foregroundStyle(Theme.brandInk).background(.white, in: RoundedRectangle(cornerRadius: 14))
                 if result.verdict == .bait { baitCard }
                 if enough { numbers }
                 if enough && !input.jeonse && input.rent > result.mid + 1 { negotiate }
@@ -158,11 +163,19 @@ struct ResultView: View {
         .buttonStyle(.plain)
     }
 
+    private func openMap() {
+        Task {
+            let idx = try? await SiteData.shared.loadIndex()
+            let g = idx?.sgg.first { $0.code == input.sgg }?.name ?? ""
+            router.showOnMap(addr: input.dong.map { "\(g) \($0)" }, kw: "\(Fmt.shortSgg(g)) \(input.place)".trimmingCharacters(in: .whitespaces))
+        }
+    }
+
     private var deals: some View {
         let list = allDeals ? result.recent : Array(result.recent.prefix(8))
         return VStack(alignment: .leading, spacing: 0) {
             Text("🧾 최근 비슷한 실거래").font(.headline)
-            Text("신고된 계약만 있어요. 같은 건물이라도 층·방향·옵션·관리비에 따라 달라요.").font(.caption).foregroundStyle(Theme.sub).padding(.bottom, 8)
+            Text("한 줄을 누르면 지도에서 그 건물 위치를 보여 줘요. 신고된 계약만 있어요.").font(.caption).foregroundStyle(Theme.sub).padding(.bottom, 8)
             ForEach(Array(list.enumerated()), id: \.offset) { _, d in
                 Divider()
                 HStack(alignment: .firstTextBaseline) {
@@ -170,14 +183,14 @@ struct ResultView: View {
                         Text("\(d.dong) · \(d.typeName)").font(.subheadline.bold())
                         Text("\(Self.date(d.date)) · \(Fmt.n(d.area))㎡(\(d.pyeong)평)" + (d.floor.map { " · \($0 < 0 ? "지하" : "\($0)층")" } ?? ""))
                             .font(.caption).foregroundStyle(Theme.sub)
-                        if let age = d.age {
-                            Text("건물 연식 \(age)").font(.caption).foregroundStyle(Theme.sub)
-                        }
                     }
                     Spacer()
                     Text(input.jeonse ? Fmt.won(d.deposit) : "\(Fmt.n(d.deposit)) / \(Fmt.n(d.rent))").font(.subheadline.bold())
+                    Image(systemName: "mappin.and.ellipse").foregroundStyle(Theme.brandInk)
                 }
                 .padding(.vertical, 9)
+                .contentShape(Rectangle())
+                .onTapGesture { router.showDeal(sgg: input.sgg, d) }
             }
             if result.recent.count > 8 {
                 Button(allDeals ? "접기" : "\(result.recent.count)건 모두 보기") { withAnimation { allDeals.toggle() } }
