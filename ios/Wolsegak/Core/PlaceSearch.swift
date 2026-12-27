@@ -5,6 +5,7 @@ struct Place: Hashable, Identifiable {
     let detail: String
     let sgg: String
     var dong: String?
+    var web: String? = nil   // 웹 상세 페이지 경로 (/u/학교/, /station/역/)
     var id: String { label + "|" + sgg + "|" + (dong ?? "") }
 }
 
@@ -59,8 +60,8 @@ enum PlaceSearch {
         return t
     }
 
-    static func place(_ s: Station) -> Place { Place(label: s.n, detail: s.region, sgg: s.sgg) }
+    static func place(_ s: Station) -> Place { Place(label: s.n, detail: s.region, sgg: s.sgg, web: "/station/\(s.n)/") }
     static func place(_ u: Univ, _ index: SiteIndex) -> Place {
-        Place(label: u.label, detail: index.sgg.first { $0.code == u.sgg }.map { Fmt.shortSgg($0.name) } ?? "", sgg: u.sgg)
+        Place(label: u.label, detail: index.sgg.first { $0.code == u.sgg }.map { Fmt.shortSgg($0.name) } ?? "", sgg: u.sgg, web: "/u/\(u.name)/")
     }
 }
