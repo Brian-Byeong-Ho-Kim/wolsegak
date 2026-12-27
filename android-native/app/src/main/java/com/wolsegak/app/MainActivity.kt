@@ -16,13 +16,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,14 +67,12 @@ import kotlinx.coroutines.launch
 /** 앱 안 웹 화면으로 열 주소 (화면 사이에 넘김) */
 object WebTarget { var title = ""; var url = ""; var compare = false }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
-
 private val TABS = listOf(
-    Tab("map", "지도", Icons.Outlined.Map),
-    Tab("compare", "비교", Icons.AutoMirrored.Outlined.Chat),
-    Tab("prices", "시세", Icons.Outlined.BarChart),
-    Tab("neighbors", "이웃", Icons.Outlined.Home),
-    Tab("my", "MY", Icons.Outlined.Person),
+    com.wolsegak.app.ui.PillTab("map", "지도", Icons.Outlined.Map, Icons.Filled.Map),
+    com.wolsegak.app.ui.PillTab("compare", "비교", Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat),
+    com.wolsegak.app.ui.PillTab("prices", "시세", Icons.Outlined.BarChart, Icons.Filled.BarChart),
+    com.wolsegak.app.ui.PillTab("neighbors", "이웃", Icons.Outlined.Groups, Icons.Filled.Groups),
+    com.wolsegak.app.ui.PillTab("my", "MY", Icons.Outlined.Person, Icons.Filled.Person),
 )
 
 class MainActivity : ComponentActivity() {
@@ -144,22 +144,21 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
     Scaffold(
         containerColor = C.Bg,
         bottomBar = {
-            if (TABS.any { it.route == route }) NavigationBar(containerColor = Color.White) {
-                TABS.forEach { t ->
-                    NavigationBarItem(
-                        selected = route == t.route, onClick = { if (t.route == "map") com.wolsegak.app.ui.MapTarget.goHome(); nav.switchTab(t.route) },
-                        icon = { Icon(t.icon, null) }, label = { Text(t.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = C.BrandInk, selectedTextColor = C.BrandInk, indicatorColor = C.Soft,
-                            unselectedIconColor = Color(0xFF7A6F68), unselectedTextColor = Color(0xFF7A6F68)
-                        )
-                    )
-                }
+            if (TABS.any { it.route == route }) com.wolsegak.app.ui.PillTabBar(TABS, route) { r ->
+                if (r == "map") com.wolsegak.app.ui.MapTarget.goHome()
+                nav.switchTab(r)
             }
         }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(bottom = pad.calculateBottomPadding())) {
-            NavHost(nav, startDestination = "map") {
+            NavHost(
+                nav, startDestination = "map",
+                // 화면 전환: 탭은 살짝 겹치며 바뀌고, 안쪽 화면은 오른쪽에서 밀려 들어온다
+                enterTransition = { if (TABS.any { it.route == targetState.destination.route }) androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) else androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(260)) { it / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) },
+                exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
+                popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) },
+                popExitTransition = { if (TABS.any { it.route == initialState.destination.route }) androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) else androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(240)) { it / 3 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)) }
+            ) {
                 composable("onboarding") {
                     OnboardingScreen(
                         onStart = { store.onboarded = true; nav.popBackStack() },
