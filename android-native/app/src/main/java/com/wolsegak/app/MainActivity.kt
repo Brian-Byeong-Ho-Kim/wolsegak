@@ -68,9 +68,9 @@ object WebTarget { var title = ""; var url = ""; var compare = false }
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
+    Tab("map", "지도", Icons.Outlined.Map),
     Tab("compare", "비교", Icons.AutoMirrored.Outlined.Chat),
     Tab("prices", "시세", Icons.Outlined.BarChart),
-    Tab("map", "지도", Icons.Outlined.Map),
     Tab("neighbors", "이웃", Icons.Outlined.Home),
     Tab("my", "MY", Icons.Outlined.Person),
 )
@@ -146,7 +146,7 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
         }
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(bottom = pad.calculateBottomPadding())) {
-            NavHost(nav, startDestination = "compare") {
+            NavHost(nav, startDestination = "map") {
                 composable("onboarding") {
                     OnboardingScreen(
                         onStart = { store.onboarded = true; nav.popBackStack() },
