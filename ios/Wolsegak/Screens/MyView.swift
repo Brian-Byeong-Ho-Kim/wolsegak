@@ -12,6 +12,17 @@ struct MyView: View {
     var body: some View {
         NavigationStack {
             List {
+
+                Section("내 계정") {
+                    NavigationLink { WebScreen(title: "마이페이지", path: "/me/") } label: { Label("로그인 · 마이페이지", systemImage: "person.crop.circle") }
+                    NavigationLink { WebScreen(title: "내 조건 지도", path: "/me/map/") } label: { Label("내 조건 지도", systemImage: "map") }
+                }
+                Section("자취 도구") {
+                    NavigationLink { WebScreen(title: "청년 첫 독립 도우미", path: "/youth/") } label: { Label("청년 첫 독립 도우미 · 월세 지원", systemImage: "graduationcap") }
+                    NavigationLink { GuideListView() } label: { Label("계약·자취 가이드", systemImage: "doc.text") }
+                    NavigationLink { ChecklistView() } label: { Label("입주 체크리스트", systemImage: "checklist") }
+                    NavigationLink { WebScreen(title: "동네별 시세", path: "/dong/") } label: { Label("서울 동네별 시세", systemImage: "building.2") }
+                }
                 Section {
                     if store.history.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -27,17 +38,6 @@ struct MyView: View {
                         for item in items { store.remove(item) }
                     }
                 } header: { Text("최근 비교") } footer: { Text("이 폰에만 저장돼요. 밀어서 지울 수 있어요.") }
-
-                Section("내 계정") {
-                    NavigationLink { WebScreen(title: "마이페이지", path: "/me/") } label: { Label("로그인 · 마이페이지", systemImage: "person.crop.circle") }
-                    NavigationLink { WebScreen(title: "내 조건 지도", path: "/me/map/") } label: { Label("내 조건 지도", systemImage: "map") }
-                }
-                Section("자취 도구") {
-                    NavigationLink { WebScreen(title: "청년 첫 독립 도우미", path: "/youth/") } label: { Label("청년 첫 독립 도우미 · 월세 지원", systemImage: "graduationcap") }
-                    NavigationLink { GuideListView() } label: { Label("계약·자취 가이드", systemImage: "doc.text") }
-                    NavigationLink { ChecklistView() } label: { Label("입주 체크리스트", systemImage: "checklist") }
-                    NavigationLink { WebScreen(title: "동네별 시세", path: "/dong/") } label: { Label("서울 동네별 시세", systemImage: "building.2") }
-                }
                 Section("더 보기") {
                     NavigationLink { WebScreen(title: "업데이트 소식", path: "/updates/") } label: { Label("업데이트 소식", systemImage: "sparkles") }
                     NavigationLink { WebScreen(title: "이용약관", path: "/terms/") } label: { Text("이용약관") }
