@@ -244,9 +244,11 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(C.Bg).imePadding()) {
         Row(Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(C.BrandBtn), contentAlignment = Alignment.Center) {
-                Text("각", color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
-            }
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(com.wolsegak.app.R.drawable.logo),
+                contentDescription = null,
+                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(11.dp))
+            )
             Text("월세각", fontWeight = FontWeight.Black, fontSize = 20.sp, color = C.Ink, modifier = Modifier.padding(start = 10.dp).weight(1f))
             IconButton(onClick = { msgs.clear(); bot("처음부터 다시 볼게요."); askWhere() }) { Icon(Icons.Filled.Refresh, "새로 시작", tint = C.Ink) }
         }
