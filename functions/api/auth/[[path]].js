@@ -6,6 +6,8 @@
 //   GET  /api/auth/email/verify?t=   → 링크 확인 → 세션 발급
 //   POST /api/auth/email/code {email,code,next} → 스토어 심사용 계정만: 메일 대신 코드로 로그인 (REVIEW_EMAIL, REVIEW_CODE)
 //   POST /api/auth/logout
+//   GET  /api/auth/naver?next=/      → 네이버 로그인 화면으로 (NAVER_CLIENT_ID·NAVER_CLIENT_SECRET, 콜백 https://www.wolsegak.com/api/auth/naver/callback)
+//   GET  /api/auth/naver/callback    → 네이버에서 돌아옴 → 세션 발급
 //   GET  /api/auth/google?next=/     → Google 로그인 화면으로 (&app=1: 안드로이드 앱에서 시작, 끝나면 wolsegak://auth 로 돌아감)
 //   GET  /api/auth/google/callback   → Google에서 돌아옴 → 세션 발급
 //   GET  /api/auth/app?t=            → 앱이 받은 일회용 토큰(2분)을 앱 안 웹 화면의 로그인 세션으로 바꿈
@@ -42,7 +44,7 @@ export async function onRequest(ctx) {
   if (request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'forbidden' }, 403);
 
   if (path === 'config') {
-    return json({ kakao: !!env.KAKAO_REST_KEY, google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), email: !!(env.RESEND_API_KEY && env.MAIL_FROM) || env.DEV_MAIL === '1' });
+    return json({ kakao: !!env.KAKAO_REST_KEY, google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), naver: !!(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET), email: !!(env.RESEND_API_KEY && env.MAIL_FROM) || env.DEV_MAIL === '1' });
   }
 
   // ---------- 카카오 ----------
@@ -73,6 +75,34 @@ export async function onRequest(ctx) {
     const email = ka.email && ka.is_email_valid && ka.is_email_verified ? String(ka.email).toLowerCase() : null;
     const userId = await upsertUser(d, { provider: 'kakao', providerId: String(me.id), email, emailVerified: !!email, nickname: ka.profile?.nickname || me.properties?.nickname || null });
     // 카카오 토큰은 저장하지 않는다(로그인 확인에만 쓰고 버림)
+    return redirect(back(next), [clear, await startSession(d, userId, request)]);
+  }
+
+  // ---------- 네이버 ----------
+  if (path === 'naver' && request.method === 'GET') {
+    if (!(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET)) return redirect(back(url.searchParams.get('next'), '네이버 로그인이 아직 준비 중이에요'));
+    const site = env.SITE_ORIGIN || 'https://www.wolsegak.com';
+    if (!isLocal(request) && url.origin !== site) return redirect(`${site}${url.pathname}${url.search}`);
+    const state = rand(16);
+    const q = new URLSearchParams({ response_type: 'code', client_id: env.NAVER_CLIENT_ID, redirect_uri: `${url.origin}/api/auth/naver/callback`, state });
+    return redirect(`https://nid.naver.com/oauth2.0/authorize?${q}`, [
+      setCookie('wsg_nst', `${state}|${safeNext(url.searchParams.get('next'))}`, { maxAge: 600, secure, path: '/api/auth' }),
+    ]);
+  }
+  if (path === 'naver/callback') {
+    const [state, next] = (cookies(request).wsg_nst || '').split('|');
+    const clear = setCookie('wsg_nst', '', { maxAge: 0, secure, path: '/api/auth' });
+    if (!state || state !== url.searchParams.get('state')) return redirect(back(next, '로그인 요청이 만료됐어요. 다시 시도해 주세요'), [clear]);
+    if (url.searchParams.get('error')) return redirect(back(next, url.searchParams.get('error') === 'access_denied' ? '' : '네이버 로그인을 완료하지 못했어요'), [clear]);
+    const tq = new URLSearchParams({ grant_type: 'authorization_code', client_id: env.NAVER_CLIENT_ID, client_secret: env.NAVER_CLIENT_SECRET, code: url.searchParams.get('code') || '', state });
+    const tok = await fetch(`https://nid.naver.com/oauth2.0/token?${tq}`).then(r => r.json()).catch(() => null);
+    if (!tok?.access_token) { console.log('naver token error', tok?.error, tok?.error_description); return redirect(back(next, '네이버 로그인을 완료하지 못했어요'), [clear]); }
+    const me = await fetch('https://openapi.naver.com/v1/nid/me', { headers: { authorization: `Bearer ${tok.access_token}` } }).then(r => r.json()).catch(() => null);
+    const p = me?.response;
+    if (!p?.id) return redirect(back(next, '네이버 사용자 정보를 받지 못했어요'), [clear]);
+    const email = p.email ? String(p.email).toLowerCase() : null;
+    const userId = await upsertUser(d, { provider: 'naver', providerId: String(p.id), email, emailVerified: !!email, nickname: p.nickname || p.name || null });
+    // 네이버 토큰은 저장하지 않는다(로그인 확인에만 쓰고 버림)
     return redirect(back(next), [clear, await startSession(d, userId, request)]);
   }
 
