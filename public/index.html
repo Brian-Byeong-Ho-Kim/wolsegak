@@ -2641,7 +2641,7 @@ if (window.WsgTour) {
           var r = best[i], D = R.querySelector('#amD'); if (!r || !D) return;
           var dn = ad.dongs[r[1]], nm = r[10] >= 0 && ad.names ? ad.names[r[10]] : '', addr = ad.name + ' ' + dn + ' ' + r[9];
           var py = r[2] / 3.3058, kind = r[2] <= 20 ? '원룸(작은 편)' : r[2] <= 23 ? '원룸' : r[2] <= 33 ? '1.5룸·분리형 원룸' : r[2] <= 46 ? '투룸' : r[2] <= 60 ? '투룸~쓰리룸' : '쓰리룸 이상';
-          var same = ad.rows.filter(function (x) { return x[1] === r[1] && x[9] === r[9]; }).sort(function (a, b) { return b[7] - a[7]; });
+          var seenS = {}, same = ad.rows.filter(function (x) { if (x[1] !== r[1] || x[9] !== r[9]) return false; var k = [x[7], x[2], x[3], x[4], x[5]].join('|'); if (seenS[k]) return false; seenS[k] = 1; return true; }).sort(function (a, b) { return b[7] - a[7]; });
           var fl = function (f) { return f == null || f === '' || f === 0 ? '' : f < 0 ? '지하' : f + '층'; };
           var row = function (x) { return '<tr><td>' + dealDate(x[7]) + '</td><td>' + Math.round(x[2] / 3.3058) + '평</td><td>' + (fl(x[5]) || '-') + '</td><td><b>' + (x[4] > 0 ? x[3].toLocaleString() + '/' + x[4] : '전세 ' + won(x[3])) + '</b>' + (x[8] === 2 ? ' <small>갱신</small>' : '') + '</td></tr>'; };
           D.hidden = false;
