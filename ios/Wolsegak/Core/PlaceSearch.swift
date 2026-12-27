@@ -18,6 +18,19 @@ enum PlaceSearch {
             .lowercased()
     }
 
+    /// 줄임말 검색: 숙명여자대학교 → 숙명여대·숙대, 한국외국어대학교 → 외대, 건국대학교 → 건대
+    static func autoAlias(_ name: String) -> [String] {
+        let b = name.replacingOccurrences(of: "\\(.*?\\)", with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+        var o: [String] = []
+        if b.hasSuffix("여자대학교") { o.append(String(b.dropLast(5)) + "여대") }
+        if b.hasPrefix("한국") && b.count > 5 {
+            let r = String(b.dropFirst(2))
+            o.append(r.hasSuffix("대학교") ? String(r.dropLast(3)) + "대" : r)
+            o.append(String(r.prefix(1)) + "대"); o.append("한" + String(r.prefix(1)) + "대")
+        } else if b.hasSuffix("대학교") && b.count >= 4 { o.append(String(b.prefix(1)) + "대") }
+        return o
+    }
+
     static func find(_ raw: String, index: SiteIndex, stations: [Station]) -> [Place] {
         let text = clean(raw)
         guard text.count >= 2 else { return [] }
@@ -30,7 +43,7 @@ enum PlaceSearch {
         }
 
         let v = norm(text)
-        let names: (Univ) -> [String] = { [norm($0.name)] + ($0.a ?? []).map(norm) }
+        let names: (Univ) -> [String] = { [norm($0.name)] + (($0.a ?? []) + autoAlias($0.name)).map(norm) }
         let same = index.univ.filter { names($0).contains(v) }
         if !same.isEmpty { return same.prefix(6).map { place($0, index) } }
         let prefix = index.univ.filter { norm($0.name).hasPrefix(v) }
