@@ -106,6 +106,13 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
     val go: (String) -> Unit = { r -> if (TABS.any { it.route == r }) nav.switchTab(r) else nav.navigate(r) }
 
     LaunchedEffect(Unit) { if (!store.onboarded) nav.navigate("onboarding") }
+    // 「이 근처 방 비교하기」·웹 「판정하기」: 비교 탭으로 (위치·조건은 CompareStart에 담겨 있다)
+    LaunchedEffect(com.wolsegak.app.ui.CompareStart.token) {
+        if (com.wolsegak.app.ui.CompareStart.token > 0 && route != "compare") {
+            if (route == "web") nav.popBackStack()
+            nav.switchTab("compare")
+        }
+    }
     androidx.activity.compose.BackHandler(enabled = route == "onboarding") { store.onboarded = true; nav.popBackStack() }
 
     // Google 로그인 후 브라우저에서 wolsegak://auth?t=... 로 돌아오면, 앱 안 웹 화면에서 세션으로 바꾼다
