@@ -104,6 +104,16 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
         com.wolsegak.app.ui.CompareStart.set(t.sgg, t.dong, t.univ?.label ?: t.title)
     }
     val go: (String) -> Unit = { r -> if (TABS.any { it.route == r }) nav.switchTab(r) else nav.navigate(r) }
+    // 시세 상세 → 지도: 그 학교·역·동으로 옮기고 「내 예산으로 알아보기」를 펼친다
+    val priceToMap: () -> Unit = {
+        val t = com.wolsegak.app.ui.PriceTarget
+        val mt = com.wolsegak.app.ui.MapTarget
+        val g = Repo.sggs.firstOrNull { it.code == t.sgg }?.name ?: ""
+        if (t.univ != null) { mt.addr = null; mt.kw = t.univ!!.name }
+        else if (t.dong != null) { mt.addr = "$g ${t.dong}"; mt.kw = t.dong }
+        else { mt.addr = null; mt.kw = t.title.removeSuffix(" 시세") }
+        mt.budget = true; mt.go()
+    }
 
     LaunchedEffect(Unit) { if (!store.onboarded) nav.navigate("onboarding") }
     // 「이 근처 방 비교하기」·웹 「판정하기」: 비교 탭으로 (위치·조건은 CompareStart에 담겨 있다)
@@ -128,6 +138,9 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
         consumed()
     }
 
+    // 🏠: 어디서든 첫 화면(지도 탭)으로
+    val goHome: () -> Unit = { nav.switchTab("map") }
+    androidx.compose.runtime.CompositionLocalProvider(com.wolsegak.app.ui.LocalGoHome provides goHome) {
     Scaffold(
         containerColor = C.Bg,
         bottomBar = {
@@ -187,7 +200,7 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                         }
                     }
                 }
-                composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { startCompare(); nav.switchTab("compare") }) }
+                composable("priceDetail") { PriceDetailScreen(onBack = { nav.popBackStack() }, onCompare = { startCompare(); nav.switchTab("compare") }, onMap = { priceToMap(); nav.switchTab("map") }) }
                 composable("map") { com.wolsegak.app.ui.MapScreen() }
                 composable("neighbors") { NeighborsScreen(0, onRoom = { nav.navigate("room") }, onWrite = { t -> nav.navigate(if (t == 0) "roomNew" else "reviewNew") }) }
                 composable("roomNew") { com.wolsegak.app.ui.RoomNewScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack(); nav.navigate("room") }, needLogin = { nav.navigate("login") }) }
@@ -215,14 +228,16 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                 composable("youth") { YouthScreen(onBack = { nav.popBackStack() }, openWeb = openWeb, go = go) }
                 composable("web") {
                     WebScreen(WebTarget.title, WebTarget.url, onBack = { nav.popBackStack() }, bottom = if (!WebTarget.compare) null else ({
-                        // 시세 상세 아래: 이 지역으로 정해 둔 채 앱 비교 화면에서 내 조건을 묻는다
-                        com.wolsegak.app.ui.PrimaryButton("이 근처 방 비교하기", Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).navigationBarsPadding()) {
-                            startCompare(); nav.popBackStack(); nav.switchTab("compare")
+                        // 시세 상세 아래: 시세를 보고 나서 → 지도에서 내 예산으로 매물 찾기, 또는 이 근처 방 비교
+                        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).navigationBarsPadding(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                            com.wolsegak.app.ui.SecondaryButton("이 근처 방 비교", Modifier.weight(1f)) { startCompare(); nav.popBackStack(); nav.switchTab("compare") }
+                            com.wolsegak.app.ui.PrimaryButton("🗺 지도에서 매물 찾기", Modifier.weight(1.4f)) { priceToMap(); nav.popBackStack(); nav.switchTab("map") }
                         }
                     }))
                 }
             }
         }
+    }
     }
 }
 
