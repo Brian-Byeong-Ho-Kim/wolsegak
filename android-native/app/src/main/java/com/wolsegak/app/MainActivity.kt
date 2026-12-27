@@ -157,14 +157,29 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
                 composable("result") {
                     ResultScreen(onBack = { nav.popBackStack() }, onAgain = { nav.popBackStack() }, onMap = {
                         val r = Session.result
-                        com.wolsegak.app.ui.MapTarget.sgg = r?.input?.sgg
-                        com.wolsegak.app.ui.MapTarget.univKey = r?.let { x -> Repo.univs.firstOrNull { it.label == x.input.place }?.key }
-                        nav.switchTab("map")
+                        val mt = com.wolsegak.app.ui.MapTarget
+                        mt.sgg = r?.input?.sgg
+                        mt.univKey = r?.let { x -> Repo.univs.firstOrNull { it.label == x.input.place }?.key }
+                        if (r != null && mt.univKey == null) {
+                            val g = Repo.sggs.firstOrNull { it.code == r.input.sgg }?.name ?: ""
+                            mt.addr = if (r.input.dong != null) "$g ${r.input.dong}" else null
+                            mt.kw = (g.substringAfter(' ', g) + " " + r.input.place).trim()
+                        }
+                        mt.go(); nav.switchTab("map")
+                    }, onDeal = { x ->
+                        Session.result?.let { r ->
+                            val mt = com.wolsegak.app.ui.MapTarget
+                            mt.deal = listOf(org.json.JSONObject.quote(r.input.sgg), org.json.JSONObject.quote(x.dong), x.area.toString(), x.deposit.toString(), x.rent.toString(), x.yymmdd.toString()).joinToString(",")
+                            mt.go(); nav.switchTab("map")
+                        }
                     })
                 }
                 composable("prices") {
                     // 학교·역·동을 고르면 웹과 같은 상세 시세 페이지를 바로 띄우고, 웹 페이지가 없는 곳만 앱 화면으로 보여 준다
-                    PricesScreen {
+                    PricesScreen(onMap = { addr, kw ->
+                        val mt = com.wolsegak.app.ui.MapTarget
+                        mt.addr = addr; mt.kw = kw; mt.go(); nav.switchTab("map")
+                    }) {
                         val w = com.wolsegak.app.ui.PriceTarget.web
                         if (w == null) nav.navigate("priceDetail")
                         else kotlinx.coroutines.MainScope().launch {
