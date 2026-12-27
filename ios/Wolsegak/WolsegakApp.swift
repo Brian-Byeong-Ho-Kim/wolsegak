@@ -21,6 +21,20 @@ final class Router: ObservableObject {
     }
 
     func compare(_ place: Place) { startPlace = place; tab = .compare }
+
+    /// 지도 탭에 띄울 주소 (판정 결과·최근 거래·시세의 동에서 「지도에서 보기」)
+    @Published var mapURL = URL(string: "https://www.wolsegak.com/?appmap=1")!
+    func showOnMap(addr: String?, kw: String?) {
+        var c = URLComponents(string: "https://www.wolsegak.com/")!
+        c.queryItems = [URLQueryItem(name: "appmap", value: "1"), URLQueryItem(name: "go", value: addr), URLQueryItem(name: "kw", value: kw), URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))].filter { $0.value != nil }
+        mapURL = c.url!; tab = .map
+    }
+    func showDeal(sgg: String, _ d: Deal) {
+        var c = URLComponents(string: "https://www.wolsegak.com/")!
+        let v = [sgg, d.dong, String(d.area), String(Int(d.deposit)), String(Int(d.rent)), String(d.date)].joined(separator: "|")
+        c.queryItems = [URLQueryItem(name: "appmap", value: "1"), URLQueryItem(name: "deal", value: v), URLQueryItem(name: "t", value: String(Int(Date().timeIntervalSince1970)))]
+        mapURL = c.url!; tab = .map
+    }
 }
 
 @main
