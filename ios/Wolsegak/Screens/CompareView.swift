@@ -342,6 +342,14 @@ struct CompareView: View {
 
     private var inputBar: some View {
         HStack(spacing: 8) {
+            if model.step == .place {
+                // 📋 클립보드의 직방·다방 링크를 바로 붙여 넣어 판정
+                Button {
+                    let t = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    model.send(t.isEmpty ? "(복사된 링크 없음)" : t)
+                } label: { Text("📋 링크").font(.subheadline.bold()).foregroundStyle(Theme.brandInk) }
+                .accessibilityLabel("복사한 매물 링크 붙여넣기")
+            }
             TextField(model.placeholder, text: $text).focused($focused).submitLabel(.send).onSubmit(send)
                 .autocorrectionDisabled()
             Button(action: send) {

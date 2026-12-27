@@ -5,6 +5,9 @@ struct ResultView: View {
     var onAnother: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var allDeals = false
+    @State private var showDeals = false
+    @State private var showFee = false
+    @State private var copied = false
 
     private var input: JudgeInput { result.input }
     private var enough: Bool { result.count >= 8 }
@@ -15,8 +18,9 @@ struct ResultView: View {
                 verdictCard
                 if result.verdict == .bait { baitCard }
                 if enough { numbers }
-                if !result.recent.isEmpty { deals }
-                brokerage
+                if enough && !input.jeonse && input.rent > result.mid + 1 { negotiate }
+                if !result.recent.isEmpty { fold("🧾 최근 비슷한 실거래 \(result.recent.count)건", $showDeals) { deals } }
+                fold("🧮 중개보수(복비) 상한", $showFee) { brokerage }
                 basis
             }
             .padding(20)
@@ -119,6 +123,39 @@ struct ResultView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .card(14)
+    }
+
+    /// 처음엔 제목만, 누르면 펼쳐진다
+    private func fold<C: View>(_ title: String, _ open: Binding<Bool>, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(spacing: 0) {
+            Button { withAnimation { open.wrappedValue.toggle() } } label: {
+                HStack {
+                    Text(title).font(.headline).foregroundStyle(Theme.ink)
+                    Spacer()
+                    Text(open.wrappedValue ? "접기 ▲" : "보기 ▼").font(.subheadline).foregroundStyle(Theme.sub)
+                }
+                .padding(16).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .background(.white, in: RoundedRectangle(cornerRadius: 18))
+            if open.wrappedValue { content().padding(.top, 8) }
+        }
+    }
+
+    /// 중간보다 비싸면, 집주인·중개사에게 보낼 협상 문자를 바로 복사
+    private var negotiate: some View {
+        let msg = "안녕하세요, \(input.place) 방 문의드린 사람입니다. 국토부 실거래가를 보니 비슷한 방이 보증금 \(Fmt.won(input.deposit))에 월세 \(Fmt.n(result.mid))만원 정도에 계약되던데, 월세를 \(Fmt.n(result.mid))만원으로 조정 가능할까요?"
+        return Button {
+            UIPasteboard.general.string = msg
+            copied = true
+        } label: {
+            Text(copied ? "✓ 복사했어요. 문자나 카톡에 붙여 넣으세요" : "💬 협상 문자 복사 (월세 \(Fmt.n(result.mid))만원 제안)")
+                .font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(Theme.ink)
+                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
     }
 
     private var deals: some View {

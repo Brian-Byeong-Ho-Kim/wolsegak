@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MyView: View {
     @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var router: Router
     @State private var opened: JudgeResult?
     @State private var loading: UUID?
     @State private var failed = false
@@ -12,7 +13,12 @@ struct MyView: View {
         NavigationStack {
             List {
                 Section {
-                    if store.history.isEmpty { Text("아직 비교한 방이 없어요").foregroundStyle(Theme.sub) }
+                    if store.history.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("아직 비교한 방이 없어요").foregroundStyle(Theme.sub)
+                            Button("첫 방 비교해 보기 →") { router.tab = .compare }.font(.subheadline.bold())
+                        }.padding(.vertical, 4)
+                    }
                     ForEach(store.history) { item in
                         Button { open(item) } label: { row(item) }.disabled(loading != nil)
                     }
@@ -30,7 +36,6 @@ struct MyView: View {
                     NavigationLink { WebScreen(title: "청년 첫 독립 도우미", path: "/youth/") } label: { Label("청년 첫 독립 도우미 · 월세 지원", systemImage: "graduationcap") }
                     NavigationLink { GuideListView() } label: { Label("계약·자취 가이드", systemImage: "doc.text") }
                     NavigationLink { ChecklistView() } label: { Label("입주 체크리스트", systemImage: "checklist") }
-                    NavigationLink { WebScreen(title: "역 주변 시세", path: "/station/") } label: { Label("역 주변 시세", systemImage: "tram") }
                     NavigationLink { WebScreen(title: "동네별 시세", path: "/dong/") } label: { Label("서울 동네별 시세", systemImage: "building.2") }
                 }
                 Section("월세각") {
