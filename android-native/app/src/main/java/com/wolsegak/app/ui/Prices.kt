@@ -266,7 +266,12 @@ private fun StationWeb() {
                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                webViewClient = WebViewClient()
+                // 앱 안에서는 웹 페이지 맨 위 머리글(로고·제목·홈 버튼)을 감춘다
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(v: WebView, url: String?) {
+                        v.evaluateJavascript("var h=document.querySelector('header');if(h)h.style.display='none'", null)
+                    }
+                }
                 loadUrl(Api.BASE + "/station/")
             }
         }
