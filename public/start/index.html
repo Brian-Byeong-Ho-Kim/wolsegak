@@ -42,15 +42,16 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
 .valhero{margin:0;padding:12px 14px;border-radius:14px;background:#fff4ec;border:1.5px solid #ffd3bd}.valhero b{display:block;font-size:17px;line-height:1.35;color:#1f1a17;letter-spacing:-.2px}.valhero p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#57534e}.valhero em{font-style:normal;font-weight:700;border-radius:999px;padding:1px 8px;font-size:12.5px;color:#fff;white-space:nowrap}.valhero .g{background:#16a34a}.valhero .o{background:#2563eb}.valhero .r{background:#dc2626}
 .stgo{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:#1f1a17;color:#fff;font-weight:700;font-size:14px;text-decoration:none;text-align:center}
 .hr{gap:4px}
+.hero2{padding:14px 18px 4px}.hero2 h1{margin:0;font-size:27px;line-height:1.3;font-weight:900;letter-spacing:-.6px;color:#1f1a17}.hero2 p{margin:8px 0 0;font-size:14px;color:var(--sub)}
 </style></head>
 <body class="ds">
 <header class="top">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M14 34 32 18l18 16v14a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" fill="#fff"/><path d="m24 38 6 6 11-12" stroke="#ff6b3d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div><b>월세각</b><small>이 월세, 각 나오나?</small></div>
   <span class="sp"></span>
-  <div class="hr"><a href="/station/">🚇 지하철역 시세</a><a href="/?from=start">링크로 판정 · 지도</a><a class="pcv" href="/?view=pc">PC 버전 보기</a></div>
+  <div class="hr"><a class="pcv" href="/?view=pc">PC 버전 보기</a></div>
 </header>
-<div style="padding:10px 16px 0"><section class="valhero" aria-label="월세각 소개"><b>실거래로 적정 월세를 알려 드려요</b><p>국토부 실거래 기준 · <em class="g">싼 편</em> <em class="o">적정</em> <em class="r">비쌈</em></p><a class="stgo" href="/station/">🚇 지하철역 주변 시세 보기 →</a></section></div>
+<div class="hero2"><h1>이 방, 비싼 걸까?<br>30초면 알려 드려요</h1><p>국토부 실거래가와 비교해 적정 월세를 판정해요</p></div>
 <main id="log" aria-live="polite"></main>
 <div id="chips"></div>
 <form id="form" autocomplete="off"><input id="in" enterkeyhint="send" placeholder="" aria-label="답 입력"><button type="submit">보내기</button></form>
@@ -100,14 +101,13 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   // ===== 질문 =====
   async function start() {
     step = 'where';
-    await bot('안녕하세요! 몇 가지만 물어볼게요(동네·보증금·월세·크기·관리비). 답하면 같은 동네 실제 계약과 비교해 바로 판정해 드려요.');
     await askWhere();
   }
   async function askWhere() {
     step = 'where';
-    await bot('어느 학교나 동네 근처예요?');
-    chips([{ label: '매물 링크가 있어요 →', href: '/?from=start', alt: true }, { label: '🚇 역 주변 시세 보기 →', href: '/station/', alt: true }]);
-    ask('학교, 동네 또는 역 (예: 성균관대, 신림동, 신림역)');
+    await bot('어느 학교나 동네, 역 근처예요?\n아래 칸에 이름을 쓰거나 직방·다방 매물 링크를 붙여 넣어 주세요.');
+    chips([]);
+    ask('학교·동네·역 또는 매물 링크');
   }
   function pick(u, code, dong) {
     A.u = u || ''; A.s = code; A.d = dong || '';
@@ -126,6 +126,7 @@ body{margin:0;display:flex;flex-direction:column;height:100dvh;max-width:640px;m
   }
   async function where(text) {
     if (!INDEX) { await bot('데이터를 불러오는 중이에요. 잠시 뒤 다시 적어 주세요.'); return; }
+    if (/https?:\/\/|직방|다방|피터팬/.test(text)) { try { sessionStorage.setItem('wsg-link', text); } catch (e) {} location.href = '/?from=start'; return; }  // 매물 링크는 메인의 링크 판정으로
     var v = nrm(text);
     // 역 이름이면: 역 주변 시세로 바로 가거나, 그 역이 있는 구 기준으로 판정을 이어 간다
     if (/역$/.test(text.trim()) && text.trim().length >= 2) {
