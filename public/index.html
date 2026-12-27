@@ -646,7 +646,7 @@ const LEGAL_CAP = Math.min(10, BASE_RATE + 2) / 100; // 주택임대차보호법
 const DEFAULT_RATE = 0.06;       // 보증금 차이를 월세로 환산할 때 쓰는 기본 전환율(연). 화면에서 바꿀 수 있음
 // 국토부 건물 유형 코드: 0 단독·다가구, 1 연립·다세대, 2 오피스텔, 3 아파트.
 const TYPE_NAMES = ['단독·다가구', '연립-다세대', '오피스텔', '아파트'];
-const DATA = '/data/';
+const DATA = './data/';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const fl = f => f == null ? '-' : f < 0 ? '지하' : f;
@@ -2616,7 +2616,8 @@ if (window.WsgTour) {
         (window.__amMks || []).forEach(function (m) { m.setMap(null); }); window.__amMks = [];
         var pos = [];
         var openRoad = function (ll) {
-          if (!window.__rvOpen) return;
+          // 지도 로드뷰 기능이 아직 준비되지 않았으면 카카오맵 로드뷰를 바로 연다
+          if (!window.__rvOpen) { window.open('https://map.kakao.com/link/roadview/' + ll.getLat() + ',' + ll.getLng(), '_blank'); return; }
           window.__rvOpen(ll);
           // 로드뷰가 지도를 다 덮지 않게: 위쪽엔 건물 위치(🏠), 아래쪽엔 로드뷰
           try { var pn = document.querySelector('.rvpanel'), ah = card.offsetHeight, ch = pn.offsetParent ? pn.offsetParent.clientHeight : innerHeight; pn.style.height = Math.round((ch - ah) * 0.5) + 'px'; } catch (err) {}
