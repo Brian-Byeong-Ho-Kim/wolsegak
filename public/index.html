@@ -2583,6 +2583,9 @@ if (window.WsgTour) {
             cardHold = Date.now();
             map.setLevel(2); map.setCenter(ll);
             if (window.__rvOpen) window.__rvOpen(ll);
+            // 로드뷰가 지도를 다 덮지 않게: 위쪽엔 건물 위치(🏠), 아래쪽엔 로드뷰
+            try { if (!localStorage.getItem('wsg-rvh')) { var pn = document.querySelector('.rvpanel'); if (pn) pn.style.height = '55%'; } } catch (err) {}
+            setTimeout(function () { try { map.relayout(); map.setCenter(ll); map.panBy(0, Math.round(document.getElementById('map').clientHeight * 0.27)); } catch (err) {} }, 400);
           };
         });
       } else R.innerHTML = '';
