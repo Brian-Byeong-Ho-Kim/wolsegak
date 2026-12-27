@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -234,57 +235,118 @@ private fun LoginBtn(t: String, bg: Color, fg: Color, border: Boolean = false, o
 }
 
 // ---------- 입주 체크리스트 ----------
+// 꼭 할 일: 서류·안전 점검
 private val CHECKS = listOf(
-    "계약 직후 · 안전" to listOf(
-        "s1" to ("전입신고 · 확정일자" to "계약 직후 주민센터나 정부24에서"),
-        "s2" to ("현관 도어락 비밀번호 바꾸기" to "이전 세입자 번호 그대로인지 확인"),
-        "s3" to ("창문 잠금장치 점검" to "저층이면 방범창도 확인"),
-        "s4" to ("화재경보기 · 소화기 위치" to "작동 버튼 한 번 눌러 보기"),
-        "s5" to ("집 상태 사진 찍어 두기" to "벽지·바닥 흠집은 퇴실 분쟁 대비"),
-        "s6" to ("가스 · 전기 명의 변경" to "도시가스 고객센터에 전화")
+    "s1" to ("전입신고 · 확정일자" to "이사한 날 바로, 주민센터나 정부24에서"),
+    "s2" to ("현관 도어락 비밀번호 바꾸기" to "이전 세입자 번호 그대로인지 확인"),
+    "s3" to ("창문 잠금장치 점검" to "저층이면 방범창도 확인"),
+    "s4" to ("화재경보기 · 소화기 위치" to "작동 버튼 한 번 눌러 보기"),
+    "s5" to ("집 상태 사진 찍어 두기" to "벽지·바닥 흠집은 퇴실 분쟁 대비"),
+    "s6" to ("가스 · 전기 명의 변경" to "도시가스 고객센터에 전화"),
+    "d3" to ("인터넷 설치 예약" to "입주 2~3일 전에 미리")
+)
+
+/** 웹 /checklist/ 와 같은 준비물 26가지 */
+private data class Prod(val id: String, val emoji: String, val title: String, val desc: String, val price: String, val url: String, val tag: String?)
+
+private val PRODUCTS: List<Pair<String, List<Prod>>> = listOf(
+    "계약 직후" to listOf(
+        Prod("p_lock", "🔐", "휴대용 문 잠금장치", "문틈에 끼워 안쪽에서 한 번 더 잠가요. 공구·구멍 없이 쓰고 이사 갈 때 가져가요.", "약 14,010원", "https://link.coupang.com/a/jLm8D6Eh5g", null),
+        Prod("p_window", "🪟", "창문 잠금 스토퍼", "저층·복도 쪽 창문이 끝까지 열리지 않게 고정해요. 4개 묶음.", "약 9,900원", "https://link.coupang.com/a/jMPXEPCKxU", null),
+        Prod("p_sensor", "💡", "무선 LED 센서등", "현관·복도가 어두우면 붙이기만 하면 돼요. 사람이 오면 자동으로 켜져요.", "약 13,000원", "https://link.coupang.com/a/jMPRRoX1d6", null),
+        Prod("p_extinguisher", "🧯", "가정용 소화기 3.3kg", "원룸은 주방과 침대가 가까워요. 현관 근처에 하나 두세요.", "약 18,000원", "https://link.coupang.com/a/jMQmCCAfE4", null)
     ),
     "입주 날" to listOf(
-        "d1" to ("샤워기 필터 · 수압 확인" to "녹물이 나오면 집주인에게 바로"),
-        "d2" to ("멀티탭 · 전구" to "콘센트 위치 먼저 보기"),
-        "d3" to ("인터넷 설치 예약" to "입주 2~3일 전에 미리")
+        Prod("p_mop", "🧹", "막대걸레 + 물걸레 청소포", "짐 넣기 전 바닥 청소용. 원룸은 청소기보다 이게 먼저예요.", "약 9,990원", "https://link.coupang.com/a/jMP4SCgIyy", null),
+        Prod("p_multitap", "🔌", "개별 스위치 멀티탭 4구", "원룸은 콘센트가 부족해요. 쓰지 않는 기기는 스위치로 대기전력을 끊어요.", "약 11,350원", "https://link.coupang.com/a/jMPVBcqUOy", null),
+        Prod("p_bulb", "💡", "LED 전구 3개", "나간 전구가 그대로인 방이 많아요. 입주 날 바로 갈아 끼워요(규격 확인).", "약 7,240원", "https://link.coupang.com/a/jMPZsLju0q", null),
+        Prod("p_shower", "🚿", "녹물 제거 샤워기 + 필터", "오래된 건물은 처음 물을 틀면 녹물이 나와요. 필터 색으로 물 상태도 보여요.", "약 29,800원", "https://link.coupang.com/a/jLm2xHAvOC", null),
+        Prod("p_plunger", "🪠", "뚫어뻥 + 케이스", "막히고 나서 사러 가면 늦어요. 이사 첫날 하나 두세요.", "약 7,910원", "https://link.coupang.com/a/jMP3YARU1Q", null),
+        Prod("p_trap", "🕳️", "하수구 냄새 차단 트랩", "욕실 하수구 냄새·날벌레가 올라오는 걸 막아요. 끼우기만 하면 돼요.", "약 24,400원", "https://link.coupang.com/a/jMP2AYzJn2", null),
+        Prod("p_driver", "🪛", "미니 드라이버 8종", "가구 조립·나사 조이기에 꼭 한 번은 필요해요.", "약 3,480원", "https://link.coupang.com/a/jMQnoOg3MG", null)
     ),
     "첫 주" to listOf(
-        "w1" to ("암막커튼" to "해 드는 방향 확인 후"),
-        "w2" to ("제습기 또는 제습제" to "반지하·북향 방이면 필수")
+        Prod("p_topper", "🛏️", "접이식 메모리폼 토퍼", "옵션 매트리스가 낡았거나 바닥에서 잘 때 냉기·허리 부담을 줄여요.", "약 39,600원", "https://link.coupang.com/a/jLm4kLlKBU", null),
+        Prod("p_curtain", "🌙", "붙이는 암막 커튼", "못·레일 없이 붙여요. 옆 건물과 가까운 원룸에서 사생활 보호에도 좋아요.", "약 6,800원", "https://link.coupang.com/a/jMP5WDUuNE", null),
+        Prod("p_hanger", "👕", "스탠드 행거", "붙박이장이 작은 방에서 옷 걸 자리를 바로 만들어요.", "약 11,990원", "https://link.coupang.com/a/jMP6whHIpU", null),
+        Prod("p_box", "📦", "대용량 리빙박스 2개", "계절 옷·이불을 넣어 침대 밑이나 옷장 위에 쌓아요.", "약 10,620원", "https://link.coupang.com/a/jMP7be8nIq", null),
+        Prod("p_rack", "🧺", "접이식 빨래 건조대", "베란다가 없는 원룸도 접어서 세워 둘 수 있어요.", "약 12,450원", "https://link.coupang.com/a/jMP7TnbUui", null),
+        Prod("p_kettle", "🫖", "스테인리스 전기포트 1L", "컵라면·커피·젖병 소독까지. 자취 첫 가전으로 많이 사요.", "약 21,800원", "https://link.coupang.com/a/jMP8U4ICjY", null),
+        Prod("p_rice", "🍚", "미니 전기밥솥(찜기 포함)", "1~3인용이라 원룸 주방에 둬도 자리를 적게 차지해요.", "약 24,900원", "https://link.coupang.com/a/jMP9rZtPrg", null)
+    ),
+    "방 문제별" to listOf(
+        Prod("p_draft", "🌬️", "우레탄 문풍지", "창문·현관 틈으로 들어오는 찬바람을 막아요. 붙였다 떼도 자국이 적어요.", "약 3,650원", "https://link.coupang.com/a/jMP90n7F7c", "외풍·추움"),
+        Prod("p_bubble", "🫧", "창문 단열 뽁뽁이", "홑창·오래된 샷시라면 겨울 난방비가 확 달라져요.", "약 9,680원", "https://link.coupang.com/a/jMQawIGUGO", "외풍·추움"),
+        Prod("p_ebed", "♨️", "전기요 싱글", "난방이 약한 방에서 보일러보다 적은 전기로 잠자리를 데워요.", "약 45,900원", "https://link.coupang.com/a/jMQbP7xkWG", "외풍·추움"),
+        Prod("p_mold", "🧽", "바르는 곰팡이 제거제", "욕실 실리콘·창틀의 검은 곰팡이에 발라 두면 돼요.", "약 5,310원", "https://link.coupang.com/a/jMP1qBXDBA", "곰팡이·결로"),
+        Prod("p_damp", "💧", "옷장용 습기제거제 8개", "북향·반지하·저층은 옷장 안부터 곰팡이가 생겨요.", "약 11,960원", "https://link.coupang.com/a/jMQdbacmjs", "곰팡이·결로"),
+        Prod("p_dehum", "🌫️", "컴팩트 저소음 제습기", "결로가 심한 방이나 장마철 빨래 말릴 때 써요.", "약 31,990원", "https://link.coupang.com/a/jMQfcAPvfE", "곰팡이·결로"),
+        Prod("p_earplug", "🤫", "수면 이어플러그 15쌍", "벽이 얇은 원룸에서 옆방·도로 소음에 잠을 설칠 때.", "약 10,480원", "https://link.coupang.com/a/jMQexpzEfk", "방음 약함"),
+        Prod("p_screen", "🦟", "방충망 보수 테이프", "찢어진 방충망을 집주인 수리 전에 바로 막아요.", "약 5,500원", "https://link.coupang.com/a/jMQl2QTMQe", "벌레"),
+        Prod("p_trap", "🕳️", "하수구 냄새 차단 트랩", "욕실 하수구 냄새·날벌레가 올라오는 걸 막아요. 끼우기만 하면 돼요.", "약 24,400원", "https://link.coupang.com/a/jMP2AYzJn2", "벌레")
     )
 )
+
+private val CK_TABS = listOf("꼭 할 일") + PRODUCTS.map { it.first }
 
 @Composable
 fun ChecklistScreen(store: Store, onBack: () -> Unit, openWeb: (String, String) -> Unit) {
     var on by remember { mutableStateOf(store.checked()) }
     var tab by remember { mutableIntStateOf(0) }
-    val all = CHECKS.flatMap { it.second }
-    val done = all.count { it.first in on }
+    val uri = LocalUriHandler.current
+    val prodIds = PRODUCTS.flatMap { g -> g.second.map { it.id } }.toSet()
+    val pDone = prodIds.count { it in on }
+    val tDone = CHECKS.count { it.first in on }
+    fun flip(id: String) { on = if (id in on) on - id else on + id; store.setChecked(on) }
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BackBar("입주 체크리스트", onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CardBox {
-                Text("$done / ${all.size} 완료", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
-                LinearProgressIndicator(progress = { done / all.size.toFloat() }, color = C.Brand, trackColor = C.Track, modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
-                Text("체크한 건 이 폰에 저장돼요", style = SubStyle)
+                Text("준비물 $pDone / ${prodIds.size} · 할 일 $tDone / ${CHECKS.size}", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                LinearProgressIndicator(progress = { (pDone + tDone) / (prodIds.size + CHECKS.size).toFloat() }, color = C.Brand, trackColor = C.Track, modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
+                Text("체크한 건 이 폰에 저장돼요. 가격은 참고값이라 바뀔 수 있어요.", style = SubStyle)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { CHECKS.forEachIndexed { i, (t, _) -> Pill(t, tab == i, dark = true) { tab = i } } }
-            CHECKS[tab].second.forEach { (id, p) ->
-                val c = id in on
-                CardBox(padding = PaddingValues(14.dp), onClick = { on = if (c) on - id else on + id; store.setChecked(on) }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(if (c) C.Brand else C.Line), contentAlignment = Alignment.Center) {
-                            if (c) Icon(Icons.Filled.Check, "완료", tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                        Column {
-                            Text(p.first, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (c) C.Sub else C.Ink)
-                            Text(p.second, style = SubStyle)
-                        }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                CK_TABS.forEachIndexed { i, t -> Pill(t, tab == i, dark = true) { tab = i } }
+            }
+            if (tab == 0) {
+                CHECKS.forEach { (id, p) -> CheckRow(id in on, null, p.first, p.second, null) { flip(id) } }
+            } else {
+                var last: String? = null
+                PRODUCTS[tab - 1].second.forEach { p ->
+                    if (p.tag != null && p.tag != last) {
+                        Text(p.tag, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = C.BrandInk, modifier = Modifier.padding(top = 6.dp))
                     }
+                    last = p.tag
+                    CheckRow(p.id in on, p.emoji, p.title, p.desc, p.price to { runCatching { uri.openUri(p.url) } }) { flip(p.id) }
+                }
+                Text("※ 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.", style = SubStyle, modifier = Modifier.padding(top = 4.dp))
+            }
+            Text("예산별 묶음 보기 →", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                modifier = Modifier.clickable { openWeb("입주 체크리스트", Api.BASE + "/checklist/") }.padding(vertical = 14.dp))
+        }
+    }
+}
+
+@Composable
+private fun CheckRow(checked: Boolean, emoji: String?, title: String, note: String, buy: Pair<String, () -> Unit>?, onToggle: () -> Unit) {
+    CardBox(padding = PaddingValues(14.dp), onClick = onToggle) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(if (checked) C.Brand else C.Line), contentAlignment = Alignment.Center) {
+                if (checked) Icon(Icons.Filled.Check, "완료", tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+            if (emoji != null) Text(emoji, fontSize = 22.sp)
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (checked) C.Sub else C.Ink)
+                Text(note, style = SubStyle)
+            }
+            if (buy != null) {
+                Column(Modifier.clip(RoundedCornerShape(10.dp)).background(C.Soft).clickable(onClick = buy.second).padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(buy.first.removePrefix("약 "), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = C.Ink)
+                    Text("쿠팡 보기", fontSize = 11.sp, color = C.BrandInk)
                 }
             }
-            Text("방 문제별 해결템 · 예산별 묶음 보기 →", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                modifier = Modifier.clickable { openWeb("입주 체크리스트", Api.BASE + "/checklist/") }.padding(vertical = 14.dp))
         }
     }
 }
