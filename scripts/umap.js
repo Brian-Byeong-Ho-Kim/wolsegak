@@ -126,6 +126,8 @@
   const dd = v => { v = String(v).padStart(6, '0'); return v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4); };
   const eok = m => m >= 10000 ? Math.floor(m / 10000) + '억' + (m % 10000 ? ' ' + (m % 10000).toLocaleString() : '') : m.toLocaleString() + '만';
   const fl = f => f == null ? '-' : f < 0 ? '지하' : f;
+  // 건물 연식: 준공연도(국토부 실거래 신고값) 기준으로 올해까지 몇 년 됐는지
+  const ageTx = y => { if (!y) return ''; const n = new Date().getFullYear() - y; return ' · ' + (n <= 0 ? '신축' : n + '년 됨') + ' (' + y + '년 준공)'; };
   const TN = ['단독·다가구', '빌라', '오피스텔', '아파트', '단독·다가구'];   // 건물 종류 (방 크기는 면적으로 따로 표시)
   const catOf = r => r[0] === 0 ? (r[2] <= 23 ? 0 : 4) : r[0];
   const escH = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -138,7 +140,7 @@
   function showDealPop(g, pos) {
     if (dealPop) dealPop.setMap(null);
     const el = document.createElement('div'); el.className = 'kpop';
-    const rows = g.deals.map(r => '<div>' + dd(r[7]) + ' · ' + (r[4] <= 0 ? '전세 ' + eok(r[3]) : r[3].toLocaleString() + '/' + r[4] + '만') + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층' + (r[8] === 2 ? ' · 갱신' : '') + '</div>').join('');
+    const rows = g.deals.map(r => '<div>' + dd(r[7]) + ' · ' + (r[4] <= 0 ? '전세 ' + eok(r[3]) : r[3].toLocaleString() + '/' + r[4] + '만') + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층' + ageTx(r[6]) + (r[8] === 2 ? ' · 갱신' : '') + '</div>').join('');
     el.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.nm || (g.dong + ' ' + g.jb)) + '</b><div style="opacity:.65">' + escH(g.dong + ' ' + g.jb) + ' · ' + TN[catOf(g.deals[0])] + '</div>' + rows;
     window.__nvDong = g.dong;
     el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
