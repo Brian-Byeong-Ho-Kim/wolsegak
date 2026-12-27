@@ -3,7 +3,7 @@ import SwiftUI
 enum Theme {
     static let bg = Color(hex: 0xFFF8F3)
     static let ink = Color(hex: 0x1F1A17)
-    static let sub = Color(hex: 0x6D635C)
+    static let sub = Color(hex: 0x5A514B)   // 안내 글씨: 연한 배경에서도 읽히게 조금 진하게
     static let line = Color(hex: 0xEFE3DA)
     static let soft = Color(hex: 0xF4EBE4)
     static let brand = Color(hex: 0xFF6B3D)      // 막대·강조
