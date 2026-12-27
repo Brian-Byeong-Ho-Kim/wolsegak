@@ -86,7 +86,7 @@ fun RemoteImage(url: String, modifier: Modifier) {
 // ---------- 앱 안 웹 화면 (지도·로그인·글쓰기·가이드 본문) ----------
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean = true) {
+fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean = true, bottom: (@Composable () -> Unit)? = null) {
     var web by remember { mutableStateOf<WebView?>(null) }
     var progress by remember { mutableIntStateOf(0) }
     BackHandler { val w = web; if (w != null && w.canGoBack()) w.goBack() else onBack() }
@@ -123,6 +123,7 @@ fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean =
                 }
             }
         )
+        bottom?.invoke()
     }
 }
 

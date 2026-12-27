@@ -62,6 +62,13 @@ object Session {
     var result by mutableStateOf<Judge.Result?>(null)
 }
 
+/** 시세 화면의 「이 근처 방 비교하기」: 위치를 정해 둔 채로 비교를 시작한다 */
+object CompareStart {
+    var sgg: String? = null; var dong: String? = null; var label = ""
+    var token by mutableStateOf(0)
+    fun set(sgg: String, dong: String?, label: String) { this.sgg = sgg; this.dong = dong; this.label = label; token++ }
+}
+
 private data class Msg(val bot: Boolean, val text: String)
 private data class Chip(val label: String, val alt: Boolean = false, val run: () -> Unit)
 
@@ -198,10 +205,18 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
 
     LaunchedEffect(Unit) {
         runCatching { Repo.ensureIndex() }
-        if (msgs.isEmpty()) {
+        if (msgs.isEmpty() && CompareStart.sgg == null) {
             bot("안녕하세요! 몇 가지만 물어보고, 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.")
             askWhere()
         }
+    }
+    LaunchedEffect(CompareStart.token) {
+        val s = CompareStart.sgg ?: return@LaunchedEffect
+        CompareStart.sgg = null
+        msgs.clear()
+        sgg = s; dong = CompareStart.dong; place = CompareStart.label
+        bot("${CompareStart.label} 근처 방을 비교할게요. 내 조건을 알려 주세요.")
+        askDep()
     }
     LaunchedEffect(msgs.size, chips) { if (msgs.isNotEmpty()) list.animateScrollToItem(msgs.size) }
 
