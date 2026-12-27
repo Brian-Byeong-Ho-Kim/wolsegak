@@ -65,7 +65,7 @@ fun PricesScreen(onOpen: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BigTitle("시세 둘러보기", "원룸 실거래 중간 월세 · 최근 12개월")
-        Segmented(listOf("학교별", "동네별", "역 주변"), tab) { tab = it; q = "" }
+        PriceKindTabs(tab) { tab = it; q = "" }
         SearchField(q, when (tab) { 0 -> "학교 이름 검색"; 1 -> "구 · 동 이름 검색 (예: 신림동)"; else -> "역 이름 검색 (예: 혜화)" }) { q = it }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
@@ -226,5 +226,24 @@ fun PriceDetailScreen(onBack: () -> Unit, onCompare: () -> Unit) {
             }
         }
         PrimaryButton("이 근처 방 비교하기", Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), onClick = onCompare)
+    }
+}
+
+/** 시세 종류 고르기: 크게, 아이콘과 함께 (🎓 학교별 · 🏘 동네별 · 🚇 역 주변) */
+@Composable
+private fun PriceKindTabs(selected: Int, onSelect: (Int) -> Unit) {
+    val items = listOf("🎓" to "학교별", "🏘" to "동네별", "🚇" to "역 주변")
+    Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEachIndexed { i, (icon, label) ->
+            val on = i == selected
+            Column(
+                Modifier.weight(1f).height(68.dp).clip(RoundedCornerShape(16.dp))
+                    .background(if (on) C.Ink else Color.White).clickable { onSelect(i) },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+            ) {
+                Text(icon, fontSize = 22.sp)
+                Text(label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (on) Color.White else C.Ink, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
     }
 }
