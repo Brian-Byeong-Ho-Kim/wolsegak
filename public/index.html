@@ -2456,7 +2456,7 @@ if (window.WsgTour) {
   if (!/[?&]appmap=1(&|$)/.test(location.search)) return;
   var st = document.createElement('style');
   // 앱: 거래 종류·집 종류 줄은 「필터」 버튼 뒤로 접어 지도를 넓게, 긴 안내 문구는 감춘다
-  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}#amq{position:relative;display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #eee;z-index:30}#amq input{flex:1;min-width:0;height:42px;border:1.5px solid #e6ddd5;border-radius:12px;padding:0 12px;font-size:16px;background:#fbf8f5}#amq>button{height:42px;padding:0 16px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:700;font-size:15px}#amqList{position:absolute;left:10px;right:10px;top:56px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:55vh;overflow:auto}#amqList button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px}#amqList button:active{background:#f6f0ea}#amqList small{display:block;color:#8a817a;font-size:12.5px;margin-top:2px}#amqList .none{padding:12px;color:#8a817a;font-size:14px}';
+  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}#amq{position:relative;display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #eee;z-index:30}#amq input{flex:1;min-width:0;height:42px;border:1.5px solid #e6ddd5;border-radius:12px;padding:0 12px;font-size:16px;background:#fbf8f5}#amq>button{height:42px;padding:0 16px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:700;font-size:15px}#amqList{position:absolute;left:10px;right:10px;top:56px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:55vh;overflow:auto}#amqList button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px}#amqList button:active{background:#f6f0ea}#amqList small{display:block;color:#8a817a;font-size:12.5px;margin-top:2px}#amqList .none{padding:12px;color:#8a817a;font-size:14px}#amCard{position:absolute;left:0;right:0;bottom:0;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}#amCard .h b{display:block;font-size:18px;font-weight:800;color:#1f1a17}#amCard .h small{display:block;color:#8a817a;font-size:13px;margin-top:2px}#amL{margin-top:8px;font-size:13.5px;color:#3a332e;line-height:1.7}#amGo{display:block;margin-top:10px;text-align:center;background:#e8643c;color:#fff;border-radius:12px;padding:12px;font-weight:800;text-decoration:none}#amGo[hidden]{display:none}';
   document.head.appendChild(st);
   var addFilter = function () {
     var ma = document.querySelector('.map-actions'); if (!ma || document.getElementById('mapFilter')) return;
@@ -2503,6 +2503,44 @@ if (window.WsgTour) {
     inp.addEventListener('input', function () { if (!inp.value.trim()) list.hidden = true; });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSearch); else addSearch();
+  // 앱 지도: 지도를 움직이면 가운데 동네의 원룸 시세·최근 실거래 카드를 아래에 보여 주고, 그 동네로 「내 방 비교」를 연다
+  var card = null, cardT = 0, cardSeq = 0;
+  var ensureCard = function () {
+    if (card) return card;
+    var mw = document.getElementById('mapWrap'); if (!mw) return null;
+    card = document.createElement('section'); card.id = 'amCard'; card.setAttribute('aria-live', 'polite');
+    card.innerHTML = '<div class="h"><b id="amT">지도를 움직여 보세요</b><small id="amS"></small></div><div id="amL"></div><a id="amGo" href="#" hidden>이 동네에서 내 방 비교하기</a>';
+    mw.appendChild(card); return card;
+  };
+  var updateCard = async function () {
+    var my = ++cardSeq;
+    try {
+      if (!ensureCard() || typeof kRegion !== 'function') return;
+      var c = map.getCenter();
+      var T = card.querySelector('#amT'), S = card.querySelector('#amS'), L = card.querySelector('#amL'), G = card.querySelector('#amGo');
+      if (map.getLevel() > 7) { T.textContent = '지도를 조금 더 크게 하면 그 동네 시세를 보여 드려요'; S.textContent = ''; L.innerHTML = ''; G.hidden = true; return; }
+      var parts = await kRegion(c.getLat(), c.getLng()); if (my !== cardSeq || !parts) return;
+      var code = matchSgg(parts); if (!code) return;
+      var data = await loadSgg(code); if (my !== cardSeq || !data) return;
+      var di = -1, dong = '';
+      for (var i = 0; i < data.dongs.length; i++) if (parts.indexOf(data.dongs[i]) >= 0) { di = i; dong = data.dongs[i]; break; }
+      var one = function (r) { return r[0] !== 3 && r[2] <= 23 && r[4] > 0 && r[3] <= 2000 && r[8] !== 2; };
+      var rows = data.rows.filter(function (r) { return one(r) && (di < 0 || r[1] === di); });
+      var gu = (data.name || '').split(' ').pop(), where = dong || gu;
+      if (rows.length < 5 && di >= 0) { rows = data.rows.filter(one); where = gu + ' 전체'; }
+      if (!rows.length) { T.textContent = where + ' · 원룸 월세 거래가 없어요'; S.textContent = ''; L.innerHTML = ''; G.hidden = true; return; }
+      var rent = Math.round(q(rows.map(function (r) { return r[4]; }), .5)), dep = Math.round(q(rows.map(function (r) { return r[3]; }), .5));
+      T.textContent = where + ' 원룸 월세 ' + rent + '만원';
+      S.textContent = '중간값 · 보증금 ' + dep.toLocaleString() + '만원 · 최근 1년 ' + rows.length + '건';
+      var Y = new Date().getFullYear();
+      var recent = rows.slice().sort(function (a, b) { return b[7] - a[7]; }).slice(0, 3);
+      L.innerHTML = recent.map(function (r) { return '<div>' + dealDate(r[7]) + ' · <b>' + r[3].toLocaleString() + '/' + r[4] + '</b> · ' + Math.round(r[2]) + '㎡' + (r[6] ? ' · ' + (Y - r[6] <= 0 ? '신축' : (Y - r[6]) + '년') : '') + '</div>'; }).join('');
+      G.hidden = false; G.href = '/?from=map&s=' + encodeURIComponent(code) + (dong ? '&d=' + encodeURIComponent(dong) : '');
+    } catch (e) {}
+  };
+  var startCard = function () {
+    try { kakao.maps.event.addListener(map, 'idle', function () { clearTimeout(cardT); cardT = setTimeout(updateCard, 350); }); setTimeout(updateCard, 600); } catch (e) {}
+  };
   var app = window.WsgApp || { onReady: function () {} };
   window.wsgMove = function (lat, lng, lv) { try { map.setLevel(lv || 4); map.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {} };
   window.wsgSchool = window.wsgMove;
@@ -2522,6 +2560,7 @@ if (window.WsgTour) {
         try { var c = JSON.parse(localStorage.getItem('wsg-appmap') || 'null'); if (c) window.wsgMove(c[0], c[1], c[2]); } catch (e) {}
       }
       try { kakao.maps.event.addListener(map, 'idle', function () { var c = map.getCenter(); try { localStorage.setItem('wsg-appmap', JSON.stringify([c.getLat(), c.getLng(), map.getLevel()])); } catch (e) {} }); } catch (e) {}
+      startCard();
     } catch (e) { if (k < 80) setTimeout(go, 250); }
   })();
 })();
