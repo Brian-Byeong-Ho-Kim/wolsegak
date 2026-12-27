@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -47,6 +48,7 @@ import android.webkit.WebViewClient
 import com.wolsegak.app.data.Api
 import com.wolsegak.app.data.Judge
 import com.wolsegak.app.data.Repo
+import com.wolsegak.app.data.Sgg
 import com.wolsegak.app.data.Univ
 import kotlin.math.roundToInt
 
@@ -72,7 +74,7 @@ fun PricesScreen(onOpen: () -> Unit) {
         BigTitle("시세 둘러보기", "원룸 실거래 중간 월세 · 최근 12개월")
         PriceKindTabs(tab) { tab = it; q = "" }
         if (tab != 2) {
-            SearchField(q, when (tab) { 0 -> "학교 이름 검색"; else -> "구 · 동 이름 검색 (예: 신림동)" }) { q = it }
+            SearchField(q, when (tab) { 0 -> "학교 이름이나 동 검색"; else -> "동 이름 검색 (예: 신림동, 봉천)" }) { q = it }
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 REGIONS.forEach { (n, c) -> Pill(n, region == c, dark = true) { region = c } }
             }
@@ -87,7 +89,8 @@ fun PricesScreen(onOpen: () -> Unit) {
                     .filter { q.isBlank() || Repo.univMatches(it, q) }
                     .sortedByDescending { Repo.medianOf(it) }
                 val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
-                RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
+                if (list.isEmpty() && q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen)
+                else RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
                     val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; PriceTarget.web = "/u/" + android.net.Uri.encode(u.name) + "/"; onOpen()
                 }
             }
@@ -109,7 +112,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                     }
                 }
             }
-            else -> {
+            else -> if (q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen) else {
                 val list = Repo.sggs.filter { (region.isEmpty() || it.code.startsWith(region)) && (q.isBlank() || it.name.contains(q.trim()) || it.dongs.any { d -> d.contains(q.trim()) }) }
                     .sortedByDescending { it.n }
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
@@ -282,5 +285,38 @@ private fun StationWeb() {
         }
     )
     if (loading) Loading("역 시세를 불러오는 중…")
+    }
+}
+
+
+/** 검색어에 맞는 동 (지역 칩 안에서 먼저, 없으면 전국) */
+fun dongHits(q: String, region: String): List<Pair<Sgg, String>> {
+    val t = q.trim().removeSuffix("동").ifBlank { return emptyList() }
+    fun pick(all: Boolean) = Repo.sggs.filter { all || region.isEmpty() || it.code.startsWith(region) }
+        .flatMap { s -> s.dongs.filter { d -> d.contains(t) }.map { s to it } }
+        .sortedWith(compareBy({ !it.second.startsWith(t) }, { -it.first.n }))
+    return pick(false).ifEmpty { pick(true) }.take(60)
+}
+
+@Composable
+fun ColumnScope.DongHitList(q: String, region: String, onOpen: () -> Unit) {
+    val hits = dongHits(q, region)
+    LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+        itemsIndexed(hits) { _, (s, d) ->
+            Row(
+                Modifier.fillMaxWidth().background(Color.White).clickable {
+                    PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null
+                    PriceTarget.web = if (s.code.startsWith("11")) "/dong/" + android.net.Uri.encode("서울-${s.short}-$d") + "/" else null; onOpen()
+                }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(d, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
+                    Text(s.name, style = SubStyle)
+                }
+                Text("시세 보기", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
+            HorizontalDivider(color = C.Track)
+        }
     }
 }
