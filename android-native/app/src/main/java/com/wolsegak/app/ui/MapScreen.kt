@@ -32,6 +32,20 @@ import com.wolsegak.app.data.Repo
 object MapTarget {
     var univKey: String? = null
     var sgg: String? = null
+    /** 주소(구 동)·장소 이름으로 찾아 그 자리를 보여 준다 */
+    var addr: String? = null
+    var kw: String? = null
+    /** 실거래 한 건: 지번까지 찾아 🏠로 표시 (구 코드, 동, 면적, 보증금, 월세, 계약일) */
+    var deal: String? = null
+    /** 바뀔 때마다 지도가 새 위치로 이동 */
+    val seq = androidx.compose.runtime.mutableIntStateOf(0)
+    fun go() { seq.intValue++ }
+    fun js(): String? {
+        deal?.let { return "wsgDeal($it)" }
+        if (addr != null || kw != null) return "wsgGo(${q(addr)},${q(kw)},3)"
+        return null
+    }
+    private fun q(v: String?) = if (v == null) "null" else org.json.JSONObject.quote(v)
 }
 
 /** 웹(wolsegak.com) 지도를 그대로 전체화면으로 띄운다 — 매물·CCTV·버스·안전시설·주변 정보 모두 웹과 같다 */
@@ -51,9 +65,11 @@ fun MapScreen() {
 
     BackHandler(enabled = web?.canGoBack() == true) { web?.goBack() }
 
-    LaunchedEffect(ready) {
+    val seq = MapTarget.seq.intValue
+    LaunchedEffect(ready, seq) {
         if (!ready) return@LaunchedEffect
         runCatching { Repo.ensureGeo() }
+        MapTarget.js()?.let { web?.evaluateJavascript(it, null); MapTarget.addr = null; MapTarget.kw = null; MapTarget.deal = null; MapTarget.univKey = null; MapTarget.sgg = null; return@LaunchedEffect }
         val u = MapTarget.univKey?.let { k -> Repo.univs.firstOrNull { it.key == k } }
         val g = u?.let { Repo.geoOf(it) }
         if (g != null) web?.evaluateJavascript("wsgMove(${g.first},${g.second},4)", null)

@@ -62,7 +62,7 @@ object PriceTarget {
 }
 
 @Composable
-fun PricesScreen(onOpen: () -> Unit) {
+fun PricesScreen(onMap: (String, String) -> Unit = { _, _ -> }, onOpen: () -> Unit) {
     var ready by remember { mutableStateOf(Repo.univs.isNotEmpty()) }
     var failed by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(0) }
@@ -89,7 +89,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                     .filter { q.isBlank() || Repo.univMatches(it, q) }
                     .sortedByDescending { Repo.medianOf(it) }
                 val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
-                if (list.isEmpty() && q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen)
+                if (list.isEmpty() && q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen, onMap)
                 else RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->
                     val u = list[i]; PriceTarget.title = u.label; PriceTarget.sgg = u.sgg; PriceTarget.dong = null; PriceTarget.univ = u; PriceTarget.web = "/u/" + android.net.Uri.encode(u.name) + "/"; onOpen()
                 }
@@ -112,7 +112,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                     }
                 }
             }
-            else -> if (q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen) else {
+            else -> if (q.isNotBlank() && dongHits(q, region).isNotEmpty()) DongHitList(q, region, onOpen, onMap) else {
                 val list = Repo.sggs.filter { (region.isEmpty() || it.code.startsWith(region)) && (q.isBlank() || it.name.contains(q.trim()) || it.dongs.any { d -> d.contains(q.trim()) }) }
                     .sortedByDescending { it.n }
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
@@ -126,7 +126,7 @@ fun PricesScreen(onOpen: () -> Unit) {
                             Text(s.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
                             Text("최근 12개월 실거래 ${"%,d".format(s.n)}건", style = SubStyle)
                             if (dongHit.isNotEmpty()) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                dongHit.forEach { d -> Pill(d, false) { PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null; PriceTarget.web = if (s.code.startsWith("11")) "/dong/" + android.net.Uri.encode("서울-${s.short}-$d") + "/" else null; onOpen() } }
+                                dongHit.forEach { d -> Pill("🗺 $d", false) { onMap("${s.name} $d", d) } }
                             }
                         }
                         HorizontalDivider(color = C.Track)
@@ -299,22 +299,23 @@ fun dongHits(q: String, region: String): List<Pair<Sgg, String>> {
 }
 
 @Composable
-fun ColumnScope.DongHitList(q: String, region: String, onOpen: () -> Unit) {
+fun ColumnScope.DongHitList(q: String, region: String, onOpen: () -> Unit, onMap: (String, String) -> Unit) {
     val hits = dongHits(q, region)
     LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp)) {
         itemsIndexed(hits) { _, (s, d) ->
             Row(
-                Modifier.fillMaxWidth().background(Color.White).clickable {
-                    PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null
-                    PriceTarget.web = if (s.code.startsWith("11")) "/dong/" + android.net.Uri.encode("서울-${s.short}-$d") + "/" else null; onOpen()
-                }.padding(16.dp),
+                Modifier.fillMaxWidth().background(Color.White).clickable { onMap("${s.name} $d", d) }.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(d, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = C.Ink)
-                    Text(s.name, style = SubStyle)
+                    Text(s.name + " · 누르면 지도로", style = SubStyle)
                 }
-                Text("시세 보기", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("🗺 지도", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onMap("${s.name} $d", d) }.padding(8.dp))
+                Text("시세", color = C.Sub, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                    PriceTarget.title = "${s.short} $d"; PriceTarget.sgg = s.code; PriceTarget.dong = d; PriceTarget.univ = null
+                    PriceTarget.web = if (s.code.startsWith("11")) "/dong/" + android.net.Uri.encode("서울-${s.short}-$d") + "/" else null; onOpen()
+                }.padding(8.dp))
             }
             HorizontalDivider(color = C.Track)
         }

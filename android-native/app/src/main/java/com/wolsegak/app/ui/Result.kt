@@ -47,7 +47,7 @@ fun shareUrl(r: Judge.Result): String {
 }
 
 @Composable
-fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
+fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit, onDeal: (Judge.Recent) -> Unit = {}) {
     val r = Session.result
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().background(C.Bg)) {
@@ -87,6 +87,8 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
                     }
                 }
                 Text(r.desc, fontSize = 14.sp, lineHeight = 21.sp, color = C.Ink, modifier = Modifier.padding(top = 12.dp))
+                Text("🗺 ${r.input.place} 지도에서 보기 →", color = C.BrandInk, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 12.dp).clickable(onClick = onMap).padding(vertical = 6.dp))
             }
             if (r.n >= 8) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tile(Modifier.weight(1f), "내 보증금이면 적정 월세", "${r.p25.roundToInt()}~${r.p75.roundToInt()}만원", "중간 ${r.p50.roundToInt()}만원")
@@ -113,16 +115,14 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
                 }
             }
             if (r.recent.isNotEmpty()) Fold("🧾 최근 비슷한 실거래 ${r.recent.size}건") {
-                Text("신고된 계약만 있어요. 같은 건물이라도 층·방향·옵션·관리비에 따라 달라요.", style = SubStyle, fontSize = 12.sp)
+                Text("한 줄을 누르면 지도에서 그 건물 위치를 보여 줘요. 신고된 계약만 있어요.", style = SubStyle, fontSize = 12.sp)
                 r.recent.forEachIndexed { i, x ->
                     if (i > 0) HorizontalDivider(color = C.Track)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth().clickable { onDeal(x) }.padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         val ym = x.yymmdd.toString().padStart(6, '0')
-                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                            Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}.${ym.takeLast(2)}", fontSize = 14.sp, color = C.Ink)
-                            x.built?.let { Text("건물 연식 ${Judge.age(it)}", style = SubStyle, fontSize = 12.sp) }
-                        }
+                        Text("${x.dong} · ${(x.area / 3.3058).roundToInt()}평 · 20${ym.take(2)}.${ym.substring(2, 4)}.${ym.takeLast(2)}", fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f))
                         Text("${Judge.won(x.deposit)} / ${x.rent}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                        Text("  📍", fontSize = 14.sp)
                     }
                 }
             }
@@ -132,7 +132,7 @@ fun ResultScreen(onBack: () -> Unit, onAgain: () -> Unit, onMap: () -> Unit) {
         }
         Row(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("다른 방 비교", Modifier.weight(1f), onClick = onAgain)
-            PrimaryButton("동선 · CCTV 보기", Modifier.weight(1.4f), onClick = onMap)
+            PrimaryButton("🗺 지도에서 보기", Modifier.weight(1.4f), onClick = onMap)
         }
     }
 }
