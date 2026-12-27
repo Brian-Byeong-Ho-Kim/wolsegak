@@ -60,12 +60,20 @@ struct Deal: Hashable {
     let deposit: Double
     let rent: Double
     let floor: Int?
+    let built: Int?      // 준공연도
     let date: Int        // yymmdd
     let contract: Int    // 2 = 갱신
 
     static let typeNames = ["단독·다가구", "연립·다세대", "오피스텔", "아파트"]
     var typeName: String { Deal.typeNames.indices.contains(type) ? Deal.typeNames[type] : "기타" }
     var month: Int { date / 100 }
+    /// 건물 연식: "12년(2014)", 올해 준공이면 "신축(2026)"
+    var age: String? {
+        built.map { y in
+            let n = Calendar(identifier: .gregorian).component(.year, from: Date()) - y
+            return (n <= 0 ? "신축" : "\(n)년") + "(\(y))"
+        }
+    }
     var pyeong: Int { Int((area / 3.3058).rounded()) }
 }
 
@@ -76,7 +84,7 @@ extension SggFile {
                   dongs.indices.contains(Int(di)) else { return nil }
             let contract = r.count > 8 ? (r[8] ?? 0) : 0
             return Deal(type: Int(t), dong: dongs[Int(di)], area: area, deposit: dep, rent: rent,
-                        floor: r[5].map { Int($0) }, date: Int(date), contract: Int(contract))
+                        floor: r[5].map { Int($0) }, built: r[6].map { Int($0) }.flatMap { $0 > 0 ? $0 : nil }, date: Int(date), contract: Int(contract))
         }
     }
 }

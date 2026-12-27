@@ -170,6 +170,9 @@ struct ResultView: View {
                         Text("\(d.dong) · \(d.typeName)").font(.subheadline.bold())
                         Text("\(Self.date(d.date)) · \(Fmt.n(d.area))㎡(\(d.pyeong)평)" + (d.floor.map { " · \($0 < 0 ? "지하" : "\($0)층")" } ?? ""))
                             .font(.caption).foregroundStyle(Theme.sub)
+                        if let age = d.age {
+                            Text("건물 연식 \(age)").font(.caption).foregroundStyle(Theme.sub)
+                        }
                     }
                     Spacer()
                     Text(input.jeonse ? Fmt.won(d.deposit) : "\(Fmt.n(d.deposit)) / \(Fmt.n(d.rent))").font(.subheadline.bold())
