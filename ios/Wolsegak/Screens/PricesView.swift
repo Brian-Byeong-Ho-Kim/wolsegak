@@ -35,7 +35,7 @@ struct PricesView: View {
             .background(Theme.bg)
             .navigationTitle("시세 둘러보기")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "학교·동네·역 이름 검색")
-            .navigationDestination(for: Place.self) { PriceDetailView(place: $0) }
+            .navigationDestination(for: Place.self) { PriceWebDetail(place: $0) }
         }
         .task { await load() }
     }

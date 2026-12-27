@@ -13,12 +13,13 @@ final class CompareModel: ObservableObject {
     @Published var result: JudgeResult?
     private var input = JudgeInput(place: "", sgg: "")
     private var run = 0      // 새로 시작하면 이전 응답을 버린다
+    private var pending: Listing.Parsed?   // 링크에서 읽었는데 위치만 빠진 경우
 
     var stepCount: Int { input.jeonse ? 3 : 5 }
     var stepNumber: Int { input.jeonse ? [1: 1, 2: 2, 4: 3][step.rawValue] ?? 3 : min(step.rawValue, 5) }
     var placeholder: String {
         switch step {
-        case .place: return "학교, 동네 또는 역 (예: 신림동)"
+        case .place: return "학교·동네·역 또는 매물 링크"
         case .deposit: return input.jeonse ? "예: 1억5천" : "예: 500, 1천"
         case .rent: return "예: 50"
         case .size: return "평이나 ㎡ (예: 6평)"
@@ -37,7 +38,8 @@ final class CompareModel: ObservableObject {
         step = .place
         messages = []
         choices = []
-        bot("어느 학교나 동네, 역 근처예요?")
+        pending = nil
+        bot("어느 학교나 동네, 역 근처예요?\n직방·다방 매물 링크를 붙여 넣어도 돼요.")
     }
 
     func start(at place: Place) {
@@ -49,6 +51,7 @@ final class CompareModel: ObservableObject {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy, step != .done else { return }
         me(text)
+        if Listing.link(text) != nil || (step == .place && (text.contains("보증금") || text.contains("월세"))) { return fromLink(text) }
         switch step {
         case .place: search(text)
         case .deposit:
@@ -103,7 +106,76 @@ final class CompareModel: ObservableObject {
         input.sgg = p.sgg
         input.dong = p.dong
         bot(p.label.hasSuffix("역") ? "\(p.label)이 있는 \(p.detail) 기준으로 볼게요." : "\(p.label) 근처로 볼게요.")
-        askDeposit()
+        if let r = pending { pending = nil; resume(r) } else { askDeposit() }
+    }
+
+    // 매물 링크·공유 문구: 읽은 값은 채우고, 못 읽은 것만 이어서 묻는다
+    private func fromLink(_ text: String) {
+        busy = true
+        choices = []
+        let id = run
+        Task {
+            var body = text
+            if let url = Listing.link(text) {
+                if Listing.isNaver(url) {
+                    busy = false
+                    return bot("네이버 부동산 링크는 가격·위치를 읽을 수 없어요. 학교·동네부터 알려 주시면 하나씩 여쭤볼게요.")
+                }
+                bot("링크를 읽는 중이에요…")
+                do { body = text.replacingOccurrences(of: url, with: " ") + " " + (try await Listing.preview(url)) } catch {
+                    guard id == run else { return }
+                    busy = false
+                    return bot(error.localizedDescription + " 학교·동네부터 직접 알려 주세요.")
+                }
+            }
+            let r = Listing.parse(body)
+            let index = try? await SiteData.shared.loadIndex()
+            guard id == run else { return }
+            busy = false
+            let place = index.flatMap { Self.area(in: r.text, $0) }
+            var got: [String] = []
+            if let p = place { got.append("📍 " + p.label) }
+            if r.jeonse { input.jeonse = true; got.append("전세") }
+            if let d = r.deposit { got.append("보증금 " + Fmt.won(d)) }
+            if let v = r.rent { got.append("월세 \(Fmt.n(v))만원") }
+            if let a = r.area { got.append("\(Fmt.n(a))㎡") }
+            if let f = r.fee { got.append("관리비 \(Fmt.n(f))만원") }
+            bot(got.isEmpty ? "조건을 읽지 못했어요. 하나씩 여쭤볼게요." : "읽은 내용: " + got.joined(separator: " · "))
+            if let p = place {
+                input.place = p.label; input.sgg = p.sgg; input.dong = p.dong
+                resume(r)
+            } else {
+                pending = r
+                step = .place
+                bot("위치는 링크에 없어서요. 어느 학교나 동네, 역 근처예요?")
+            }
+        }
+    }
+
+    /// 링크에서 읽은 값 다음 단계부터 이어서 묻는다
+    private func resume(_ r: Listing.Parsed) {
+        guard let d = r.deposit else { return askDeposit() }
+        if input.jeonse {
+            input.deposit = d
+            if let a = r.area { input.area = a; return judge() }
+            return askSize()
+        }
+        guard let rent = r.rent else { return setDeposit(d) }
+        input.deposit = d
+        input.rent = rent
+        if let f = r.fee { input.area = r.area; return setFee(f) }
+        if let a = r.area { return setSize(a) }
+        askSize()
+    }
+
+    /// 글 속 「관악구 신림동」 같은 주소 → 구·동
+    private static func area(in text: String, _ index: SiteIndex) -> Place? {
+        let toks = text.split(whereSeparator: { " ,()[]/".contains($0) }).map(String.init).filter { $0.count >= 2 }
+        let cands = index.sgg.filter { g in toks.contains { t in g.name.split(separator: " ").contains { String($0) == t } } }
+        let dong = toks.first { t in (cands.isEmpty ? index.sgg : cands).contains { $0.dongs.contains(t) } }
+        guard let g = (dong.flatMap { d in (cands.isEmpty ? index.sgg : cands).first { $0.dongs.contains(d) } }) ?? cands.first else { return nil }
+        let name = Fmt.shortSgg(g.name)
+        return Place(label: dong.map { "\(name) \($0)" } ?? name, detail: "", sgg: g.code, dong: dong)
     }
 
     private func askDeposit() {
