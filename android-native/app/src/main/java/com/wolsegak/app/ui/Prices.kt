@@ -259,6 +259,8 @@ private fun PriceKindTabs(selected: Int, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun StationWeb() {
+    var loading by remember { mutableStateOf(true) }
+    Box(Modifier.fillMaxSize()) {
     AndroidView(
         modifier = Modifier.fillMaxSize().padding(top = 8.dp),
         factory = { ctx ->
@@ -271,11 +273,14 @@ private fun StationWeb() {
                     // 「판정하기」(/?…from=station)는 앱의 비교 화면으로
                     override fun shouldOverrideUrlLoading(v: WebView, req: android.webkit.WebResourceRequest): Boolean = CompareStart.fromUrl(req.url)
                     override fun onPageFinished(v: WebView, url: String?) {
-                        v.evaluateJavascript("var h=document.querySelector('header');if(h)h.style.display='none'", null)
+                        v.evaluateJavascript(APP_WEB_CSS, null)
+                        loading = false
                     }
                 }
                 loadUrl(Api.BASE + "/station/")
             }
         }
     )
+    if (loading) Loading("역 시세를 불러오는 중…")
+    }
 }

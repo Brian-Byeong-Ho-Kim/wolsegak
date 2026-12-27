@@ -36,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Person
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,7 +93,9 @@ fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean =
     var progress by remember { mutableIntStateOf(0) }
     BackHandler { val w = web; if (w != null && w.canGoBack()) w.goBack() else onBack() }
     Column(Modifier.fillMaxSize().background(C.Bg).then(if (showBar) Modifier else Modifier.statusBarsPadding())) {
-        if (showBar) BackBar(title, { val w = web; if (w != null && w.canGoBack()) w.goBack() else onBack() })
+        if (showBar) BackBar(title, { val w = web; if (w != null && w.canGoBack()) w.goBack() else onBack() }) {
+            IconButton(onClick = onBack) { Icon(Icons.Filled.Close, "닫기", tint = C.Ink) }
+        }
         if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, color = C.Brand, trackColor = C.Line, modifier = Modifier.fillMaxWidth().height(2.dp))
         AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -118,7 +122,11 @@ fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean =
                             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u)) }
                             return true
                         }
-                        override fun onPageFinished(view: WebView?, url: String?) { CookieManager.getInstance().flush() }
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            CookieManager.getInstance().flush()
+                            // 앱 안에서는 웹의 머리글·바닥글을 감춰 앱 화면처럼 보이게 한다 (제목·뒤로는 앱이 맡음)
+                            view?.evaluateJavascript(APP_WEB_CSS, null)
+                        }
                     }
                     loadUrl(url)
                     web = this
@@ -397,3 +405,6 @@ fun OnboardingScreen(onStart: () -> Unit, onLogin: () -> Unit) {
 }
 
 fun openExternal(ctx: android.content.Context, url: String) { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+
+/** 앱 안 웹 화면 공통 손질: 머리글·바닥글 감춤, 버튼 누르는 영역 넓힘 */
+const val APP_WEB_CSS = "if(!/appmap=1/.test(location.search)&&!document.getElementById('wsgAppCss')){var s=document.createElement('style');s.id='wsgAppCss';s.textContent='body>header,header:first-of-type,footer{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}"
