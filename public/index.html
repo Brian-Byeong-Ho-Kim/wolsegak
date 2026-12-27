@@ -2452,7 +2452,7 @@ if (window.WsgTour) {
   if (!/[?&]appmap=1(&|$)/.test(location.search)) return;
   var st = document.createElement('style');
   // 앱: 거래 종류·집 종류 줄은 「필터」 버튼 뒤로 접어 지도를 넓게, 긴 안내 문구는 감춘다
-  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}';
+  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}#amq{position:relative;display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #eee;z-index:30}#amq input{flex:1;min-width:0;height:42px;border:1.5px solid #e6ddd5;border-radius:12px;padding:0 12px;font-size:16px;background:#fbf8f5}#amq>button{height:42px;padding:0 16px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:700;font-size:15px}#amqList{position:absolute;left:10px;right:10px;top:56px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:55vh;overflow:auto}#amqList button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px}#amqList button:active{background:#f6f0ea}#amqList small{display:block;color:#8a817a;font-size:12.5px;margin-top:2px}#amqList .none{padding:12px;color:#8a817a;font-size:14px}';
   document.head.appendChild(st);
   var addFilter = function () {
     var ma = document.querySelector('.map-actions'); if (!ma || document.getElementById('mapFilter')) return;
@@ -2461,6 +2461,38 @@ if (window.WsgTour) {
     ma.appendChild(fb);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFilter); else addFilter();
+  // 앱 지도: 원하는 곳(장소·주소·학교·역) 검색
+  var addSearch = function () {
+    var mw = document.getElementById('mapWrap'); if (!mw || document.getElementById('amq')) return;
+    var f = document.createElement('form'); f.id = 'amq'; f.setAttribute('role', 'search'); f.autocomplete = 'off';
+    f.innerHTML = '<input id="amqIn" type="search" enterkeyhint="search" placeholder="장소·주소·학교·역 검색" aria-label="지도에서 장소 검색"><button type="submit" aria-label="검색">검색</button><ul id="amqList" hidden></ul>';
+    mw.insertBefore(f, mw.firstChild);
+    var inp = f.querySelector('#amqIn'), list = f.querySelector('#amqList');
+    var pick = function (r) { list.hidden = true; inp.value = r.name; inp.blur(); window.wsgMove(r.lat, r.lng, 4); };
+    var show = function (rs, q) {
+      list.innerHTML = ''; list.hidden = false;
+      if (!rs.length) { var li = document.createElement('li'); li.className = 'none'; li.textContent = '「' + q + '」 검색 결과가 없어요'; list.appendChild(li); return; }
+      rs.slice(0, 6).forEach(function (r) {
+        var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = r.name; b.querySelector('small').textContent = r.addr || '';
+        b.onclick = function () { pick(r); }; li.appendChild(b); list.appendChild(li);
+      });
+    };
+    f.onsubmit = function (e) {
+      e.preventDefault(); var q = inp.value.trim(); if (!q) return;
+      try {
+        var S = kakao.maps.services, c = map.getCenter();
+        new S.Places().keywordSearch(q, function (r, st) {
+          if (st === S.Status.OK && r && r.length) return show(r.map(function (x) { return { name: x.place_name, addr: x.road_address_name || x.address_name, lat: +x.y, lng: +x.x }; }), q);
+          new S.Geocoder().addressSearch(q, function (a, st2) {
+            show(st2 === S.Status.OK && a ? a.map(function (x) { return { name: x.address_name, addr: '', lat: +x.y, lng: +x.x }; }) : [], q);
+          });
+        }, { location: c, sort: S.SortBy.ACCURACY });
+      } catch (err) { show([], q); }
+    };
+    inp.addEventListener('input', function () { if (!inp.value.trim()) list.hidden = true; });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addSearch); else addSearch();
   var app = window.WsgApp || { onReady: function () {} };
   window.wsgMove = function (lat, lng, lv) { try { map.setLevel(lv || 4); map.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {} };
   window.wsgSchool = window.wsgMove;
