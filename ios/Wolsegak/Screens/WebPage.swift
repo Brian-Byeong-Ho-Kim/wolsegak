@@ -15,6 +15,7 @@ struct WebPage: UIViewRepresentable {
         w.navigationDelegate = context.coordinator
         w.uiDelegate = context.coordinator
         w.allowsBackForwardNavigationGestures = true
+        w.scrollView.contentInsetAdjustmentBehavior = .never   // 여백은 SwiftUI가 맡는다
         w.isOpaque = false
         w.backgroundColor = UIColor(Theme.bg)
         w.load(URLRequest(url: url))
