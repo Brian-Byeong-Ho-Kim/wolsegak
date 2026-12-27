@@ -650,6 +650,10 @@ const DATA = './data/';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const fl = f => f == null ? '-' : f < 0 ? '지하' : f;
+// 건물 연식: 준공연도(국토부 실거래 신고값) 기준으로 올해까지 몇 년 됐는지
+const yrs = y => new Date().getFullYear() - y;
+const ageTd = y => y ? `${yrs(y) <= 0 ? '신축' : yrs(y) + '년'} <small>(${y})</small>` : '-';
+const ageTx = y => y ? ` · ${yrs(y) <= 0 ? '신축' : yrs(y) + '년 됨'} (${y}년 준공)` : '';
 const fmt = n => n == null || !isFinite(n) ? '-' : Math.round(n).toLocaleString('ko-KR');
 const won = m => { m = Math.round(m); if (Math.abs(m) >= 10000) { const e = Math.floor(m / 10000), r = m % 10000; return `${e}억${r ? ' ' + r.toLocaleString('ko-KR') : ''}만원`; } return `${m.toLocaleString('ko-KR')}만원`; };
 const q = (a, p) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
@@ -1309,8 +1313,8 @@ function dongTable(pool, rate, wolse) {
 function deals(sel, wolse) {
   const list = [...sel].sort((a, b) => b.r[7] - a.r[7]).slice(0, 25);
   const dt = n => { const s = String(n).padStart(6, '0'); return `${s.slice(0, 2)}.${s.slice(2, 4)}.${s.slice(4)}`; };
-  $('#deals').innerHTML = `<tr><th>계약일</th><th>동</th><th>종류</th><th>면적</th><th>층</th><th>${wolse ? '보증금/월세' : '보증금'}</th><th>준공</th></tr>` +
-    list.map(({ r, dong }, i) => `<tr class="dealrow" data-i="${i}" title="누르면 지도에 표시해요"><td>${dt(r[7])}</td><td>${dong}</td><td>${TYPE_NAMES[r[0]]}</td><td>${r[2]}㎡</td><td>${fl(r[5])}</td><td>${wolse ? `${fmt(r[3])}/${fmt(r[4])}` : won(r[3])}</td><td>${r[6] || '-'}</td></tr>`).join('') +
+  $('#deals').innerHTML = `<tr><th>계약일</th><th>동</th><th>종류</th><th>면적</th><th>층</th><th>${wolse ? '보증금/월세' : '보증금'}</th><th>연식</th></tr>` +
+    list.map(({ r, dong }, i) => `<tr class="dealrow" data-i="${i}" title="누르면 지도에 표시해요"><td>${dt(r[7])}</td><td>${dong}</td><td>${TYPE_NAMES[r[0]]}</td><td>${r[2]}㎡</td><td>${fl(r[5])}</td><td>${wolse ? `${fmt(r[3])}/${fmt(r[4])}` : won(r[3])}</td><td>${ageTd(r[6])}</td></tr>`).join('') +
     (list.length ? '' : '<tr><td colspan="7">해당 조건의 거래가 없어요.</td></tr>');
 }
 
@@ -1776,7 +1780,7 @@ async function drawDeals() {
       if (dealPop) dealPop.setMap(null);
       const all = rs.slice().sort((p, q) => q[7] - p[7]).slice(0, 30);
       const pe = document.createElement('div'); pe.className = 'kpop';
-      pe.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.dong) + ' ' + TYPE_NAMES[0] + ' ' + rs.length + '건</b><div style="opacity:.65">단독·다가구 · 지번이 없어 건물은 구분되지 않고, 동네 단위로 묶어 보여 드려요</div>' + all.map(r => '<div>' + dealDate(r[7]) + ' · ' + (r[4] <= 0 ? '전세 ' + won(r[3]) : r[3].toLocaleString() + '/' + r[4] + '만') + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층' + (r[8] === 2 ? ' · 갱신' : '') + '</div>').join('') + (rs.length > 30 ? '<div style="opacity:.6">… 외 ' + (rs.length - 30) + '건</div>' : '');
+      pe.innerHTML = '<span class="x" aria-label="닫기">✕</span><b>' + escH(g.dong) + ' ' + TYPE_NAMES[0] + ' ' + rs.length + '건</b><div style="opacity:.65">단독·다가구 · 지번이 없어 건물은 구분되지 않고, 동네 단위로 묶어 보여 드려요</div>' + all.map(r => '<div>' + dealDate(r[7]) + ' · ' + (r[4] <= 0 ? '전세 ' + won(r[3]) : r[3].toLocaleString() + '/' + r[4] + '만') + ' · ' + Math.round(r[2]) + '㎡ · ' + fl(r[5]) + '층' + ageTx(r[6]) + (r[8] === 2 ? ' · 갱신' : '') + '</div>').join('') + (rs.length > 30 ? '<div style="opacity:.6">… 외 ' + (rs.length - 30) + '건</div>' : '');
       window.__nvDong = g.dong;
       pe.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos, 16));
       window.WsgNearby && WsgNearby.attach && WsgNearby.attach(pe, pos);
@@ -1807,7 +1811,7 @@ async function drawDeals() {
 function showDealPop(g, pos) {
   if (dealPop) dealPop.setMap(null);
   const el = document.createElement('div'); el.className = 'kpop';
-  const rows = g.deals.map(r => `<div>${dealDate(r[7])} · ${r[4] <= 0 ? '전세 ' + won(r[3]) : `${r[3].toLocaleString()}/${r[4]}만`} · ${Math.round(r[2])}㎡ · ${fl(r[5])}층${r[8] === 2 ? ' · 갱신' : ''}</div>`).join('');
+  const rows = g.deals.map(r => `<div>${dealDate(r[7])} · ${r[4] <= 0 ? '전세 ' + won(r[3]) : `${r[3].toLocaleString()}/${r[4]}만`} · ${Math.round(r[2])}㎡ · ${fl(r[5])}층${ageTx(r[6])}${r[8] === 2 ? ' · 갱신' : ''}</div>`).join('');
   el.innerHTML = `<span class="x" aria-label="닫기">✕</span><b>${escH(g.nm || (g.dong + ' ' + g.jb))}</b><div style="opacity:.65">${escH(g.dong + ' ' + g.jb)} · ${TYPE_NAMES[g.deals[0][0]]}</div>${rows}`;
   window.__nvDong = g.dong;
   el.querySelector('b').nextElementSibling.insertAdjacentHTML('afterend', nLink(pos));
@@ -1928,7 +1932,7 @@ function renderBudget() {
   $('#bTiles').innerHTML = `
     <div class="stat"><span>예산 안 거래의 월세 중간값</span><b>${okW.length >= 3 ? fmt(q(okW.map(x => x.r[4]), .5)) + '만원' : '-'}</b></div>
     <div class="stat"><span>그때 크기 중간값</span><b>${ok.length >= 3 ? fmt(q(ok.map(x => x.r[2]), .5)) + '㎡ (' + (q(ok.map(x => x.r[2]), .5) / 3.3058).toFixed(1) + '평)' : '-'}</b></div>
-    <div class="stat"><span>그때 준공연도 중간값</span><b>${ok.filter(x => x.r[6]).length >= 3 ? Math.round(q(ok.filter(x => x.r[6]).map(x => x.r[6]), .5)) + '년' : '-'}</b></div>`;
+    <div class="stat"><span>그때 건물 연식 중간값</span><b>${ok.filter(x => x.r[6]).length >= 3 ? (y => `${yrs(y) <= 0 ? '신축' : yrs(y) + '년'} (${y}년 준공)`)(Math.round(q(ok.filter(x => x.r[6]).map(x => x.r[6]), .5))) : '-'}</b></div>`;
   // 예산을 바꾸면
   const steps = [['지금 예산', B], [`월세 +5만원 (${fmt(B.rent + 5)}만)`, { dep: B.dep, rent: B.rent + 5 }], [`월세 +10만원 (${fmt(B.rent + 10)}만)`, { dep: B.dep, rent: B.rent + 10 }],
     [`보증금 +500만원 (${won(B.dep + 500)})`, { dep: B.dep + 500, rent: B.rent }], [`보증금 +1,000만원 (${won(B.dep + 1000)})`, { dep: B.dep + 1000, rent: B.rent }]];
@@ -1952,8 +1956,8 @@ function renderBudget() {
   // 최근 거래
   const dt = n => { const s = String(n).padStart(6, '0'); return `${s.slice(0, 2)}.${s.slice(2, 4)}.${s.slice(4)}`; };
   const list = [...ok].sort((a, b) => b.r[7] - a.r[7]).slice(0, 20);
-  $('#bDeals').innerHTML = `<tr><th>계약일</th><th>동</th><th>종류</th><th>면적</th><th>층</th><th>보증금/월세</th><th>준공</th></tr>` +
-    list.map(({ r, dong }) => `<tr><td>${dt(r[7])}</td><td>${dong}</td><td>${TYPE_NAMES[r[0]]}</td><td>${r[2]}㎡</td><td>${fl(r[5])}</td><td>${r[4] > 0 ? `${fmt(r[3])}/${fmt(r[4])}` : '전세 ' + won(r[3])}</td><td>${r[6] || '-'}</td></tr>`).join('') +
+  $('#bDeals').innerHTML = `<tr><th>계약일</th><th>동</th><th>종류</th><th>면적</th><th>층</th><th>보증금/월세</th><th>연식</th></tr>` +
+    list.map(({ r, dong }) => `<tr><td>${dt(r[7])}</td><td>${dong}</td><td>${TYPE_NAMES[r[0]]}</td><td>${r[2]}㎡</td><td>${fl(r[5])}</td><td>${r[4] > 0 ? `${fmt(r[3])}/${fmt(r[4])}` : '전세 ' + won(r[3])}</td><td>${ageTd(r[6])}</td></tr>`).join('') +
     (list.length ? '' : '<tr><td colspan="7">예산 안에 들어온 거래가 없어요. 위 표에서 예산을 늘렸을 때를 확인해 보세요.</td></tr>');
   bDealList = list;
   refreshDongLabels();
@@ -1982,7 +1986,7 @@ $('#bDeals').addEventListener('click', async e => {
   bDealMk = new kakao.maps.CustomOverlay({ position: pos, content: '<div class="dealflag">📍</div>', xAnchor: .5, yAnchor: 1, zIndex: 35, map });
   const nm = row && row[10] >= 0 && d.names[row[10]] ? d.names[row[10]] : '';
   const pop = document.createElement('div'); pop.className = 'kpop';
-  pop.innerHTML = `<span class="x" aria-label="닫기">✕</span><b>${escH(nm || (dong + (row && row[9] ? ' ' + row[9] : '')))}</b><div style="opacity:.65">${escH(dong)} · ${TYPE_NAMES[r[0]]}</div><div>${dealDate(r[7])} · ${r[4] > 0 ? `${r[3].toLocaleString()}/${r[4]}만` : '전세 ' + won(r[3])} · ${Math.round(r[2])}㎡ · ${fl(r[5])}층</div>${exact ? '' : '<div style="opacity:.6;white-space:normal">지번이 없어 동네 위치로 보여요</div>'}`;
+  pop.innerHTML = `<span class="x" aria-label="닫기">✕</span><b>${escH(nm || (dong + (row && row[9] ? ' ' + row[9] : '')))}</b><div style="opacity:.65">${escH(dong)} · ${TYPE_NAMES[r[0]]}</div><div>${dealDate(r[7])} · ${r[4] > 0 ? `${r[3].toLocaleString()}/${r[4]}만` : '전세 ' + won(r[3])} · ${Math.round(r[2])}㎡ · ${fl(r[5])}층${ageTx(r[6])}</div>${exact ? '' : '<div style="opacity:.6;white-space:normal">지번이 없어 동네 위치로 보여요</div>'}`;
   pop.querySelector('.x').onclick = () => { bDealPop.setMap(null); bDealPop = null; };
   bDealPop = new kakao.maps.CustomOverlay({ position: pos, content: pop, yAnchor: 1, clickable: true, zIndex: 40, map });
   map.setLevel(exact ? 3 : 5); map.setCenter(pos);
