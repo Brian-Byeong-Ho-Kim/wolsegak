@@ -2469,7 +2469,7 @@ if (window.WsgTour) {
   var addSearch = function () {
     var mw = document.getElementById('mapWrap'); if (!mw || document.getElementById('amq')) return;
     var f = document.createElement('form'); f.id = 'amq'; f.setAttribute('role', 'search'); f.autocomplete = 'off';
-    f.innerHTML = '<input id="amqIn" type="search" enterkeyhint="search" placeholder="장소·주소·학교·역 검색" aria-label="지도에서 장소 검색"><button type="submit" aria-label="검색">검색</button><ul id="amqList" hidden></ul>';
+    f.innerHTML = '<input id="amqIn" type="search" enterkeyhint="search" placeholder="동네·학교·역·주소 검색 (예: 신림동)" aria-label="지도에서 장소 검색"><button type="submit" aria-label="검색">검색</button><ul id="amqList" hidden></ul>';
     mw.insertBefore(f, mw.firstChild);
     var inp = f.querySelector('#amqIn'), list = f.querySelector('#amqList');
     var pick = function (r) { list.hidden = true; inp.value = r.name; inp.blur(); window.wsgMove(r.lat, r.lng, 4); };
@@ -2485,12 +2485,18 @@ if (window.WsgTour) {
     f.onsubmit = function (e) {
       e.preventDefault(); var q = inp.value.trim(); if (!q) return;
       try {
-        var S = kakao.maps.services, c = map.getCenter();
+        // 동·구·도로명은 주소 검색이 정확하고, 학교·역·가게는 장소 검색이 정확하다: 둘 다 찾아 주소 결과를 먼저 보여 준다
+        var S = kakao.maps.services, c = map.getCenter(), out = { a: null, p: null };
+        var done = function () {
+          if (!out.a || !out.p) return;
+          var seen = {}, rs = out.a.concat(out.p).filter(function (r) { var k = r.name; if (seen[k]) return false; seen[k] = 1; return true; });
+          show(rs, q);
+        };
+        new S.Geocoder().addressSearch(q, function (a, st2) {
+          out.a = st2 === S.Status.OK && a ? a.map(function (x) { return { name: x.address_name, addr: x.address_type === 'REGION' ? '동네' : '주소', lat: +x.y, lng: +x.x }; }) : []; done();
+        });
         new S.Places().keywordSearch(q, function (r, st) {
-          if (st === S.Status.OK && r && r.length) return show(r.map(function (x) { return { name: x.place_name, addr: x.road_address_name || x.address_name, lat: +x.y, lng: +x.x }; }), q);
-          new S.Geocoder().addressSearch(q, function (a, st2) {
-            show(st2 === S.Status.OK && a ? a.map(function (x) { return { name: x.address_name, addr: '', lat: +x.y, lng: +x.x }; }) : [], q);
-          });
+          out.p = st === S.Status.OK && r ? r.map(function (x) { return { name: x.place_name, addr: x.road_address_name || x.address_name, lat: +x.y, lng: +x.x }; }) : []; done();
         }, { location: c, sort: S.SortBy.ACCURACY });
       } catch (err) { show([], q); }
     };
