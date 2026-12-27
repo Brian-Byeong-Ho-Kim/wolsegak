@@ -157,18 +157,6 @@ fun MyScreen(store: Store, openWeb: (String, String) -> Unit, go: (String) -> Un
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = C.Sub)
                 }
             }
-            CardBox {
-                Text("최근 비교", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
-                if (recent.isEmpty()) Text("아직 비교한 방이 없어요", style = SubStyle, modifier = Modifier.padding(top = 8.dp))
-                recent.take(5).forEach { s ->
-                    val lv = runCatching { Judge.Level.valueOf(s.level) }.getOrDefault(Judge.Level.NONE)
-                    val (fg, bg) = levelColors(lv)
-                    Row(Modifier.fillMaxWidth().clickable { onRecent(s) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Badge(lv.label, fg, bg)
-                        Text("${s.place} · ${Judge.won(s.dep)} / ${s.rent}", fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f))
-                    }
-                }
-            }
             Text("자취 도구", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tool(Modifier.weight(1f), Icons.Filled.TaskAlt, "입주 체크리스트") { go("checklist") }
@@ -177,6 +165,18 @@ fun MyScreen(store: Store, openWeb: (String, String) -> Unit, go: (String) -> Un
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tool(Modifier.weight(1f), Icons.Filled.Star, "청년 첫 독립 도우미") { go("youth") }
                 Tool(Modifier.weight(1f), Icons.Filled.Map, "내 조건 지도") { openWeb("내 조건 지도", Api.BASE + "/me/map/") }
+            }
+            CardBox {
+                Text("최근 비교", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                if (recent.isEmpty()) Text("아직 비교한 방이 없어요 · 첫 방 비교해 보기 →", style = SubStyle, color = C.BrandInk, modifier = Modifier.padding(top = 8.dp).clickable { go("compare") })
+                recent.take(5).forEach { s ->
+                    val lv = runCatching { Judge.Level.valueOf(s.level) }.getOrDefault(Judge.Level.NONE)
+                    val (fg, bg) = levelColors(lv)
+                    Row(Modifier.fillMaxWidth().clickable { onRecent(s) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Badge(lv.label, fg, bg)
+                        Text("${s.place} · ${Judge.won(s.dep)} / ${s.rent}", fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f))
+                    }
+                }
             }
             CardBox(padding = PaddingValues(0.dp)) {
                 listOf("업데이트 소식" to "/updates/", "이용약관" to "/terms/", "개인정보처리방침" to "/privacy/").forEachIndexed { i, (t, p) ->
