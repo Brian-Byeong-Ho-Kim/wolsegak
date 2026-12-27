@@ -2445,8 +2445,16 @@ if (window.WsgTour) {
 (function () {
   if (!/[?&]appmap=1(&|$)/.test(location.search)) return;
   var st = document.createElement('style');
-  st.textContent = '#mapFs,#wtour,#wnudge{display:none!important}';
+  // 앱: 거래 종류·집 종류 줄은 「필터」 버튼 뒤로 접어 지도를 넓게, 긴 안내 문구는 감춘다
+  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}';
   document.head.appendChild(st);
+  var addFilter = function () {
+    var ma = document.querySelector('.map-actions'); if (!ma || document.getElementById('mapFilter')) return;
+    var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'mapFilter'; fb.textContent = '필터'; fb.setAttribute('aria-pressed', 'false');
+    fb.onclick = function () { var on = document.documentElement.classList.toggle('mf'); fb.setAttribute('aria-pressed', String(on)); };
+    ma.appendChild(fb);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addFilter); else addFilter();
   var app = window.WsgApp || { onReady: function () {} };
   window.wsgMove = function (lat, lng, lv) { try { map.setLevel(lv || 4); map.setCenter(new kakao.maps.LatLng(lat, lng)); } catch (e) {} };
   window.wsgSchool = window.wsgMove;
@@ -2461,6 +2469,11 @@ if (window.WsgTour) {
       // 다른 페이지에 넣은 지도(/?appmap=1&lat=..&lng=..): 그 위치로 연다
       var q = new URLSearchParams(location.search);
       if (q.get('lat') && q.get('lng')) window.wsgMove(+q.get('lat'), +q.get('lng'), +(q.get('lv') || 4));
+      else {
+        // 앱 지도 탭: 마지막으로 본 곳에서 다시 시작한다 (전국 지도 대신)
+        try { var c = JSON.parse(localStorage.getItem('wsg-appmap') || 'null'); if (c) window.wsgMove(c[0], c[1], c[2]); } catch (e) {}
+      }
+      try { kakao.maps.event.addListener(map, 'idle', function () { var c = map.getCenter(); try { localStorage.setItem('wsg-appmap', JSON.stringify([c.getLat(), c.getLng(), map.getLevel()])); } catch (e) {} }); } catch (e) {}
     } catch (e) { if (k < 80) setTimeout(go, 250); }
   })();
 })();
