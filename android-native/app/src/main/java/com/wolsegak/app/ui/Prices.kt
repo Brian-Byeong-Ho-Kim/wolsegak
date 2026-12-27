@@ -84,7 +84,7 @@ fun PricesScreen(onOpen: () -> Unit) {
             !ready -> Loading()
             tab == 0 -> {
                 val list = Repo.univs.filter { (region.isEmpty() || it.sgg.startsWith(region)) && Repo.medianOf(it) != null }
-                    .filter { q.isBlank() || it.name.contains(q.trim()) }
+                    .filter { q.isBlank() || Repo.univMatches(it, q) }
                     .sortedByDescending { Repo.medianOf(it) }
                 val top = list.firstOrNull()?.let { Repo.medianOf(it) } ?: 1
                 RankList(list.map { Triple(it.label, it.addr.split(' ').take(2).joinToString(" "), Repo.medianOf(it)!!) }, top) { i ->

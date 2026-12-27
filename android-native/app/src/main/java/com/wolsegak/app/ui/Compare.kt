@@ -311,7 +311,7 @@ private fun handleWhere(
 ) {
     me(t)
     val us = Repo.searchUniv(t)
-    if (us.size == 1 || (us.isNotEmpty() && us[0].name.replace("대학교", "대") == t.replace("대학교", "대"))) {
+    if (us.size == 1 || (us.isNotEmpty() && Repo.univExact(us[0], t) && us.drop(1).none { Repo.univExact(it, t) })) {
         val u = us[0]; done(u.sgg, null, u.label); return
     }
     if (us.size > 1) {
