@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wolsegak.app.data.Ask
 import com.wolsegak.app.data.Judge
 import com.wolsegak.app.data.Listing
 import com.wolsegak.app.data.Repo
@@ -106,6 +107,9 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
     var dep by remember { mutableStateOf(0.0) }
     var rent by remember { mutableStateOf(0.0) }
     var area by remember { mutableStateOf<Double?>(null) }
+    var hasDep by remember { mutableStateOf(false) }
+    var hasRent by remember { mutableStateOf(false) }
+    var fee by remember { mutableStateOf<Double?>(null) }
 
     fun bot(t: String) { msgs += Msg(true, t) }
     fun me(t: String) { msgs += Msg(false, t) }
@@ -116,21 +120,23 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
     lateinit var askSize: () -> Unit
     lateinit var askFee: () -> Unit
     lateinit var finish: (Double?) -> Unit
+    lateinit var next: () -> Unit
+    lateinit var converse: (String) -> Unit
 
     askWhere = {
         step = Step.WHERE
-        bot("어느 학교나 동네, 역 근처예요?\n아래 칸에 이름을 쓰거나 직방·다방 매물 링크를 붙여 넣어 주세요.")
-        chips = listOf("성균관대", "고려대", "연세대", "관악구 신림동").map { s -> Chip(s) { input = ""; handleWhere(s, ::me, ::bot, { c -> chips = c }) { code, d, label -> sgg = code; dong = d; place = label; bot("$label 근처로 볼게요."); askDep() } } }
+        bot("어떤 방인지 편하게 물어보세요.\n예) 신림역 근처 500에 45 원룸 비싸?\n직방·다방 매물 링크를 붙여 넣어도 돼요.")
+        chips = listOf("신림역 500에 45", "건대 1000에 60 투룸", "숙대 300에 50").map { s -> Chip(s) { input = ""; converse(s) } }
     }
     askDep = {
         step = Step.DEP
         bot("보증금은 얼마예요? (만원)")
-        chips = listOf("200", "300", "500", "1천", "2천").map { x -> Chip(x) { me(x); dep = Judge.money(x)!!; askRent() } }
+        chips = listOf("200", "300", "500", "1천", "2천").map { x -> Chip(x) { me(x); dep = Judge.money(x)!!; hasDep = true; next() } }
     }
     askRent = {
         step = Step.RENT
         bot("월세는 얼마예요? (만원, 관리비 빼고)")
-        chips = listOf("30", "40", "45", "50", "60").map { x -> Chip(x) { me(x); rent = x.toDouble(); askSize() } }
+        chips = listOf("30", "40", "45", "50", "60").map { x -> Chip(x) { me(x); rent = x.toDouble(); hasRent = true; next() } }
     }
     askSize = {
         step = Step.SIZE
@@ -147,6 +153,15 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
         chips = listOf("0", "5", "7", "10", "15").map { x -> Chip(if (x == "0") "없음" else x) { me(if (x == "0") "없음" else x + "만원"); finish(x.toDouble()) } } +
             Chip("몰라요", alt = true) { me("몰라요"); finish(null) }
     }
+    // 아직 모르는 것만 묻고, 위치·보증금·월세가 있으면 바로 판정한다 (크기·관리비는 말해 주면 반영)
+    next = {
+        when {
+            sgg == null -> { step = Step.WHERE; chips = emptyList(); bot("어느 학교나 동네, 역 근처예요?") }
+            !hasDep -> askDep()
+            !hasRent -> askRent()
+            else -> finish(fee)
+        }
+    }
     finish = { fee ->
         step = Step.WORKING
         chips = emptyList()
@@ -160,11 +175,51 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
                 store.addRecent(Store.Saved(r.level.label, r.level.name, place, dep.toInt(), rent.toInt(), System.currentTimeMillis()))
                 delay(250)
                 onResult()
-                chips = listOf(Chip("결과 다시 보기") { onResult() }, Chip("다른 방 비교", alt = true) { msgs.clear(); askWhere() })
+                bot("「월세 50이면?」「관리비 7」「투룸이면?」처럼 이어서 물어보면 다시 비교해 드려요.")
+                chips = listOf(Chip("결과 다시 보기") { onResult() }, Chip("다른 방 비교", alt = true) { msgs.clear(); sgg = null; dong = null; place = ""; hasDep = false; hasRent = false; fee = null; area = null; askWhere() })
             }.onFailure {
                 bot("데이터를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.")
                 chips = listOf(Chip("다시 시도") { finish(fee) })
             }
+        }
+    }
+
+    // 편하게 적은 문장: 뽑아낸 것은 채우고(앞서 말한 조건은 그대로 두고), 모르는 것만 묻는다
+    converse = { t ->
+        me(t)
+        scope.launch {
+            runCatching { Repo.ensureGeo() }
+            val g = Ask.understand(t)
+            when {
+                g.reset -> { msgs.clear(); sgg = null; dong = null; place = ""; hasDep = false; hasRent = false; fee = null; area = null; askWhere(); return@launch }
+                g.jeonse -> { bot("전세는 아직 앱에서 비교하지 못해요. 웹(wolsegak.com)에서 확인해 주세요."); return@launch }
+            }
+            val got = mutableListOf<String>()
+            g.place?.let { sgg = it.sgg; dong = it.dong; place = it.label; got += "📍 ${it.label}" }
+            g.dep?.let { dep = it; hasDep = true; got += "보증금 ${Judge.won(it.toInt())}" }
+            g.rent?.let { rent = it; hasRent = true; got += "월세 ${it.toInt()}만원" }
+            g.fee?.let { fee = it; got += if (it == 0.0) "관리비 없음" else "관리비 ${it}만원" }
+            g.area?.let { area = it; got += "약 ${Math.round(it / 3.3058)}평" }
+            if (g.oneRoom && g.area == null) { area = null; got += "원룸" }
+            if (got.isEmpty() && g.bare != null) {
+                val v = g.bare
+                when (step) {
+                    Step.DEP -> { dep = v; hasDep = true }
+                    Step.FEE -> { fee = v }
+                    Step.SIZE -> { area = v * 3.3058 }
+                    else -> if (hasDep || step == Step.RENT) { rent = v; hasRent = true } else { dep = v; hasDep = true }
+                }
+            } else if (got.isEmpty() && g.choices.isEmpty()) {
+                bot("말씀을 잘 이해하지 못했어요. 이렇게 물어보세요.\n· 신림역 근처 500에 45 원룸 비싸?\n· 건대 보증금 1000 월세 60\n· 그럼 월세 50이면?")
+                if (sgg == null) chips = listOf("신림역 500에 45", "건대 1000에 60 투룸").map { s -> Chip(s) { converse(s) } }
+                return@launch
+            } else if (got.isNotEmpty()) bot(got.joinToString(" · ") + "로 볼게요.")
+            if (g.place == null && g.choices.size > 1) {
+                bot("어느 학교예요?")
+                chips = g.choices.map { c -> Chip(c.label) { me(c.label); sgg = c.sgg; dong = c.dong; place = c.label; next() } }
+                return@launch
+            }
+            next()
         }
     }
 
@@ -186,9 +241,9 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             val a = Repo.searchArea(r.text)
             val got = mutableListOf<String>()
             if (a != null) { sgg = a.first.code; dong = a.second; place = a.first.short + (a.second?.let { " $it" } ?: ""); got += "📍 $place" }
-            r.dep?.let { dep = it; got += "보증금 ${Judge.won(it.toInt())}" }
+            r.dep?.let { dep = it; hasDep = true; got += "보증금 ${Judge.won(it.toInt())}" }
             if (r.jeonse) { bot("전세는 아직 앱에서 비교하지 못해요. 웹에서 확인해 주세요."); return@launch }
-            r.rent?.let { rent = it; got += "월세 ${it.toInt()}만원" }
+            r.rent?.let { rent = it; hasRent = true; got += "월세 ${it.toInt()}만원" }
             r.area?.let { area = it; got += "${it}㎡" }
             r.fee?.let { got += "관리비 ${it}만원" }
             bot(if (got.isEmpty()) "링크에서 조건을 읽지 못했어요. 하나씩 여쭤볼게요." else "읽은 내용: " + got.joinToString(" · "))
@@ -206,21 +261,13 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
     fun submit() {
         val t = input.trim(); if (t.isEmpty()) return
         input = ""
-        if (Listing.link(t) != null || (step == Step.WHERE && Regex("보증금|월세").containsMatchIn(t))) { fromLink(t); return }
-        when (step) {
-            Step.WHERE -> handleWhere(t, ::me, ::bot, { c -> chips = c }) { code, d, label -> sgg = code; dong = d; place = label; bot("$label 근처로 볼게요."); askDep() }
-            Step.DEP -> { me(t); val v = Judge.money(t); if (v == null) bot("숫자로 적어 주세요. 예: 500 또는 1천") else { dep = v; askRent() } }
-            Step.RENT -> { me(t); val v = Judge.money(t); if (v == null || v <= 0) bot("월세를 숫자로 적어 주세요. 예: 50") else { rent = v; askSize() } }
-            Step.SIZE -> { me(t); val py = t.filter { it.isDigit() || it == '.' }.toDoubleOrNull(); area = py?.let { it * 3.3058 }; askFee() }
-            Step.FEE -> { me(t); finish(Judge.money(t)) }
-            Step.WORKING -> {}
-        }
+        if (Listing.link(t) != null) { fromLink(t); return }
+        converse(t)
     }
 
     LaunchedEffect(Unit) {
         runCatching { Repo.ensureIndex() }
         if (msgs.isEmpty() && CompareStart.sgg == null) {
-            bot("안녕하세요! 몇 가지만 물어보고, 이 방이 실거래 시세에 비해 적정한지 알려 드릴게요.")
             askWhere()
         }
     }
@@ -231,7 +278,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
         sgg = s; dong = CompareStart.dong; place = CompareStart.label
         val d0 = CompareStart.dep; val r0 = CompareStart.rent; val f0 = CompareStart.fee
         if (d0 != null && r0 != null && r0 > 0) {
-            dep = d0; rent = r0
+            dep = d0; rent = r0; hasDep = true; hasRent = true
             bot("${CompareStart.label} · 보증금 ${Judge.won(d0.toInt())} · 월세 ${r0.toInt()}만원으로 비교할게요.")
             if (f0 != null) finish(f0) else askSize()
         } else {
@@ -289,7 +336,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             }
             TextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f),
-                placeholder = { Text(if (step == Step.WHERE) "학교·동네·역 또는 매물 링크" else "직접 입력 (예: 500)", color = C.Sub) },
+                placeholder = { Text(if (step == Step.WHERE) "편하게 질문하거나 매물 링크 붙여넣기" else "직접 입력 (예: 500)", color = C.Sub) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = if (step == Step.WHERE) KeyboardType.Text else KeyboardType.Text, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit() }),
