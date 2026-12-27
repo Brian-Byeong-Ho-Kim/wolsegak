@@ -5,7 +5,7 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Univ(val name: String, val campus: String, val kind: String, val addr: String, val sgg: String) {
+data class Univ(val name: String, val campus: String, val kind: String, val addr: String, val sgg: String, val alias: List<String> = emptyList()) {
     val key get() = "$name|$campus"
     val label get() = if (campus.isNotEmpty() && campus != "본교" && !name.contains("(")) "$name ($campus)" else name
 }
@@ -35,7 +35,7 @@ object Repo {
         updated = j.optString("updated")
         val ua = j.getJSONArray("univ")
         univs = (0 until ua.length()).map { ua.getJSONObject(it) }.map {
-            Univ(it.optString("name"), it.optString("campus"), it.optString("kind"), it.optString("addr"), it.optString("sgg"))
+            Univ(it.optString("name"), it.optString("campus"), it.optString("kind"), it.optString("addr"), it.optString("sgg"), it.optJSONArray("a")?.let { a -> (0 until a.length()).map { i -> a.getString(i) } }.orEmpty() + autoAlias(it.optString("name")))
         }
         val sa = j.getJSONArray("sgg")
         sggs = (0 until sa.length()).map { sa.getJSONObject(it) }.map { o ->
@@ -68,14 +68,28 @@ object Repo {
 
     fun stationsIn(sgg: String) = stations.filter { it.sgg == sgg }
 
-    fun searchUniv(q: String): List<Univ> {
-        val t = q.replace(" ", "").replace("대학교", "대").trim()
-        if (t.isEmpty()) return emptyList()
-        return univs.filter {
-            val n = it.name.replace(" ", "")
-            n.contains(t) || n.replace("대학교", "대").contains(t)
-        }.sortedBy { it.name.length }.take(8)
+    private fun nz(s: String) = s.replace(Regex("[\\s()]"), "").replace(Regex("대학교|대학"), "대").lowercase()
+
+    /** 줄임말 검색: 숙명여자대학교 → 숙명여대·숙대, 한국외국어대학교 → 외대, 건국대학교 → 건대 */
+    private fun autoAlias(name: String): List<String> {
+        val b = name.replace(Regex("\\(.*?\\)"), "").trim()
+        val o = mutableListOf<String>()
+        if (b.endsWith("여자대학교")) o += b.removeSuffix("여자대학교") + "여대"
+        if (b.startsWith("한국") && b.length > 5) { val r = b.substring(2); o += r.replace(Regex("대학교$"), "대"); o += r.take(1) + "대"; o += "한" + r.take(1) + "대" }
+        else if (b.endsWith("대학교") && b.length >= 4) o += b.take(1) + "대"
+        return o
     }
+
+    fun searchUniv(q: String): List<Univ> {
+        val t = nz(q.trim())
+        if (t.isEmpty()) return emptyList()
+        val hits = univs.filter { univMatches(it, q) }
+        // 이름·줄임말이 입력과 똑같은 학교를 맨 앞에
+        return hits.sortedWith(compareBy<Univ>({ u -> if (univExact(u, q)) 0 else 1 }, { it.name.length })).take(8)
+    }
+
+    fun univMatches(u: Univ, q: String): Boolean { val t = nz(q.trim()); return t.isEmpty() || nz(u.name).contains(t) || u.alias.any { nz(it).contains(t) } }
+    fun univExact(u: Univ, q: String): Boolean { val t = nz(q.trim()); return nz(u.name) == t || u.alias.any { nz(it) == t } }
 
     /** "관악구 신림동", "신림동", "종로구" 같은 입력 → 구(+동) */
     fun searchArea(q: String): Pair<Sgg, String?>? {
