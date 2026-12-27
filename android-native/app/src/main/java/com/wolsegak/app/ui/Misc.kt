@@ -118,7 +118,7 @@ fun WebScreen(title: String, url: String, onBack: () -> Unit, showBar: Boolean =
                             // 웹(역 시세 등)의 「판정하기」는 앱의 비교 화면으로
                             if (com.wolsegak.app.ui.CompareStart.fromUrl(u)) return true
                             // 월세각·카카오 로그인은 앱 안에서, 그 밖의 사이트·전화·카톡 링크는 밖에서 연다
-                            if (u.scheme == "https" && (host.endsWith("wolsegak.com") || host.endsWith("kakao.com") || host.endsWith("accounts.google.com") || host.endsWith("daum.net"))) return false
+                            if (u.scheme == "https" && (host.endsWith("wolsegak.com") || host.endsWith("kakao.com") || host.endsWith("naver.com") || host.endsWith("accounts.google.com") || host.endsWith("daum.net"))) return false
                             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, u)) }
                             return true
                         }
@@ -206,7 +206,7 @@ fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit, onEmail: 
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         BackBar("", onBack)
         Column(Modifier.weight(1f).padding(horizontal = 28.dp, vertical = 16.dp)) {
-            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(C.BrandBtn), contentAlignment = Alignment.Center) { Text("각", color = Color.White, fontWeight = FontWeight.Black, fontSize = 26.sp) }
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.wolsegak.app.R.drawable.logo), null, Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)))
             Text("로그인하면\n기록이 사라지지 않아요", fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black, color = C.Ink, modifier = Modifier.padding(top = 20.dp))
             listOf("비교 기록 · 관심 방 저장", "동네 리뷰 · 방 넘겨요 글쓰기", "원하는 조건의 방 알림").forEach {
                 Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -216,6 +216,7 @@ fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit, onEmail: 
         }
         Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LoginBtn("카카오로 시작하기", Color(0xFFFEE500), Color(0xFF191600)) { openWeb("카카오 로그인", Api.BASE + "/api/auth/kakao?next=/me/") }
+            LoginBtn("네이버로 시작하기", Color(0xFF03C75A), Color.White) { openWeb("네이버 로그인", Api.BASE + "/api/auth/naver?next=/me/") }
             LoginBtn("Google로 시작하기", Color.White, C.Ink, border = true) { openExternal(ctx, Api.BASE + "/api/auth/google?app=1") } // Google은 앱 안 웹뷰 로그인을 막아서 브라우저로 연다
             LoginBtn("이메일로 시작하기", Color.White, C.Ink, border = true) { onEmail() }
             Text("시작하면 이용약관과 개인정보처리방침에 동의하게 돼요", style = SubStyle, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
