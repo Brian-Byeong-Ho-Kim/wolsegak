@@ -13,7 +13,7 @@ struct WebPage: UIViewRepresentable {
         cfg.allowsInlineMediaPlayback = true
         // 앱 안에서는 웹 페이지 맨 위 머리글(로고·제목·홈 버튼)을 감춘다. 앱 화면에 이미 제목과 탭이 있다.
         cfg.userContentController.addUserScript(WKUserScript(
-            source: "if(!/appmap=1/.test(location.search)){var h=document.querySelector('header');if(h)h.style.display='none'}",
+            source: "if(!/appmap=1/.test(location.search)){var s=document.createElement('style');s.textContent='body>header,header:first-of-type,footer{display:none!important}button,.chip,.btn{min-height:40px}';document.head.appendChild(s)}",
             injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let w = WKWebView(frame: .zero, configuration: cfg)
         w.navigationDelegate = context.coordinator
@@ -22,6 +22,13 @@ struct WebPage: UIViewRepresentable {
         w.scrollView.contentInsetAdjustmentBehavior = .never   // 여백은 SwiftUI가 맡는다
         w.isOpaque = false
         w.backgroundColor = UIColor(Theme.bg)
+        // 불러오는 동안 빈 화면 대신 로딩 표시
+        let spin = UIActivityIndicatorView(style: .large)
+        spin.translatesAutoresizingMaskIntoConstraints = false
+        spin.startAnimating()
+        w.addSubview(spin)
+        NSLayoutConstraint.activate([spin.centerXAnchor.constraint(equalTo: w.centerXAnchor), spin.centerYAnchor.constraint(equalTo: w.centerYAnchor)])
+        context.coordinator.spin = spin
         w.load(URLRequest(url: url))
         return w
     }
@@ -30,6 +37,9 @@ struct WebPage: UIViewRepresentable {
     final class Coord: NSObject, WKNavigationDelegate, WKUIDelegate {
         let onMissing: (() -> Void)?
         init(_ m: (() -> Void)?) { onMissing = m }
+        weak var spin: UIActivityIndicatorView?
+        func webView(_ w: WKWebView, didFinish n: WKNavigation!) { spin?.stopAnimating() }
+        func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { spin?.stopAnimating() }
 
         func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
             if r.isForMainFrame, let h = r.response as? HTTPURLResponse, h.statusCode >= 400, let m = onMissing {
@@ -93,23 +103,20 @@ struct WebScreen: View {
     }
 }
 
-/// 이웃 탭: 동네 리뷰·방 넘겨요 (웹과 같은 화면)
+/// 이웃 탭: 동네 리뷰·방 넘겨요를 위쪽 버튼으로 바로 바꿔 본다
 struct NeighborsView: View {
+    @State private var tab = 0
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    NavigationLink { WebScreen(title: "동네 리뷰", path: "/review/") } label: {
-                        Label { VStack(alignment: .leading, spacing: 2) { Text("동네 리뷰").bold(); Text("살아 본 사람이 남긴 동네·집 이야기").font(.footnote).foregroundStyle(Theme.sub) } } icon: { Image(systemName: "text.bubble") }
-                    }
-                    NavigationLink { WebScreen(title: "방 넘겨요", path: "/rooms/") } label: {
-                        Label { VStack(alignment: .leading, spacing: 2) { Text("방 넘겨요").bold(); Text("계약 중간에 방을 넘기거나 이어받기").font(.footnote).foregroundStyle(Theme.sub) } } icon: { Image(systemName: "arrow.left.arrow.right") }
-                    }
-                } footer: { Text("글 쓰기·댓글은 MY에서 로그인한 뒤에 할 수 있어요.") }
+            VStack(spacing: 8) {
+                Picker("이웃", selection: $tab) { Text("💬 동네 리뷰").tag(0); Text("🔑 방 넘겨요").tag(1) }
+                    .pickerStyle(.segmented).padding(.horizontal, 20)
+                WebPage(url: URL(string: tab == 0 ? "https://www.wolsegak.com/review/" : "https://www.wolsegak.com/rooms/")!).id(tab)
             }
-            .scrollContentBackground(.hidden)
+            .padding(.top, 8)
             .background(Theme.bg)
             .navigationTitle("이웃")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

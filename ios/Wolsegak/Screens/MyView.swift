@@ -38,7 +38,7 @@ struct MyView: View {
                     NavigationLink { ChecklistView() } label: { Label("입주 체크리스트", systemImage: "checklist") }
                     NavigationLink { WebScreen(title: "동네별 시세", path: "/dong/") } label: { Label("서울 동네별 시세", systemImage: "building.2") }
                 }
-                Section("월세각") {
+                Section("더 보기") {
                     NavigationLink { WebScreen(title: "업데이트 소식", path: "/updates/") } label: { Label("업데이트 소식", systemImage: "sparkles") }
                     NavigationLink { WebScreen(title: "이용약관", path: "/terms/") } label: { Text("이용약관") }
                     NavigationLink { WebScreen(title: "개인정보처리방침", path: "/privacy/") } label: { Text("개인정보처리방침") }
