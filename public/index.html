@@ -2458,6 +2458,9 @@ if (window.WsgTour) {
       setMapFs(true);
       if (typeof map === 'undefined' || !map) throw 0;
       app.onReady();
+      // 다른 페이지에 넣은 지도(/?appmap=1&lat=..&lng=..): 그 위치로 연다
+      var q = new URLSearchParams(location.search);
+      if (q.get('lat') && q.get('lng')) window.wsgMove(+q.get('lat'), +q.get('lng'), +(q.get('lv') || 4));
     } catch (e) { if (k < 80) setTimeout(go, 250); }
   })();
 })();
