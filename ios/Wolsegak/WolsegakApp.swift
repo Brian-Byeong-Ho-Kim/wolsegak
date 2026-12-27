@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AppTab: String { case compare, prices, map, my }
+enum AppTab: String { case compare, prices, map, neighbors, my }
 
 @MainActor
 final class Router: ObservableObject {
@@ -33,6 +33,7 @@ struct RootView: View {
             CompareView().tabItem { Label("비교", systemImage: "bubble.left") }.tag(AppTab.compare)
             PricesView().tabItem { Label("시세", systemImage: "chart.bar") }.tag(AppTab.prices)
             SchoolMapView().tabItem { Label("지도", systemImage: "map") }.tag(AppTab.map)
+            NeighborsView().tabItem { Label("이웃", systemImage: "person.2") }.tag(AppTab.neighbors)
             MyView().tabItem { Label("MY", systemImage: "person") }.tag(AppTab.my)
         }
         .onAppear {
