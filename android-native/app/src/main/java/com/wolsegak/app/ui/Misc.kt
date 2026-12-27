@@ -216,7 +216,6 @@ fun LoginScreen(onBack: () -> Unit, openWeb: (String, String) -> Unit, onEmail: 
         }
         Column(Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LoginBtn("카카오로 시작하기", Color(0xFFFEE500), Color(0xFF191600)) { openWeb("카카오 로그인", Api.BASE + "/api/auth/kakao?next=/me/") }
-            LoginBtn("네이버로 시작하기", Color(0xFF03C75A), Color.White) { openWeb("네이버 로그인", Api.BASE + "/api/auth/naver?next=/me/") }
             LoginBtn("Google로 시작하기", Color.White, C.Ink, border = true) { openExternal(ctx, Api.BASE + "/api/auth/google?app=1") } // Google은 앱 안 웹뷰 로그인을 막아서 브라우저로 연다
             LoginBtn("이메일로 시작하기", Color.White, C.Ink, border = true) { onEmail() }
             Text("시작하면 이용약관과 개인정보처리방침에 동의하게 돼요", style = SubStyle, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
