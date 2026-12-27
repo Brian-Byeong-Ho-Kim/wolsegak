@@ -39,6 +39,9 @@ object MapTarget {
     var deal: String? = null
     /** 지도로 옮긴 뒤 「내 예산으로 알아보기」를 펼친다 */
     var budget = false
+    /** 지도 탭·🏠: 지도 첫 화면으로 다시 연다 (상세 페이지·예산 창을 닫는다) */
+    var home = false
+    fun goHome() { home = true; addr = null; kw = null; deal = null; univKey = null; sgg = null; budget = false; go() }
     /** 바뀔 때마다 지도가 새 위치로 이동 */
     val seq = androidx.compose.runtime.mutableIntStateOf(0)
     fun go() { seq.intValue++ }
@@ -69,10 +72,18 @@ fun MapScreen() {
 
     BackHandler(enabled = web?.canGoBack() == true) { web?.goBack() }
 
+    var fresh by remember { mutableStateOf(true) }
     val seq = MapTarget.seq.intValue
     LaunchedEffect(ready, seq) {
         if (!ready) return@LaunchedEffect
         runCatching { Repo.ensureGeo() }
+        if (MapTarget.home) {
+            MapTarget.home = false
+            // 방금 새로 연 지도면 그대로, 이미 쓰던 지도면 첫 화면으로 다시 연다
+            if (!fresh) { ready = false; web?.loadUrl(Api.BASE + "/?appmap=1") }
+            fresh = false; return@LaunchedEffect
+        }
+        fresh = false
         MapTarget.js()?.let { web?.evaluateJavascript(it, null); MapTarget.addr = null; MapTarget.kw = null; MapTarget.deal = null; MapTarget.univKey = null; MapTarget.sgg = null; return@LaunchedEffect }
         val u = MapTarget.univKey?.let { k -> Repo.univs.firstOrNull { it.key == k } }
         val g = u?.let { Repo.geoOf(it) }
