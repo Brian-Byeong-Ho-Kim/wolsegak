@@ -2456,7 +2456,7 @@ if (window.WsgTour) {
   if (!/[?&]appmap=1(&|$)/.test(location.search)) return;
   var st = document.createElement('style');
   // 앱: 거래 종류·집 종류 줄은 「필터」 버튼 뒤로 접어 지도를 넓게, 긴 안내 문구는 감춘다
-  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}#amq{position:relative;display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #eee;z-index:30}#amq input{flex:1;min-width:0;height:42px;border:1.5px solid #e6ddd5;border-radius:12px;padding:0 12px;font-size:16px;background:#fbf8f5}#amq>button{height:42px;padding:0 16px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:700;font-size:15px}#amqList{position:absolute;left:10px;right:10px;top:56px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:55vh;overflow:auto}#amqList button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px}#amqList button:active{background:#f6f0ea}#amqList small{display:block;color:#8a817a;font-size:12.5px;margin-top:2px}#amqList .none{padding:12px;color:#8a817a;font-size:14px}#amCard{position:absolute;left:0;right:0;bottom:0;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}#amCard .h b{display:block;font-size:18px;font-weight:800;color:#1f1a17}#amCard .h small{display:block;color:#8a817a;font-size:13px;margin-top:2px}#amL{margin-top:8px;font-size:13.5px;color:#3a332e;line-height:1.7}#amGo{display:block;margin-top:8px;text-align:center;color:#8a4a2f;font-size:13.5px;font-weight:700;text-decoration:none}#amBtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:800;font-size:15px}#amBtn[aria-expanded=true]{background:#f3ece6;color:#5a514b}#amB[hidden],#amR[hidden]{display:none}#amB{display:flex;gap:6px;margin-top:10px;align-items:flex-end}#amB label{flex:1;font-size:12px;color:#8a817a;display:flex;flex-direction:column;gap:3px;position:relative}#amB input{height:40px;border:1.5px solid #e6ddd5;border-radius:10px;padding:0 24px 0 10px;font-size:16px;width:100%;box-sizing:border-box}#amB i{position:absolute;right:8px;bottom:11px;font-style:normal;font-size:13px;color:#8a817a}#amB button{flex:1.3;height:40px;border:0;border-radius:10px;background:#e8643c;color:#fff;font-weight:800;font-size:14px}#amL[hidden]{display:none}#amR .rh{margin:8px 0 6px;font-size:13.5px}#amR .rc{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#amR .rc button{flex:0 0 auto;text-align:left;border:1.5px solid #cfe9d8;background:#f2fbf5;border-radius:12px;padding:8px 10px;min-width:120px}#amR .rc button.on{border-color:#2f9e5b;background:#e3f6ea}#amR .rc b{display:block;font-size:15px;color:#1f1a17}#amR .rc small{display:block;font-size:11.5px;color:#8a817a;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#amR .rc span{display:block;font-size:12px;color:#5a514b;margin-top:2px}#amR .rc em{display:block;font-style:normal;font-size:11.5px;color:#2f9e5b;margin-top:4px;font-weight:700}.ampin b{display:block;background:#2f9e5b;color:#fff;font-size:13px;font-weight:800;padding:6px 9px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}#amR .rh small{color:#2f9e5b}#amR .rs{margin:4px 0;font-size:12.5px;color:#8a817a}#amR .rr{font-size:13.5px;line-height:1.75}#amR .msg{color:#c2410c;font-size:13px;margin:8px 0 0}#amGo[hidden]{display:none}html.appmap .mview,html.appmap .mlegend{bottom:calc(var(--amh,0px) + 10px)!important}html.appmap .rvpanel{bottom:var(--amh,0px)!important;z-index:26}';
+  st.textContent = '#mapFs,#wtour,#wnudge,#mapHint{display:none!important}html.appmap:not(.mf) #dealKinds,html.appmap:not(.mf) #dealTypes{display:none!important}#mapFilter[aria-pressed=true]{background:#2b2420;color:#fff}#amq{position:relative;display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #eee;z-index:30}#amq input{flex:1;min-width:0;height:42px;border:1.5px solid #e6ddd5;border-radius:12px;padding:0 12px;font-size:16px;background:#fbf8f5}#amq>button{height:42px;padding:0 16px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:700;font-size:15px}#amqList{position:absolute;left:10px;right:10px;top:56px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:55vh;overflow:auto}#amqList button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px}#amqList button:active{background:#f6f0ea}#amqList small{display:block;color:#8a817a;font-size:12.5px;margin-top:2px}#amqList .none{padding:12px;color:#8a817a;font-size:14px}#amCard{position:absolute;left:0;right:0;bottom:0;z-index:25;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}#amCard .h b{display:block;font-size:18px;font-weight:800;color:#1f1a17}#amCard .h small{display:block;color:#8a817a;font-size:13px;margin-top:2px}#amL{margin-top:8px;font-size:13.5px;color:#3a332e;line-height:1.7}#amGo{display:block;margin-top:8px;text-align:center;color:#8a4a2f;font-size:13.5px;font-weight:700;text-decoration:none}#amBtn{display:block;width:100%;margin-top:10px;height:44px;border:0;border-radius:12px;background:#e8643c;color:#fff;font-weight:800;font-size:15px}#amBtn[aria-expanded=true]{background:#f3ece6;color:#5a514b}#amB[hidden],#amR[hidden]{display:none}#amB{display:flex;gap:6px;margin-top:10px;align-items:flex-end}#amB label{flex:1;font-size:12px;color:#8a817a;display:flex;flex-direction:column;gap:3px;position:relative}#amB input{height:40px;border:1.5px solid #e6ddd5;border-radius:10px;padding:0 24px 0 10px;font-size:16px;width:100%;box-sizing:border-box}#amB i{position:absolute;right:8px;bottom:11px;font-style:normal;font-size:13px;color:#8a817a}#amB button{flex:1.3;height:40px;border:0;border-radius:10px;background:#e8643c;color:#fff;font-weight:800;font-size:14px}#amL[hidden]{display:none}#amR .rh{margin:8px 0 6px;font-size:13.5px}#amR .rc{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#amR .rc button{flex:0 0 auto;text-align:left;border:1.5px solid #cfe9d8;background:#f2fbf5;border-radius:12px;padding:8px 10px;min-width:120px}#amR .rc button.on{border-color:#2f9e5b;background:#e3f6ea}#amR .rc b{display:block;font-size:15px;color:#1f1a17}#amR .rc small{display:block;font-size:11.5px;color:#8a817a;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#amR .rc span{display:block;font-size:12px;color:#5a514b;margin-top:2px}#amR .rc em{display:block;font-style:normal;font-size:11.5px;color:#2f9e5b;margin-top:4px;font-weight:700}#amFold{display:block;width:100%;height:18px;border:0;background:none;padding:0;margin:-6px 0 4px;cursor:pointer}#amFold i{display:block;width:40px;height:5px;border-radius:3px;background:#d6ccc4;margin:0 auto}#amCard.min>*:not(#amFold):not(.h){display:none!important}#amCard.min .h small{display:none}#amCard.min{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.ampin{cursor:pointer;text-align:center}.ampin i{display:block;font-style:normal;font-size:11px;font-weight:700;color:#2f9e5b;background:#fff;border-radius:6px;margin-top:2px;padding:1px 4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.ampin b{display:block;background:#2f9e5b;color:#fff;font-size:13px;font-weight:800;padding:6px 9px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}#amR .rh small{color:#2f9e5b}#amR .rs{margin:4px 0;font-size:12.5px;color:#8a817a}#amR .rr{font-size:13.5px;line-height:1.75}#amR .msg{color:#c2410c;font-size:13px;margin:8px 0 0}#amGo[hidden]{display:none}html.appmap .mview,html.appmap .mlegend{bottom:calc(var(--amh,0px) + 10px)!important}html.appmap .rvpanel{bottom:var(--amh,0px)!important;z-index:26}';
   document.head.appendChild(st);
   var addFilter = function () {
     var ma = document.querySelector('.map-actions'); if (!ma || document.getElementById('mapFilter')) return;
@@ -2509,11 +2509,17 @@ if (window.WsgTour) {
     if (card) return card;
     var mw = document.getElementById('mapWrap'); if (!mw) return null;
     card = document.createElement('section'); card.id = 'amCard'; card.setAttribute('aria-live', 'polite');
-    card.innerHTML = '<div class="h"><b id="amT">지도를 움직여 보세요</b><small id="amS"></small></div><div id="amL"></div>'
+    card.innerHTML = '<button type="button" id="amFold" aria-label="창 접기·펴기" aria-expanded="true"><i></i></button><div class="h"><b id="amT">지도를 움직여 보세요</b><small id="amS"></small></div><div id="amL"></div>'
       + '<button type="button" id="amBtn" aria-expanded="false">💰 예산으로 방 추천받기</button>'
       + '<form id="amB" autocomplete="off" hidden><label>보증금<input id="amBD" inputmode="numeric" placeholder="500"><i>만</i></label><label>월세 최대<input id="amBR" inputmode="numeric" placeholder="50"><i>만</i></label><button type="submit">예산으로 추천받기</button></form>'
       + '<div id="amR" hidden></div><a id="amGo" href="#" hidden>이미 본 방이 있으면 비교해 보기 →</a>';
     try { var sb = JSON.parse(localStorage.getItem('wsg:budget') || 'null'); if (sb) { card.querySelector('#amBD').value = sb.dep; card.querySelector('#amBR').value = sb.rent; } } catch (e) {}
+    card.querySelector('#amFold').onclick = function () {
+      var min = card.classList.toggle('min'); this.setAttribute('aria-expanded', String(!min));
+      try { localStorage.setItem('wsg-amfold', min ? '1' : ''); } catch (e) {}
+    };
+    try { if (localStorage.getItem('wsg-amfold')) { card.classList.add('min'); card.querySelector('#amFold').setAttribute('aria-expanded', 'false'); } } catch (e) {}
+    card.querySelector('.h').onclick = function () { if (card.classList.contains('min')) card.querySelector('#amFold').click(); };
     var bOpen = false;
     card.querySelector('#amBtn').onclick = function () {
       bOpen = !bOpen; this.setAttribute('aria-expanded', String(bOpen)); this.textContent = bOpen ? '예산 추천 닫기' : '💰 예산으로 방 추천받기';
@@ -2568,24 +2574,39 @@ if (window.WsgTour) {
         var seenB = {}, best = bPool.sort(function (a, b) { return (b[2] - a[2]) || (b[7] - a[7]); })
           .filter(function (r) { var k = r[1] + '|' + r[9]; if (seenB[k]) return false; seenB[k] = 1; return true; }).slice(0, 8);
         var TN = ['단독', '다세대', '오피스텔', '아파트'];
-        R.innerHTML = '<p class="rh">예산 안 실거래 <b>' + fit.length + '건</b> / ' + pool.length + '건 · 초록 핀이 예산 안이에요</p>'
-          + (best.length ? '<div class="rc">' + best.map(function (r, i) { return '<button type="button" data-i="' + i + '">' + (r[10] >= 0 && ad.names && ad.names[r[10]] ? '<small>' + ad.names[r[10]] + '</small>' : '') + '<b>' + r[3].toLocaleString() + '/' + r[4] + '</b><span>' + Math.round(r[2] / 3.3058) + '평 · ' + TN[r[0]] + (r[6] ? ' · ' + (Y - r[6] <= 0 ? '신축' : (Y - r[6]) + '년') : '') + '</span><em>📍 위치·로드뷰</em></button>'; }).join('') + '</div>'
+        R.innerHTML = '<p class="rh">예산 안 실거래 <b>' + fit.length + '건</b> / ' + pool.length + '건 · 🏠를 누르면 로드뷰</p>'
+          + (best.length ? '<div class="rc">' + best.map(function (r, i) { return '<button type="button" data-i="' + i + '">' + (r[10] >= 0 && ad.names && ad.names[r[10]] ? '<small>' + ad.names[r[10]] + '</small>' : '') + '<b>' + r[3].toLocaleString() + '/' + r[4] + '</b><span>' + Math.round(r[2] / 3.3058) + '평 · ' + TN[r[0]] + (r[6] ? ' · ' + (Y - r[6] <= 0 ? '신축' : (Y - r[6]) + '년') : '') + '</span><em>📍 지도에서 보기</em></button>'; }).join('') + '</div>'
             : '<p class="rs">이 동네엔 위치가 나온 예산 안 거래가 없어요. 지도를 옆 동네로 옮겨 보세요.</p>');
-        R.querySelectorAll('.rc button').forEach(function (bt) {
-          bt.onclick = async function () {
-            var r = best[+bt.dataset.i]; R.querySelectorAll('.rc button').forEach(function (x) { x.classList.toggle('on', x === bt); });
+        // 추천 건물을 지도에 모두 🏠로 표시한다. 🏠를 누르면 로드뷰가 열리고, 아래 카드를 누르면 그 건물로 이동한다
+        (window.__amMks || []).forEach(function (m) { m.setMap(null); }); window.__amMks = [];
+        var pos = [];
+        var openRoad = function (ll) {
+          if (!window.__rvOpen) return;
+          window.__rvOpen(ll);
+          // 로드뷰가 지도를 다 덮지 않게: 위쪽엔 건물 위치(🏠), 아래쪽엔 로드뷰
+          try { var pn = document.querySelector('.rvpanel'), ah = card.offsetHeight, ch = pn.offsetParent ? pn.offsetParent.clientHeight : innerHeight; pn.style.height = Math.round((ch - ah) * 0.5) + 'px'; } catch (err) {}
+          cardHold = Date.now();
+          setTimeout(function () { try { map.relayout(); map.setCenter(ll); var pn2 = document.querySelector('.rvpanel'); map.panBy(0, Math.round(((pn2 ? pn2.offsetHeight : 0) + card.offsetHeight) / 2)); } catch (err) {} }, 400);
+        };
+        best.forEach(function (r, i) {
+          (async function () {
             var c2 = (await kFind(ad.name + ' ' + ad.dongs[r[1]] + ' ' + r[9])) || (r[10] >= 0 && ad.names ? await kFind(ad.name + ' ' + ad.dongs[r[1]] + ' ' + ad.names[r[10]], 'kw') : null);
-            if (!c2) { bt.querySelector('em').textContent = '위치를 못 찾았어요'; return; }
-            var ll = new kakao.maps.LatLng(c2.lat, c2.lng);
-            if (!window.__amMk) { var el = document.createElement('div'); el.className = 'ampin'; el.innerHTML = '<b>🏠</b>'; window.__amMk = new kakao.maps.CustomOverlay({ content: el, yAnchor: 1, zIndex: 60 }); }
-            window.__amMk.getContent().querySelector('b').textContent = '🏠 ' + r[3].toLocaleString() + '/' + r[4];
-            window.__amMk.setPosition(ll); window.__amMk.setMap(map);
-            cardHold = Date.now();
-            map.setLevel(2); map.setCenter(ll);
-            if (window.__rvOpen) window.__rvOpen(ll);
-            // 로드뷰가 지도를 다 덮지 않게: 위쪽엔 건물 위치(🏠), 아래쪽엔 로드뷰
-            try { var pn = document.querySelector('.rvpanel'), ah = card.offsetHeight, ch = pn.offsetParent ? pn.offsetParent.clientHeight : innerHeight; if (pn) pn.style.height = Math.round((ch - ah) * 0.5) + 'px'; } catch (err) {}
-            setTimeout(function () { try { map.relayout(); map.setCenter(ll); var pn2 = document.querySelector('.rvpanel'); map.panBy(0, Math.round(((pn2 ? pn2.offsetHeight : 0) + card.offsetHeight) / 2)); } catch (err) {} }, 400);
+            if (my !== cardSeq) return;
+            var bt = R.querySelector('.rc button[data-i="' + i + '"]');
+            if (!c2) { if (bt) bt.querySelector('em').textContent = '위치를 못 찾았어요'; return; }
+            var ll = new kakao.maps.LatLng(c2.lat, c2.lng); pos[i] = ll;
+            var el = document.createElement('div'); el.className = 'ampin'; el.innerHTML = '<b>🏠 ' + r[3].toLocaleString() + '/' + r[4] + '</b><i>로드뷰</i>';
+            el.onclick = function (ev) { ev.stopPropagation(); R.querySelectorAll('.rc button').forEach(function (x) { x.classList.toggle('on', x === bt); }); openRoad(ll); };
+            var mk = new kakao.maps.CustomOverlay({ content: el, position: ll, yAnchor: 1, zIndex: 60, clickable: true, map: map });
+            window.__amMks.push(mk);
+          })();
+        });
+        R.querySelectorAll('.rc button').forEach(function (bt) {
+          bt.onclick = function () {
+            var ll = pos[+bt.dataset.i]; if (!ll) return;
+            R.querySelectorAll('.rc button').forEach(function (x) { x.classList.toggle('on', x === bt); });
+            cardHold = Date.now(); map.setLevel(3); map.setCenter(ll);
+            setTimeout(function () { try { map.panBy(0, Math.round(card.offsetHeight / 2)); } catch (err) {} }, 100);
           };
         });
       } else R.innerHTML = '';
