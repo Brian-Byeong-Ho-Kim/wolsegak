@@ -139,7 +139,7 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
     }
 
     // 🏠: 어디서든 첫 화면(지도 탭)으로
-    val goHome: () -> Unit = { nav.switchTab("map") }
+    val goHome: () -> Unit = { com.wolsegak.app.ui.MapTarget.goHome(); nav.switchTab("map") }
     androidx.compose.runtime.CompositionLocalProvider(com.wolsegak.app.ui.LocalGoHome provides goHome) {
     Scaffold(
         containerColor = C.Bg,
@@ -147,7 +147,7 @@ private fun App(store: Store, authUri: Uri?, consumed: () -> Unit) {
             if (TABS.any { it.route == route }) NavigationBar(containerColor = Color.White) {
                 TABS.forEach { t ->
                     NavigationBarItem(
-                        selected = route == t.route, onClick = { nav.switchTab(t.route) },
+                        selected = route == t.route, onClick = { if (t.route == "map") com.wolsegak.app.ui.MapTarget.goHome(); nav.switchTab(t.route) },
                         icon = { Icon(t.icon, null) }, label = { Text(t.label) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = C.BrandInk, selectedTextColor = C.BrandInk, indicatorColor = C.Soft,
