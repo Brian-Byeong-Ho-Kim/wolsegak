@@ -5,6 +5,21 @@
   const KEY = '6c67906fb926c31e6e09524a74d819c6';
   const wrap = document.getElementById('umapWrap'), hint = document.getElementById('umapHint');
   if (!wrap) return;
+  // 첫 화면과 똑같은 지도를 쓴다: 메인 지도(/?appmap=1)를 학교 위치로 열어 이 자리에 넣는다
+  {
+    const la = parseFloat(wrap.dataset.lat), ln = parseFloat(wrap.dataset.lng), old = document.getElementById('umap');
+    if (la && ln && old) {
+      const f = document.createElement('iframe');
+      f.id = 'umap';
+      f.src = '/?appmap=1&lat=' + la + '&lng=' + ln + '&lv=5';
+      f.title = (wrap.dataset.name || '학교') + ' 주변 실거래 지도';
+      f.setAttribute('allow', 'geolocation');
+      f.style.cssText = 'width:100%;border:0;display:block;background:#f1ece6';
+      old.replaceWith(f);
+      if (hint) hint.innerHTML = '첫 화면과 같은 지도예요. 숫자를 누르면 건물별 거래가, 아무 곳이나 찍으면 그 위치 주소와 가까운 실거래가 보여요. <a href="/?appmap=1&lat=' + la + '&lng=' + ln + '&lv=5">지도만 크게 보기</a>';
+      return;
+    }
+  }
   const { name, addr } = wrap.dataset;
   let lat = parseFloat(wrap.dataset.lat), lng = parseFloat(wrap.dataset.lng);
   wrap.classList.add('sm');
