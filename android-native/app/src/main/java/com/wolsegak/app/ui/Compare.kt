@@ -119,8 +119,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
 
     askWhere = {
         step = Step.WHERE
-        bot("어느 학교나 동네 근처예요?")
-        bot("직방·다방 매물 링크를 붙여 넣어도 돼요. 링크에서 가격·위치를 읽어 올게요.")
+        bot("어느 학교나 동네, 역 근처예요?\n아래 칸에 이름을 쓰거나 직방·다방 매물 링크를 붙여 넣어 주세요.")
         chips = listOf("성균관대", "고려대", "연세대", "관악구 신림동").map { s -> Chip(s) { input = ""; handleWhere(s, ::me, ::bot, { c -> chips = c }) { code, d, label -> sgg = code; dong = d; place = label; bot("$label 근처로 볼게요."); askDep() } } }
     }
     askDep = {
@@ -253,13 +252,15 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             IconButton(onClick = { msgs.clear(); bot("처음부터 다시 볼게요."); askWhere() }) { Icon(Icons.Filled.Refresh, "새로 시작", tint = C.Ink) }
         }
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-            Text("이 방, 비싼 걸까?\n30초면 알려 드려요", fontSize = 24.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black, color = C.Ink)
-            Spacer(Modifier.height(12.dp))
             LinearProgressIndicator(
                 progress = { step.n / 5f }, color = C.Brand, trackColor = C.Line,
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
             )
-            Text("${step.n} / 5 단계 · 위치 · 보증금 · 월세 · 크기 · 관리비", style = SubStyle, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("${step.n} / 5 단계", style = SubStyle, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            if (step == Step.WHERE) {
+                Text("이 방, 비싼 걸까?\n30초면 알려 드려요", fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Black, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
+                Text("국토부 실거래가와 비교해 적정 월세를 판정해요", style = SubStyle, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            }
         }
         LazyColumn(
             state = list, modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -288,7 +289,7 @@ fun CompareScreen(store: Store, onResult: () -> Unit) {
             }
             TextField(
                 value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f),
-                placeholder = { Text(if (step == Step.WHERE) "학교·동네 또는 매물 링크 붙여넣기" else "직접 입력 (예: 500)", color = C.Sub) },
+                placeholder = { Text(if (step == Step.WHERE) "학교·동네·역 또는 매물 링크" else "직접 입력 (예: 500)", color = C.Sub) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = if (step == Step.WHERE) KeyboardType.Text else KeyboardType.Text, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit() }),
