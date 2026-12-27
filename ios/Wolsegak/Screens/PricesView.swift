@@ -26,8 +26,7 @@ struct PricesView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 10) {
-                Picker("보기", selection: $kind) { ForEach(Kind.allCases, id: \.self) { Text($0.rawValue) } }
-                    .pickerStyle(.segmented).padding(.horizontal, 20)
+                kindTabs
                 if query.isEmpty { regionChips }
                 list
             }
@@ -38,6 +37,27 @@ struct PricesView: View {
             .navigationDestination(for: Place.self) { PriceWebDetail(place: $0) }
         }
         .task { await load() }
+    }
+
+    /// 시세 종류 고르기: 크게, 아이콘과 함께 (🎓 학교별 · 🏘 동네별 · 🚇 역 주변)
+    private var kindTabs: some View {
+        HStack(spacing: 8) {
+            ForEach(Kind.allCases, id: \.self) { k in
+                let on = kind == k
+                Button { kind = k } label: {
+                    VStack(spacing: 2) {
+                        Text(k == .school ? "🎓" : k == .area ? "🏘" : "🚇").font(.title2)
+                        Text(k.rawValue).font(.subheadline.bold())
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .foregroundStyle(on ? .white : Theme.ink)
+                    .background(on ? Theme.ink : .white, in: RoundedRectangle(cornerRadius: 16))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 20)
     }
 
     private var regionChips: some View {
