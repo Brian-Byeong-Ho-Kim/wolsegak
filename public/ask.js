@@ -67,6 +67,8 @@
   let step = null, gen = 0;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const nrm = s => s.replace(/[\s()]/g, '').replace(/대학교|대학/g, '대').toLowerCase();
+  const autoA = n => { const b = n.replace(/\(.*?\)/g, '').trim(), o = []; if (/여자대학교$/.test(b)) o.push(b.replace(/여자대학교$/, '여대')); if (/^한국/.test(b) && b.length > 5) { const r = b.slice(2); o.push(r.replace(/대학교$/, '대'), r[0] + '대', '한' + r[0] + '대'); } else if (/대학교$/.test(b) && b.length >= 4) o.push(b[0] + '대'); return o; };  // 줄임말 검색: 숙명여대·숙대·외대·건대 등
+  const ua = u => u._a || (u._a = [...ua(u), ...autoA(u.name)]);
 
   function say(text, who) {
     const d = document.createElement('div'); d.className = 'am ' + (who || 'bot'); d.textContent = text;
@@ -142,10 +144,10 @@
   async function where(text) {
     needWhere = false;
     const v = nrm(text);
-    const hit = u => nrm(u.name).includes(v) || (u.a || []).some(a => nrm(a).includes(v));
-    const exact = u => nrm(u.name) === v || nrm(u.name).startsWith(v) || (u.a || []).some(a => nrm(a) === v);
+    const hit = u => nrm(u.name).includes(v) || ua(u).some(a => nrm(a).includes(v));
+    const exact = u => nrm(u.name) === v || nrm(u.name).startsWith(v) || ua(u).some(a => nrm(a) === v);
     const list = v.length >= 2 ? INDEX.univ.filter(hit).sort((x, y) => exact(y) - exact(x)) : [];
-    const eq = list.filter(u => nrm(u.name) === v || (u.a || []).some(a => nrm(a) === v));
+    const eq = list.filter(u => nrm(u.name) === v || ua(u).some(a => nrm(a) === v));
     const ex = eq.length === 1 ? eq : list.filter(exact);
     if (list.length === 1 || (ex.length === 1)) { const u = ex[0] || list[0]; pickUniv(u); await bot(`${u.name} 근처로 볼게요.`); return next(); }
     if (list.length > 1) {

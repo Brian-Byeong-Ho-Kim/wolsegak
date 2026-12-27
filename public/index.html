@@ -742,12 +742,14 @@ $('#myArea').addEventListener('input', areaHint);
 // ===== 학교 검색 =====
 // "성균관대", "성균관대학교", "성균관" 모두 맞도록 대학교·대학을 "대"로 줄여 비교
 const norm = s => s.replace(/[\s()]/g, '').replace(/대학교|대학/g, '대').toLowerCase();
+const autoA = n => { const b = n.replace(/\(.*?\)/g, '').trim(), o = []; if (/여자대학교$/.test(b)) o.push(b.replace(/여자대학교$/, '여대')); if (/^한국/.test(b) && b.length > 5) { const r = b.slice(2); o.push(r.replace(/대학교$/, '대'), r[0] + '대', '한' + r[0] + '대'); } else if (/대학교$/.test(b) && b.length >= 4) o.push(b[0] + '대'); return o; };  // 줄임말 검색: 숙명여대·숙대·외대·건대 등
+const ua = u => u._a || (u._a = [...(u.a || []), ...autoA(u.name)]);
 let sIdx = -1, sList = [];
 $('#uq').addEventListener('input', () => {
   const v = norm($('#uq').value);
   if (!v || !INDEX) { $('#ul').classList.add('hide'); return; }
-  const hit = u => norm(u.name).includes(v) || (u.a || []).some(a => norm(a).includes(v));
-  const exact = u => norm(u.name).startsWith(v) || (u.a || []).some(a => norm(a).startsWith(v));
+  const hit = u => norm(u.name).includes(v) || ua(u).some(a => norm(a).includes(v));
+  const exact = u => norm(u.name).startsWith(v) || ua(u).some(a => norm(a).startsWith(v));
   sList = INDEX.univ.filter(hit).sort((x, y) => exact(y) - exact(x)).slice(0, 12);
   sIdx = -1;
   const raw = $('#uq').value.trim().replace(/[<>&"]/g, '');
