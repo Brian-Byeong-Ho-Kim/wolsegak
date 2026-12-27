@@ -144,7 +144,7 @@ struct GuideListView: View {
 extension Notification.Name { static let wsgJudge = Notification.Name("wsgJudge") }
 
 
-/// 로그인: 카카오·네이버는 앱 안 웹 화면, Google은 앱 안 웹 화면 로그인을 막아서 시스템 로그인 창으로 연다
+/// 로그인: 카카오는 앱 안 웹 화면, Google은 앱 안 웹 화면 로그인을 막아서 시스템 로그인 창으로 연다
 struct LoginView: View {
     @State private var webPath: String?
     @State private var error: String?
@@ -162,7 +162,6 @@ struct LoginView: View {
             Spacer()
             VStack(spacing: 10) {
                 btn("카카오로 시작하기", bg: Color(red: 254/255, green: 229/255, blue: 0), fg: Color(red: 25/255, green: 22/255, blue: 0)) { webPath = "/api/auth/kakao?next=/me/" }
-                btn("네이버로 시작하기", bg: Color(red: 3/255, green: 199/255, blue: 90/255), fg: .white) { webPath = "/api/auth/naver?next=/me/" }
                 btn("Google로 시작하기", bg: .white, fg: .primary, border: true) { google() }
                 btn("이메일로 시작하기", bg: .white, fg: .primary, border: true) { webPath = "/me/" }
                 if let error { Text(error).font(.footnote).foregroundStyle(.red) }
