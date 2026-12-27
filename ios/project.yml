@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "1008"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   Wolsegak:
@@ -29,6 +29,7 @@ targets:
         UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: 지도에서 내 위치 근처 시세를 보여 주는 데만 써요.
   WolsegakTests:
     type: bundle.unit-test
     platform: iOS
