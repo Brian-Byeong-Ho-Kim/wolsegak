@@ -29,7 +29,7 @@ function wantsStart(url, req) {
   return true;
 }
 
-export async function onRequest(ctx) {
+async function handle(ctx) {
   const url = new URL(ctx.request.url);
   // 화면 고르기: ?view=pc → 기존(PC) 화면을 기억, ?view=m → 기억 지우고 휴대폰 화면으로
   if (url.pathname === '/' && (url.searchParams.get('view') === 'pc' || url.searchParams.get('view') === 'm')) {
@@ -77,4 +77,17 @@ export async function onRequest(ctx) {
     .on('meta[property="og:image"]', set(img))
     .on('meta[property="og:url"]', set(url.href))
     .transform(res);
+}
+
+// 휴대폰 웹에서 앱과 같은 아래 탭 막대(지도·비교·시세·이웃·MY)를 띄우는 스크립트를 모든 HTML 페이지에 붙인다.
+// 넓은 화면·앱 안 웹 화면·앱 지도에서는 스크립트가 스스로 아무것도 하지 않는다.
+const NO_TAB = /^\/(api|admin|stats|og|promo)\//;
+export async function onRequest(ctx) {
+  const res = await handle(ctx);
+  try {
+    const url = new URL(ctx.request.url);
+    if (ctx.request.method !== 'GET' || NO_TAB.test(url.pathname) || res.status !== 200) return res;
+    if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
+    return new HTMLRewriter().on('body', { element(e) { e.append('<script src="/tabbar.js?v=1" defer></script>', { html: true }); } }).transform(res);
+  } catch (e) { return res; }
 }

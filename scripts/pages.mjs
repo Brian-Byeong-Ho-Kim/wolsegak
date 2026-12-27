@@ -317,7 +317,7 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
-const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/checklist/', '0.6', 'monthly'], ['/map/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.filter(p => p.s.n >= 15).map(p => [p.path, '0.7', 'weekly'])]  // 거래가 적어 내용이 얇은 학교는 noindex·사이트맵 제외;
+const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/checklist/', '0.6', 'monthly'], ['/map/', '0.7', 'weekly'], ['/prices/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.filter(p => p.s.n >= 15).map(p => [p.path, '0.7', 'weekly'])]  // 거래가 적어 내용이 얇은 학교는 noindex·사이트맵 제외;
 { // 「방 넘겨요」 게시판 페이지의 CSS·JS 주소에 내용 해시를 붙인다 (고친 파일을 브라우저가 바로 받게)
   const { createHash: ch } = await import('node:crypto');
   const h = f => ch('md5').update(readFileSync(new URL('public/rooms/' + f, root))).digest('hex').slice(0, 8);
@@ -341,6 +341,7 @@ console.log(`학교 페이지 ${pages.length}곳, 요약 있는 곳 ${pages.filt
 // `git pull --rebase`가 "You have unstaged changes"로 실패했다(2026-12-14 정기 실행·12-17 수동 실행 모두).
 // 워크플로 파일은 Pickle의 GitHub App 권한(workflows)으로 고칠 수 없어, 만든 결과물을 여기서 미리 스테이징한다.
 // 로컬에서 node scripts/pages.mjs로 돌릴 때는 아무 일도 하지 않는다.
+await import('./prices.mjs');  // 시세 탭(/prices/): 학교·동 페이지 목록이 바뀌면 같이 다시 만든다
 if (process.env.GITHUB_ACTIONS === 'true') {
   execFileSync('git', ['add', '-A', 'public'], { stdio: 'inherit' });
   console.log('CI: public/ 변경분(역별 페이지 포함)을 커밋 대상으로 스테이징했습니다.');

@@ -52,6 +52,14 @@ input:focus,select:focus{border-color:var(--brand)}
 .hide{display:none!important}
 .autosave{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;pointer-events:none}
 .autosave #msg:not(:empty){display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+
+.perks{list-style:none;margin:10px 0 0;padding:0;font-size:14.5px;line-height:1.9;color:var(--ink)}
+.logins{display:grid;gap:8px;margin-top:14px}
+.logins .lg{display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;font-weight:800;font-size:15.5px;text-decoration:none}
+.lg.kakao{background:#FEE500;color:#191600}.lg.google{background:#fff;color:#1f1a17;border:1.5px solid var(--line)}.lg.email{background:var(--soft);color:var(--ink)}
+.tools h2{margin-bottom:4px}
+.tl{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.tl:first-of-type{border-top:0}.tl span{font-size:20px;width:26px;text-align:center}.tl b{flex:1;font-size:15px}.tl i{font-style:normal;color:var(--sub);font-size:20px}
 </style>
 </head>
 <body>
@@ -65,9 +73,14 @@ input:focus,select:focus{border-color:var(--brand)}
 <div id="loading" class="card"><span class="empty">불러오는 중…</span></div>
 
 <div id="guest" class="card hide">
-  <h2>로그인이 필요해요</h2>
-  <p class="desc">로그인하면 관심 지역과 맞춤 설정이 계정에 저장돼서 다른 기기에서도 이어져요.</p>
-  <div class="actions"><a class="btn" href="/" style="text-decoration:none">월세각에서 로그인하기</a></div>
+  <h2>로그인하면<br>기록이 사라지지 않아요</h2>
+  <ul class="perks"><li>✓ 비교 기록 · 관심 방 저장</li><li>✓ 동네 리뷰 · 방 넘겨요 글쓰기</li><li>✓ 원하는 조건의 방 알림</li></ul>
+  <div class="logins">
+    <a class="lg kakao" href="/api/auth/kakao?next=/me/">카카오로 시작하기</a>
+    <a class="lg google" href="/api/auth/google?next=/me/">Google로 시작하기</a>
+    <a class="lg email" href="/?login=1">이메일로 시작하기</a>
+  </div>
+  <p class="desc" style="font-size:12.5px;margin-top:10px">시작하면 <a href="/terms/">이용약관</a>과 <a href="/privacy/">개인정보처리방침</a>에 동의하게 돼요</p>
 </div>
 
 <div id="mine" class="hide">
@@ -218,6 +231,15 @@ input:focus,select:focus{border-color:var(--brand)}
     <p class="desc" style="margin-top:12px"><a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></p>
   </section>
 </div>
+<section class="card tools" id="toolsCard">
+  <h2>자취 도구</h2>
+  <a class="tl" href="/checklist/"><span>🧾</span><b>입주 체크리스트</b><i>›</i></a>
+  <a class="tl" href="/guide/lease/"><span>📄</span><b>계약 가이드</b><i>›</i></a>
+  <a class="tl" href="/youth/"><span>🌱</span><b>청년 첫 독립 도우미</b><i>›</i></a>
+  <a class="tl" href="/me/map/"><span>🗺</span><b>내 조건 지도</b><i>›</i></a>
+  <a class="tl" href="/station/"><span>🚇</span><b>역 주변 시세</b><i>›</i></a>
+  <p class="desc" style="margin:12px 0 0;font-size:12.5px"><a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/?view=pc">PC 화면으로 보기</a><br>월세각 · 이티컴퍼니 · support@wolsegak.com</p>
+</section>
 </div>
 
 <script src="/tour.js?v=2"></script>
