@@ -39,6 +39,12 @@ struct WebPage: UIViewRepresentable {
         }
         // 외부 사이트(직방·쿠팡 등)는 사파리로
         func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            // 웹(역 시세 등)의 「판정하기」(/?…from=station)는 앱의 비교 화면으로 연다
+            if let u = a.request.url, a.targetFrame?.isMainFrame != false, u.host?.hasSuffix("wolsegak.com") == true, u.path == "/" || u.path.isEmpty,
+               let q = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems, q.contains(where: { $0.name == "from" }), q.contains(where: { $0.name == "s" }) {
+                NotificationCenter.default.post(name: .wsgJudge, object: nil, userInfo: ["url": u])
+                decisionHandler(.cancel); return
+            }
             if let u = a.request.url, a.navigationType == .linkActivated, let h = u.host, !h.hasSuffix("wolsegak.com") {
                 UIApplication.shared.open(u); decisionHandler(.cancel); return
             }
@@ -126,3 +132,5 @@ struct GuideListView: View {
         .navigationTitle("계약·자취 가이드")
     }
 }
+
+extension Notification.Name { static let wsgJudge = Notification.Name("wsgJudge") }

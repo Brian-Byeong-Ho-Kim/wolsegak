@@ -42,8 +42,9 @@ final class CompareModel: ObservableObject {
         bot("어느 학교나 동네, 역 근처예요?\n직방·다방 매물 링크를 붙여 넣어도 돼요.")
     }
 
-    func start(at place: Place) {
+    func start(at place: Place, deal: Listing.Parsed? = nil) {
         restart()
+        if let d = deal, d.deposit != nil { pending = d; if d.jeonse { input.jeonse = true } }
         pick(place)
     }
 
@@ -290,7 +291,8 @@ struct CompareView: View {
         .onChange(of: router.startPlace, initial: true) { _, p in
             guard let p else { return }
             router.startPlace = nil
-            model.start(at: p)
+            model.start(at: p, deal: router.startDeal)
+            router.startDeal = nil
         }
     }
 
