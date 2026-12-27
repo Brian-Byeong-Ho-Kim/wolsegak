@@ -132,7 +132,7 @@ ${extra}
   <div class="desc">절반이 <b>${fmt(p.p25)}~${fmt(p.p75)}만원</b> 사이 · 중간 보증금 ${won(p.dep)} · 거래 ${p.n.toLocaleString()}건${diffText ? ` · ${esc(diffText)}` : ''}</div>
   <div class="basis">기준: ${esc(p.dong)} 전체 · 원룸형 = 아파트를 뺀 전용 23㎡(7평) 이하 · 보증금 2천만원 이하 · 신규 계약(갱신 제외) · 최근 12개월 · 관리비 제외. 학교 페이지 숫자는 구 전체 기준이라 다를 수 있어요.</div>
 </section>
-<a class="cta" href="/?appmap=1&amp;go=${encodeURIComponent(p.sggName + ' ' + p.dong)}&amp;budget=1"><i class="ic ic-pin" aria-hidden="true"></i> 💰 내 예산으로 ${esc(p.dong)} 매물 찾기</a>
+<a class="cta" href="/map/?go=${encodeURIComponent(p.sggName + ' ' + p.dong)}&amp;budget=1"><i class="ic ic-pin" aria-hidden="true"></i> 💰 내 예산으로 ${esc(p.dong)} 매물 찾기</a>
 <p class="hint">보증금·월세 최대를 넣으면 ${esc(p.dong)}에서 예산 안에 실제로 계약된 건물을 지도에 🏠로 보여 드려요. 이미 본 방이 있다면 <a href="/?s=${p.code}&amp;d=${encodeURIComponent(p.dong)}">그 방이 비싼지 비교해 보기 →</a></p>
 <section class="card"><h2><i class="ic ic-chart" aria-hidden="true"></i> 월별 중간 월세 <small>· 작년 같은 달과 비교</small></h2>${trendSvg(p.mo)}</section>
 <p class="more" style="text-align:center"><a href="/?appmap=1&amp;go=${encodeURIComponent(p.sggName + ' ' + p.dong)}">🗺 지도에서 ${esc(p.dong)} 실거래 위치 보기 →</a></p>
