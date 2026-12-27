@@ -39,7 +39,7 @@ final class CompareModel: ObservableObject {
         messages = []
         choices = []
         pending = nil
-        bot("어느 학교나 동네, 역 근처예요?\n직방·다방 매물 링크를 붙여 넣어도 돼요.")
+        bot("어느 학교나 동네, 역 근처예요?\n아래 칸에 이름을 쓰거나 직방·다방 매물 링크를 붙여 넣어 주세요.")
     }
 
     func start(at place: Place, deal: Listing.Parsed? = nil) {
