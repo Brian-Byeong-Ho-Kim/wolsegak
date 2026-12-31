@@ -101,6 +101,6 @@ export async function onRequest(ctx) {
     const url = new URL(ctx.request.url);
     if (ctx.request.method !== 'GET' || NO_TAB.test(url.pathname) || res.status !== 200) return res;
     if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
-    return new HTMLRewriter().on('a[href="/updates/"], a[href="/updates"], a[href="/updates/index.html"]', { element(e) { e.remove(); } }).on('body', { element(e) { e.append('<script src="/tabbar.js?v=2" defer></script>', { html: true }); } }).transform(res);
+    return new HTMLRewriter().on('a[href^="/updates/"]', { element(e) { e.remove(); } }).on('a[href="/updates"]', { element(e) { e.remove(); } }).on('body', { element(e) { e.append('<script src="/tabbar.js?v=2" defer></script>', { html: true }); } }).transform(res);
   } catch (e) { return res; }
 }
