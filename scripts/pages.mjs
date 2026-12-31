@@ -123,7 +123,7 @@ const foot = `<footer>
 <div>실거래 신고에는 관리비가 없어요. 같은 건물이라도 층·방향·옵션에 따라 가격이 달라요. 월세각은 공공데이터로 만든 참고 서비스이며, 법률·금융 자문이 아닙니다.</div>
 <div style="margin-top:10px">방 구하기 가이드 · <a href="/guide/dorm-rejected/">기숙사 떨어지면</a> · <a href="/guide/seoul-ranking/">서울 대학가 월세 순위</a> · <a href="/guide/how-to-judge/">이 월세 비싼 걸까</a> · <a href="/guide/lease/">계약 가이드</a> · <a href="/guide/brokerage-fee/">중개수수료</a> · <a href="/youth/support/">청년 주거 지원</a></div>
 <div style="margin-top:10px">${socialLine}</div>
-<div style="margin-top:10px"><a href="/station/">역 주변 시세</a> · <a href="/updates/">업데이트 소식</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
+<div style="margin-top:10px"><a href="/station/">역 주변 시세</a> · <a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보처리방침</a></div>
 <div style="margin-top:6px;line-height:1.7">이티컴퍼니 · <a href="mailto:support@wolsegak.com">support@wolsegak.com</a></div>
 <div style="margin-top:4px;font-weight:600;color:var(--ink)">© 2026 이티컴퍼니</div>
 </footer>
@@ -317,7 +317,7 @@ await writeFile(new URL('u/index.html', pub), listHtml);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);  // 사이트맵 lastmod: 빌드한 날(페이지 내용이 바뀐 날)
-const urls = [['/', '1.0', 'weekly'], ['/updates/', '0.5', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/checklist/', '0.6', 'monthly'], ['/map/', '0.7', 'weekly'], ['/prices/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.filter(p => p.s.n >= 15).map(p => [p.path, '0.7', 'weekly'])]  // 거래가 적어 내용이 얇은 학교는 noindex·사이트맵 제외;
+const urls = [['/', '1.0', 'weekly'], ['/station/', '0.7', 'weekly'], ['/rooms/', '0.6', 'daily'], ['/checklist/', '0.6', 'monthly'], ['/map/', '0.7', 'weekly'], ['/prices/', '0.7', 'weekly'], ['/u/', '0.9', 'weekly'], ['/guide/types/', '0.5', 'monthly'], ['/guide/lease/', '0.6', 'monthly'], ['/youth/', '0.8', 'daily'], ['/youth/support/', '0.7', 'monthly'], ['/guide/how/', '0.6', 'monthly'], ['/guide/deposit/', '0.7', 'monthly'], ['/guide/dorm-rejected/', '0.7', 'monthly'], ['/guide/brokerage-fee/', '0.6', 'monthly'], ['/guide/seoul-ranking/', '0.8', 'monthly'], ['/guide/how-to-judge/', '0.7', 'monthly'], ['/guide/maintenance-fee/', '0.6', 'monthly'], ['/guide/deposit-conversion/', '0.6', 'monthly'], ['/guide/first-month-cost/', '0.6', 'monthly'], ...pages.filter(p => p.s.n >= 15).map(p => [p.path, '0.7', 'weekly'])]  // 거래가 적어 내용이 얇은 학교는 noindex·사이트맵 제외;
 { // 「방 넘겨요」 게시판 페이지의 CSS·JS 주소에 내용 해시를 붙인다 (고친 파일을 브라우저가 바로 받게)
   const { createHash: ch } = await import('node:crypto');
   const h = f => ch('md5').update(readFileSync(new URL('public/rooms/' + f, root))).digest('hex').slice(0, 8);
