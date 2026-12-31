@@ -83,11 +83,24 @@ async function handle(ctx) {
 // 넓은 화면·앱 안 웹 화면·앱 지도에서는 스크립트가 스스로 아무것도 하지 않는다.
 const NO_TAB = /^\/(api|admin|stats|og|promo)\//;
 export async function onRequest(ctx) {
+  const requestUrl = new URL(ctx.request.url);
+  // 업데이트 기록은 운영용으로 보존하되 공개 웹에서는 열 수 없도록 한다.
+  let requestPath = requestUrl.pathname;
+  try { requestPath = decodeURIComponent(requestPath); } catch (_) {}
+  if (/^\/updates(?:\/|$)/i.test(requestPath)) {
+    const unavailable = ctx.env?.ASSETS
+      ? await ctx.env.ASSETS.fetch(new URL('/404.html', requestUrl))
+      : new Response('Not found', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    const headers = new Headers(unavailable.headers);
+    headers.set('cache-control', 'no-store');
+    headers.set('x-robots-tag', 'noindex');
+    return new Response(ctx.request.method === 'HEAD' ? null : unavailable.body, { status: 404, headers });
+  }
   const res = await handle(ctx);
   try {
     const url = new URL(ctx.request.url);
     if (ctx.request.method !== 'GET' || NO_TAB.test(url.pathname) || res.status !== 200) return res;
     if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
-    return new HTMLRewriter().on('body', { element(e) { e.append('<script src="/tabbar.js?v=2" defer></script>', { html: true }); } }).transform(res);
+    return new HTMLRewriter().on('a[href="/updates/"], a[href="/updates"], a[href="/updates/index.html"]', { element(e) { e.remove(); } }).on('body', { element(e) { e.append('<script src="/tabbar.js?v=2" defer></script>', { html: true }); } }).transform(res);
   } catch (e) { return res; }
 }
