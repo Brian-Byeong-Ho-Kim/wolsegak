@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/data/*",
+    "/promo/*",
+    "/og/*",
+    "/.well-known/*",
+    "/*.js",
+    "/*.css",
+    "/*.svg",
+    "/*.png",
+    "/*.jpg",
+    "/*.ico",
+    "/*.webmanifest",
+    "/robots.txt",
+    "/llms.txt",
+    "/sitemap.xml"
+  ]
+}
